@@ -79,7 +79,7 @@
   border-radius: var(--lp-radius-control);
   background: transparent;
   pointer-events: none;
-  z-index: -1;
+  z-index: var(--lp-z-base);
 }
 .lp-btn.lp-btn-text.lp-btn-text-danger,
 .lp-btn-text.lp-btn-text-danger,
