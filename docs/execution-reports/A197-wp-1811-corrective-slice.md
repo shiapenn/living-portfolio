@@ -6,7 +6,7 @@
 | Date | 2026-12-01 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.11` |
-| Evidence SHA | `67f270560b1b33e42f298e29b98063b687616164` |
+| Evidence SHA | `8f46c6ca3d66f5a124e30bc0d1fcdb9cc9ea833a` |
 | CI run | Pending PR creation (local design:audit L0-L7 0 violations, verify-ui-guards 0 violations, 23/23 unit/conformance tasks green, K22 1102 pairs / 0 unclassified / 0 drift, HA1-HA5 0 violations, K55-K67 0 violations) |
 
 ---
@@ -89,6 +89,7 @@ Delivered `WP-18.11` — WP-18 corrective UI-bearing slice implementing closed d
 - `docs/design/screen-brief.md`
 - `docs/design/variant-ledger.json`
 - `docs/doc-registry.json`
+- `docs/execution-reports/A197-wp-1811-corrective-slice.md`
 - `docs/execution-reports/A196-wp-1810-corrective-slice.md`
 - `packages/ui-admin/src/components/choice/choice.css`
 - `packages/ui-admin/src/components/feedback/feedback.css`
@@ -131,8 +132,8 @@ $ pnpm receipt:check A197
 === Validating Receipt A197-wp-1811-corrective-slice.md ===
 
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '67f270560b1b33e42f298e29b98063b687616164' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..67f270560b1b33e42f298e29b98063b687616164 (64 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA '8f46c6ca3d66f5a124e30bc0d1fcdb9cc9ea833a' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..8f46c6ca3d66f5a124e30bc0d1fcdb9cc9ea833a (64 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A197-wp-1811-corrective-slice.md.
 Found 0 section(s) marked verbatim.
 
