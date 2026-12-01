@@ -22,12 +22,23 @@
   min-height: var(--lp-size-control-height);
   padding: 0 var(--lp-space-inset-item-x);
   font-family: var(--lp-font-family-ui);
-  font-size: var(--lp-font-size-14);
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-24);
   font-weight: var(--lp-font-weight-400);
-  color: var(--text);
+  color: var(--text-1);
   background: var(--surface-input);
   border: var(--lp-border-hairline) solid var(--lp-color-border-control);
   border-radius: var(--lp-radius-r2);
+}
+
+.lp-input::placeholder,
+.lp-textarea::placeholder {
+  font-family: var(--lp-font-family-ui);
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-24);
+  font-weight: var(--lp-font-weight-400);
+  color: var(--text-3);
+  opacity: 1;
 }
 
 .lp-textarea {
@@ -36,7 +47,10 @@
   min-height: var(--_textarea-min-h);
   padding: var(--lp-space-inset-item-x);
   font-family: var(--lp-font-family-ui);
-  font-size: var(--lp-font-size-14);
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-24);
+  font-weight: var(--lp-font-weight-400);
+  color: var(--text-1);
   field-sizing: content;
   overflow-y: hidden;
   resize: vertical;
@@ -115,10 +129,11 @@ input[type="date"].lp-input {
   position: relative;
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--lp-space-inline-button-button);
   margin: 0;
+  min-width: 0;
 }
 
 .lp-field-file-input {
@@ -127,7 +142,9 @@ input[type="date"].lp-input {
 }
 
 .lp-field-file-trigger {
-  min-width: var(--lp-size-btn-action-min);
+  flex-shrink: 0;
+  width: auto;
+  min-width: auto;
 }
 
 .lp-field-file-row:has(.lp-field-file-input:focus-visible) .lp-field-file-trigger {
@@ -137,15 +154,9 @@ input[type="date"].lp-input {
 
 .lp-field-file-name {
   margin: 0;
+  flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-@container (max-width: __LP_BP_COMPACT_MAX__) {
-  .lp-field-file-trigger {
-    width: 100%;
-    min-width: 0;
-  }
 }
 
 .lp-gallery {

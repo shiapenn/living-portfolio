@@ -13,7 +13,6 @@ export const STATUS_VOCABULARY = [
   "Accepted",
   "Ignored",
   "Suggested",
-  "Latest",
   "Paused",
   "Draft",
   "Public",
@@ -39,6 +38,44 @@ export const STATUS_VOCABULARY = [
 export type StatusVocabularyWord = (typeof STATUS_VOCABULARY)[number];
 
 export const STATUS_VOCABULARY_SET: ReadonlySet<string> = new Set(STATUS_VOCABULARY);
+
+export type ContractStatusTone = 'success' | 'warning' | 'danger' | 'neutral';
+
+export const STATUS_TONES: Readonly<Record<string, ContractStatusTone>> = {
+  "Active": "success",
+  "Connected": "success",
+  "Accepted": "success",
+  "Public": "success",
+  "Confirmed": "success",
+  "Included": "success",
+  "High": "success",
+  "Pending": "warning",
+  "Paused": "warning",
+  "Low": "warning",
+  "Suggested": "warning",
+  "Error": "danger",
+  "Key invalid": "danger",
+  "Unreachable": "danger",
+  "Idle": "neutral",
+  "Not set up": "neutral",
+  "Ignored": "neutral",
+  "Draft": "neutral",
+  "Declined": "neutral",
+  "Cancelled": "neutral",
+  "Discarded": "neutral",
+  "Revoked": "neutral",
+  "Current": "neutral",
+  "In use": "neutral",
+  "Unused": "neutral",
+  "Left out": "neutral",
+  "Medium": "neutral",
+  "Unlisted": "neutral",
+  "Archived": "neutral"
+};
+
+export function getStatusTone(label: string): ContractStatusTone {
+  return STATUS_TONES[label] ?? 'neutral';
+}
 
 export const VERB_VOCABULARY = [
   "Save",

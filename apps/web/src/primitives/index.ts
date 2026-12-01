@@ -2,8 +2,8 @@ export { renderIcon, renderIconSprite, isKnownIconName, LUCIDE_ICON_NAMES, DCOMP
 export type { IconName, IconProps, IconSize } from './icons.js';
 export { renderButton, renderIconButton } from './button.js';
 export type { ButtonProps, ButtonSize, ButtonVariant, IconButtonProps } from './button.js';
-export { renderChip, renderBadge, renderStatusDot, STATUS_VOCABULARY } from './chip.js';
-export type { BadgeProps, ChipProps, ChipState, StatusDotProps, StatusTone } from './chip.js';
+export { renderChip, renderBadge, renderStatusDot, STATUS_VOCABULARY, STATUS_TONES, getStatusTone } from './chip.js';
+export type { BadgeProps, ChipProps, ChipState, ContractStatusTone, StatusDotProps, StatusTone } from './chip.js';
 export { renderSwitch } from './switch.js';
 export type { SwitchProps } from './switch.js';
 export { renderField } from './field.js';

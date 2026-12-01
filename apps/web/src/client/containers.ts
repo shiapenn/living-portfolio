@@ -22,9 +22,25 @@ export function attachModalController(modalEl: HTMLElement, hooks?: ModalHooks):
       (el) => !el.hasAttribute('hidden') && el.offsetParent !== null
     );
 
+  const syncScrollAffordance = () => {
+    const panel = modalEl.querySelector<HTMLElement>('.lp-dialog-panel');
+    const body = modalEl.querySelector<HTMLElement>('.lp-dialog-body');
+    if (!panel || !body) return;
+    const next = body.scrollHeight > body.clientHeight + 2 ? 'true' : 'false';
+    if (panel.getAttribute('data-scrollable') !== next) {
+      panel.setAttribute('data-scrollable', next);
+    }
+  };
+
+  let resizeObserver: ResizeObserver | null = null;
+  let mutationObserver: MutationObserver | null = null;
+
   const close = () => {
     modalEl.setAttribute('hidden', '');
     document.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('resize', syncScrollAffordance);
+    resizeObserver?.disconnect();
+    mutationObserver?.disconnect();
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();
     }
@@ -59,6 +75,20 @@ export function attachModalController(modalEl: HTMLElement, hooks?: ModalHooks):
     hooks?.onOpen?.();
     modalEl.removeAttribute('hidden');
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', syncScrollAffordance);
+    const body = modalEl.querySelector<HTMLElement>('.lp-dialog-body');
+    if (body && typeof ResizeObserver !== 'undefined') {
+      resizeObserver?.disconnect();
+      resizeObserver = new ResizeObserver(syncScrollAffordance);
+      resizeObserver.observe(body);
+    }
+    if (body && typeof MutationObserver !== 'undefined') {
+      mutationObserver?.disconnect();
+      mutationObserver = new MutationObserver(syncScrollAffordance);
+      mutationObserver.observe(body, { childList: true, subtree: true });
+    }
+    syncScrollAffordance();
+    window.requestAnimationFrame(syncScrollAffordance);
     const focusable = getFocusable();
     if (focusable.length > 0) {
       focusable[0].focus();

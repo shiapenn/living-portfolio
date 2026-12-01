@@ -22,6 +22,7 @@ import {
   renderTag,
   renderText,
   STATUS_VOCABULARY,
+  STATUS_TONES,
 } from '../../primitives/index.js';
 import { renderCredential, renderPageNotice } from '../../components/index.js';
 import { renderFoundationsTokensSection } from '../../primitives/foundations-gallery.js';
@@ -173,52 +174,42 @@ export function renderComponentGalleryPage(options: GalleryOptions = {}): string
         </div>
       </section>
 
-      <section id="gallery-segmented-tags-status" class="lp-gallery-section">
-        ${renderSectionHeader({ title: 'Segmented, Tags, StatusLabel, Notice & Select' })}
-        <div class="lp-stack lp-gap-group">
-          <div>
-            ${renderText({ variant: 'description', text: 'SegmentedControl (mode switches only, e.g. Edit / Settings)' })}
-            ${renderSegmentedControl({
-              id: 'gallery-segmented',
-              ariaLabel: 'Mode switch',
-              selectedValue: 'edit',
-              options: [
-                { value: 'edit', label: 'Edit' },
-                { value: 'settings', label: 'Settings' },
-              ],
-            })}
-          </div>
-          <div class="lp-gallery-row">
-            ${renderTag({ id: 'gallery-tag-static', label: 'database: Postgres' })}
-            ${renderTag({ id: 'gallery-tag-removable', label: 'scale: 16 nodes', removable: true })}
-          </div>
-          <div class="lp-gallery-row">
-            ${STATUS_VOCABULARY.map((label) =>
-              renderStatusDot({
-                label,
-                tone: label === 'Error' || label === 'Key invalid' || label === 'Unreachable'
-                  ? 'danger'
-                  : label === 'Active' || label === 'Connected' || label === 'Accepted' || label === 'Latest' || label === 'Public'
-                    ? 'ok'
-                    : label === 'Pending' || label === 'Suggested' || label === 'Paused' || label === 'Unlisted'
-                      ? 'warn'
-                      : 'neutral',
-              }),
-            ).join('')}
-          </div>
+      <section id="gallery-segmented-section" class="lp-gallery-section" data-component="SegmentedControl">
+        ${renderSectionHeader({ title: 'Segmented' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderText({ variant: 'description', text: 'When to use: mutually exclusive view or mode switches within a single workspace (e.g. Edit / Settings).' })}
+          ${renderSegmentedControl({ id: 'gallery-segmented', ariaLabel: 'Mode switch', selectedValue: 'edit', options: [{ value: 'edit', label: 'Edit' }, { value: 'settings', label: 'Settings' }] })}
+        </div>
+      </section>
+      <section id="gallery-tags-section" class="lp-gallery-section" data-component="Tag">
+        ${renderSectionHeader({ title: 'Tags' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderText({ variant: 'description', text: 'When to use: short labels or removable filter chips.' })}
+          <div class="lp-gallery-row">${renderTag({ id: 'gallery-tag-static', label: 'database: Postgres' })}${renderTag({ id: 'gallery-tag-removable', label: 'scale: 16 nodes', removable: true })}</div>
+        </div>
+      </section>
+      <section id="gallery-status-label-section" class="lp-gallery-section" data-component="StatusLabel">
+        ${renderSectionHeader({ title: 'StatusLabel' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderText({ variant: 'description', text: 'When to use: canonical entity states from vocabulary.json; dots appear only when attention is required (non-neutral tones).' })}
+          ${([{ key: 'success', heading: 'Success (dot)' }, { key: 'warning', heading: 'Warning (dot)' }, { key: 'danger', heading: 'Danger (dot)' }, { key: 'neutral', heading: 'Neutral (text only)' }] as const)
+            .map((grp) => `<div class="lp-stack lp-gap-tight" data-status-tone-group="${grp.key}">${renderText({ variant: 'caption', text: grp.heading })}<div class="lp-gallery-row">${STATUS_VOCABULARY.filter((w) => STATUS_TONES[w] === grp.key).map((label) => renderStatusDot({ label })).join('')}</div></div>`)
+            .join('')}
+        </div>
+      </section>
+      <section id="gallery-notice-section" class="lp-gallery-section" data-component="Notice">
+        ${renderSectionHeader({ title: 'Notice' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderText({ variant: 'description', text: 'When to use: persistent page- or section-level banners for warnings, errors, or informational guidance.' })}
           ${renderPageNotice({ id: 'gallery-notice-sample', tone: 'warn', message: 'Warning: backup destination is not configured.' })}
           ${renderPageNotice({ id: 'gallery-notice-error', tone: 'danger', message: 'Error: provider API key check failed.' })}
-          ${renderField({
-            id: 'gallery-select',
-            name: 'gallery-select',
-            label: 'Select control',
-            kind: 'select',
-            value: 'case-study',
-            options: [
-              { value: 'case-study', label: 'Case study' },
-              { value: 'note', label: 'Note' },
-            ],
-          })}
+        </div>
+      </section>
+      <section id="gallery-select-section" class="lp-gallery-section" data-component="Select">
+        ${renderSectionHeader({ title: 'Select' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderText({ variant: 'description', text: 'When to use: choosing one option from a known list of four or more values inside a form.' })}
+          ${renderField({ id: 'gallery-select', name: 'gallery-select', label: 'Select control', kind: 'select', value: 'case-study', options: [{ value: 'case-study', label: 'Case study' }, { value: 'note', label: 'Note' }] })}
           ${renderBackLink({ href: '/admin', destination: 'Today' })}
           ${renderSectionHeader({ id: 'gallery-section-header-sample', title: 'SectionHeader' })}
         </div>

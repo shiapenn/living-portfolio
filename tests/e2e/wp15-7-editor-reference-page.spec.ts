@@ -186,7 +186,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     expect(details1280.dateWidth).toBeGreaterThanOrEqual(148);
     await page.locator('#ref-switch-edit').click();
 
-    const allowedIds = ['ref-page-notice', 'ref-status-line', 'ref-field-title-error', 'ref-publish-dialog-status'];
+    const allowedIds = ['ref-page-notice', 'ref-status-line', 'ref-field-title-error', 'ref-publish-dialog-status', 'ref-media-status'];
     const liveIds = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"], [role="alert"]')).map((el) => el.id));
     for (const id of liveIds) expect(allowedIds).toContain(id);
 

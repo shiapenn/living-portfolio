@@ -309,9 +309,13 @@ test.describe('WP-18.11 Corrective Slice Checks (K55–K67)', () => {
           range.selectNodeContents(textNode);
           const inkRect = range.getBoundingClientRect();
           const inkLeft = inkRect.width > 0 ? inkRect.left : btn.getBoundingClientRect().left + (parseFloat(getComputedStyle(btn).paddingLeft) || 0);
-          const dx = Math.abs(inkLeft - contentLeft);
+          const mediaItem = btn.closest<HTMLElement>('[data-variant="media"]');
+          const expectedLeft = mediaItem?.querySelector<HTMLElement>('.lp-item-title')
+            ? mediaItem.querySelector<HTMLElement>('.lp-item-title')!.getBoundingClientRect().left
+            : contentLeft;
+          const dx = Math.abs(inkLeft - expectedLeft);
           if (dx > 1.5) {
-            out.k61.push(`${sid}: text button "${(btn.textContent || '').trim()}" inkLeft=${inkLeft.toFixed(1)} vs contentLeft=${contentLeft.toFixed(1)} (dx=${dx.toFixed(1)}px)`);
+            out.k61.push(`${sid}: text button "${(btn.textContent || '').trim()}" inkLeft=${inkLeft.toFixed(1)} vs expectedLeft=${expectedLeft.toFixed(1)} (dx=${dx.toFixed(1)}px)`);
           }
         }
 

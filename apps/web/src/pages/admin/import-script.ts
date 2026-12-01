@@ -176,6 +176,14 @@ export const IMPORT_SCRIPT = `
           if (commitBtn) {
             commitBtn.textContent = included > 0 ? 'Import ' + included + ' included' : 'Import included';
           }
+          const highConfCount = triageItems.filter(function(i) { return Number(i.confidence || 0) >= 0.85 && i.status === 'pending'; }).length;
+          const bulkAcceptBtn = document.getElementById('btn-bulk-accept');
+          if (bulkAcceptBtn) {
+            const span = bulkAcceptBtn.querySelector('span') || bulkAcceptBtn;
+            span.textContent = highConfCount > 0
+              ? 'Include ' + lpPluralize(highConfCount, 'high-confidence item', 'high-confidence items')
+              : 'Include high-confidence items';
+          }
         }
 
         function stripMarkdownExcerpt(md, title) {
@@ -186,8 +194,8 @@ export const IMPORT_SCRIPT = `
 
         function confidenceBand(conf) {
           if (conf >= 0.85) return { label: 'High', tone: 'ok' };
-          if (conf >= 0.6) return { label: 'Medium', tone: 'warn' };
-          return { label: 'Low', tone: 'neutral' };
+          if (conf >= 0.6) return { label: 'Medium', tone: 'neutral' };
+          return { label: 'Low', tone: 'warn' };
         }
 
         function renderTriageCards() {
@@ -203,30 +211,28 @@ export const IMPORT_SCRIPT = `
             const pct = Math.round(Number(item.confidence || 0) * 100);
             const excerpt = stripMarkdownExcerpt(item.body_md, item.title);
             const profileLabel = item.profile === 'decision-record' ? 'Decision record' : (item.profile === 'how-to' ? 'How-to' : 'Case study');
-            const metaText = pct + '% confidence · ' + profileLabel + ' · ' + (lpFormatAdminDate(item.valid_from) || 'Today');
+            const dateLabel = lpFormatAdminDate(item.valid_from) || 'Today';
+            const metaFields = [
+              { text: pct + '% confidence' },
+              { text: profileLabel },
+              { text: dateLabel },
+            ];
             const expanded = Boolean(item.detailsExpanded);
-            const fieldsHtml =
-              '<div><button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="toggle-details" data-index="' + idx + '" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-controls="triage-details-' + idx + '"><span>Edit details</span></button></div>' +
-              '<div id="triage-details-' + idx + '" class="lp-stack lp-gap-related' + (expanded ? '' : ' lp-is-hidden') + '"' + (expanded ? '' : ' hidden') + '>' +
-                '<div data-c="Field" data-rel="field" class="lp-field">' +
-                  '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-profile-' + idx + '">Change type</label>' +
-                  '<div data-c="Select" data-rel="control" class="lp-select-wrap">' +
-                    '<select id="triage-profile-' + idx + '" class="lp-input lp-select triage-profile" data-index="' + idx + '">' +
-                      '<option value="case-study"' + (item.profile === 'case-study' ? ' selected' : '') + '>Case study</option>' +
-                      '<option value="decision-record"' + (item.profile === 'decision-record' ? ' selected' : '') + '>Decision record</option>' +
-                      '<option value="how-to"' + (item.profile === 'how-to' ? ' selected' : '') + '>How-to</option>' +
-                    '</select>' +
-                  '</div>' +
-                '</div>' +
-                '<div data-c="Field" data-rel="field" class="lp-field">' +
-                  '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-date-' + idx + '">Set date</label>' +
-                  '<input data-c="Field" id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" />' +
-                '</div>' +
-              '</div>';
+            const detailsPanelHtml = '<div id="triage-details-' + idx + '" class="lp-stack lp-gap-related' + (expanded ? '' : ' lp-is-hidden') + '"' + (expanded ? '' : ' hidden') + '>' +
+              '<div data-c="Field" data-rel="field" class="lp-field"><label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-profile-' + idx + '">Change type</label>' +
+              '<div data-c="Select" data-rel="control" class="lp-select-wrap"><select id="triage-profile-' + idx + '" class="lp-input lp-select triage-profile" data-index="' + idx + '">' +
+              '<option value="case-study"' + (item.profile === 'case-study' ? ' selected' : '') + '>Case study</option>' +
+              '<option value="decision-record"' + (item.profile === 'decision-record' ? ' selected' : '') + '>Decision record</option>' +
+              '<option value="how-to"' + (item.profile === 'how-to' ? ' selected' : '') + '>How-to</option></select></div></div>' +
+              '<div data-c="Field" data-rel="field" class="lp-field"><label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-date-' + idx + '">Set date</label>' +
+              '<input data-c="Field" id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" /></div></div>';
+            const editDetailsBtn = '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="toggle-details" data-index="' + idx + '" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-controls="triage-details-' + idx + '"><span>Edit details</span></button>';
             const actionsHtml = item.status === 'pending'
               ? '<button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm" data-item-action="include" data-index="' + idx + '"><span>Include</span></button>' +
-                '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="leave-out" data-index="' + idx + '"><span>Leave out</span></button>'
-              : '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="undo" data-index="' + idx + '"><span>Undo</span></button>';
+                '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="leave-out" data-index="' + idx + '"><span>Leave out</span></button>' +
+                editDetailsBtn
+              : '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="undo" data-index="' + idx + '"><span>Undo</span></button>' +
+                editDetailsBtn;
             return lpRenderItem({
               id: 'triage-card-' + idx,
               variant: 'review',
@@ -238,9 +244,9 @@ export const IMPORT_SCRIPT = `
               statusTone: statusTone,
               body: excerpt,
               bodyClamp2: true,
-              meta: metaText,
-              customBodyHtml: fieldsHtml,
+              metaFields: metaFields,
               actionsHtml: actionsHtml,
+              afterActionsHtml: detailsPanelHtml,
             });
           }).join('');
 
