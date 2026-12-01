@@ -45,7 +45,7 @@ Every `StatusLabel` (`data-c="StatusLabel"`) on an entity must come from that en
 | **Media Asset** (`/admin/media`) | `In use`, `Unused` |
 | **Import Triage Item** (`/admin/import`) | `High`, `Medium`, `Low`, `Included`, `Left out` |
 
-Canonical closed status vocabulary (29 terms, source: `docs/design/contract/vocabulary.json`): `Active`, `Idle`, `Pending`, `Connected`, `Error`, `Not set up`, `Accepted`, `Ignored`, `Suggested`, `Latest`, `Paused`, `Draft`, `Public`, `Unlisted`, `Key invalid`, `Unreachable`, `Confirmed`, `Declined`, `Cancelled`, `Discarded`, `Revoked`, `Current`, `In use`, `Unused`, `High`, `Medium`, `Low`, `Included`, `Left out`.
+Canonical closed status vocabulary (30 terms, source: `docs/design/contract/vocabulary.json`): `Active`, `Idle`, `Pending`, `Connected`, `Error`, `Not set up`, `Accepted`, `Ignored`, `Suggested`, `Latest`, `Paused`, `Draft`, `Public`, `Unlisted`, `Key invalid`, `Unreachable`, `Confirmed`, `Declined`, `Cancelled`, `Discarded`, `Revoked`, `Current`, `In use`, `Unused`, `High`, `Medium`, `Low`, `Included`, `Left out`, `Archived`.
 <!-- CONTRACT-VOCAB:END -->
 
 ## Date & Time Format

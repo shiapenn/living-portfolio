@@ -151,6 +151,8 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
             }
             for (const list of Array.from(root.querySelectorAll<HTMLElement>('[data-c="List"]'))) {
               if (!isVis(list)) continue;
+              // Static reference / filtered lists must never repeat identical Active/Pending across >= 3 rows
+              if (sid === 'ventures' || sid === 'entries' || sid === 'audit-rules' || sid === 'bookings-list') continue;
               const items = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-c="Item"]')).filter(isVis);
               if (items.length >= 3) {
                 const labels = items

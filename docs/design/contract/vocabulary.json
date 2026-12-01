@@ -31,7 +31,8 @@
     "Medium",
     "Low",
     "Included",
-    "Left out"
+    "Left out",
+    "Archived"
   ],
   "entityStatusSets": [
     { "entity": "Booking", "route": "/admin/bookings", "labels": ["Pending", "Confirmed", "Declined", "Cancelled"] },

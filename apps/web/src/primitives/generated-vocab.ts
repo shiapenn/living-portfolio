@@ -32,7 +32,8 @@ export const STATUS_VOCABULARY = [
   "Medium",
   "Low",
   "Included",
-  "Left out"
+  "Left out",
+  "Archived"
 ] as const;
 
 export type StatusVocabularyWord = (typeof STATUS_VOCABULARY)[number];
