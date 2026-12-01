@@ -6,7 +6,7 @@
 | Date | 2026-12-01 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.11` |
-| Evidence SHA | `764ae8a1cdcd5ce14cb26f9e2428e5f69a61c524` |
+| Evidence SHA | `42614783e6fe163fda24b8ea0e9b52811961a7b1` |
 | CI run | Pending PR creation (local design:audit L0-L7 0 violations, verify-ui-guards 0 violations, 23/23 unit/conformance tasks green, K22 1102 pairs / 0 unclassified / 0 drift, HA1-HA5 0 violations, K55-K67 0 violations) |
 
 ---
@@ -133,8 +133,8 @@ $ pnpm receipt:check A197
 === Validating Receipt A197-wp-1811-corrective-slice.md ===
 
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '764ae8a1cdcd5ce14cb26f9e2428e5f69a61c524' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..764ae8a1cdcd5ce14cb26f9e2428e5f69a61c524 (66 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA '42614783e6fe163fda24b8ea0e9b52811961a7b1' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..42614783e6fe163fda24b8ea0e9b52811961a7b1 (66 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A197-wp-1811-corrective-slice.md.
 Found 0 section(s) marked verbatim.
 
