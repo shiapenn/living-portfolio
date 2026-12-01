@@ -2329,5 +2329,13 @@
     "path": "docs/execution-reports/A197-wp-1811-corrective-slice.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L067",
+    "title": "Public Frame Brief (Deliverable G — Docs Only)",
+    "class": "L",
+    "path": "docs/design/public-frame-brief.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

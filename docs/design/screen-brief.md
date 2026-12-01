@@ -198,3 +198,15 @@ One concise block per screen:
 - **Primary action:** `Insert` / `Save` media block.
 - **Success signal:** Media block renders in editor canvas; edit mode shows 16:9 preview with inline `Replace` and `Remove from entry` (undoable via `StatusLine`).
 - **What can be removed?:** In-dialog `Notice` for file errors (moved inline to File field helper slot), bottom `Remove` in ActionBar, and `"Current file uploaded"` copy.
+
+---
+
+### 13. Public Frame (`WP-19.1+` — Docs-Only Brief, Deliverable G)
+- **Full specification & verbatim quotes:** See [public-frame-brief.md](public-frame-brief.md) (`L067`).
+- **JTBD:**
+  - **Job:** Browse the author's first-person Story across About/Work/Writing/Build, scrub site-wide historical state via the left Time rail, or ask scoped questions via the right Conversation panel without leaving the reading flow.
+  - **User:** Public visitor (and owner via slim Owner bar).
+  - **Frequency:** Every public page visit.
+  - **Primary action:** Read Story, open Time rail (`timeline=1` / `as_of`), or open Conversation panel (`ask=1`).
+  - **Success signal:** Reading pages load within the JS performance budget with both side regions collapsed by default; opening a panel pushes Story at desktop widths (`>= 1280` both, `1024–1279` one at a time) and overlays cleanly below `1024` with `Esc` + focus return.
+  - **What can be removed?:** Standalone `/timeline` and `/ask` primary nav tabs (retired to Home redirects; `/ask/status/:token` kept) and the duplicated public `.theme-toggle-btn` (replaced by shared `ThemeToggle`).
