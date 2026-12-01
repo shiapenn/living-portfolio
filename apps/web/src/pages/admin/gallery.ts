@@ -184,7 +184,7 @@ export function renderComponentGalleryPage(options: GalleryOptions = {}): string
       <section id="gallery-tags-section" class="lp-gallery-section" data-component="Tag">
         ${renderSectionHeader({ title: 'Tags' })}
         <div class="lp-stack lp-gap-related">
-          ${renderText({ variant: 'description', text: 'When to use: compact key-value metadata facets or removable filter chips.' })}
+          ${renderText({ variant: 'description', text: 'When to use: short labels or removable filter chips.' })}
           <div class="lp-gallery-row">${renderTag({ id: 'gallery-tag-static', label: 'database: Postgres' })}${renderTag({ id: 'gallery-tag-removable', label: 'scale: 16 nodes', removable: true })}</div>
         </div>
       </section>

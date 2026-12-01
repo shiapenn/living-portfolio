@@ -38,9 +38,12 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
     let i4Statuses = 0;
 
     for (const entry of adminEntries) {
+      await page.setViewportSize(VIEWPORTS[0]);
+      await navigateToManifestEntry(page, entry, fixtures);
       for (const vp of VIEWPORTS) {
-        await page.setViewportSize(vp);
-        await navigateToManifestEntry(page, entry, fixtures);
+        if (vp !== VIEWPORTS[0]) {
+          await page.setViewportSize(vp);
+        }
         await page.mouse.move(-100, -100);
         await page.evaluate(() => {
           document.documentElement.setAttribute('data-theme', 'light');

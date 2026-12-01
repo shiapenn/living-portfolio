@@ -74,16 +74,19 @@ test.describe('WP-19.0 / WP-18.12 Pixel Baselines (V35/V46, Linux CI gate, 320 +
     ];
 
     for (const entry of WP17_MANIFEST) {
+      await page.setViewportSize({ width: SHOTS[0].width, height: SHOTS[0].height });
+      await page.evaluate(() => {
+        try {
+          for (const k of Object.keys(localStorage)) {
+            if (k.includes('draft')) localStorage.removeItem(k);
+          }
+        } catch {}
+      });
+      await navigateToManifestEntry(page, entry, fixtures);
       for (const s of SHOTS) {
-        await page.setViewportSize({ width: s.width, height: s.height });
-        await page.evaluate(() => {
-          try {
-            for (const k of Object.keys(localStorage)) {
-              if (k.includes('draft')) localStorage.removeItem(k);
-            }
-          } catch {}
-        });
-        await navigateToManifestEntry(page, entry, fixtures);
+        if (s !== SHOTS[0]) {
+          await page.setViewportSize({ width: s.width, height: s.height });
+        }
         await page.mouse.move(-100, -100);
         await page.evaluate(async () => {
           const ae = document.activeElement as HTMLElement | null;

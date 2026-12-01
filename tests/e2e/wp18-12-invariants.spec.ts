@@ -11,7 +11,7 @@ function loadContractJson<T = Record<string, unknown>>(name: string): T {
 }
 
 test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
-  test('I7: no horizontal overflow (scrollWidth <= viewport & no element right edge beyond container) across manifest x 320/1280/1920', async ({
+  test('I7 & I9: no horizontal overflow (320/1280/1920) and I1 coverage guard (>= 1092 vertical pairs across 50 states x 2 viewports)', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -26,24 +26,29 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
     ];
     const adminEntries = WP17_MANIFEST.filter((e) => !e.route.startsWith('/work/') && e.archetype !== 'public');
     const violations: string[] = [];
+    let i9Pairs = 0;
 
     for (const entry of adminEntries) {
-      for (const vp of viewports) {
-        await page.setViewportSize(vp);
-        await navigateToManifestEntry(page, entry, fixtures);
-        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+      await page.setViewportSize(viewports[0]);
+      await navigateToManifestEntry(page, entry, fixtures);
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
 
+      for (const vp of viewports) {
+        if (vp !== viewports[0]) {
+          await page.setViewportSize(vp);
+        }
         const res = await page.evaluate(
-          ({ sid, width }) => {
+          ({ sid, width, isDialog, countI9 }) => {
             const errs: string[] = [];
             const docSw = document.documentElement.scrollWidth;
             if (docSw > width + 1) {
               errs.push(`[I7-DOC] ${sid}@${width}: documentElement.scrollWidth=${docSw} > ${width}`);
             }
-            const root =
-              (document.querySelector('[data-c="Overlay"]:not([hidden]) .lp-dialog-panel') as HTMLElement | null) ??
-              (document.querySelector('main#main-content') as HTMLElement | null) ??
-              document.body;
+            const root = isDialog
+              ? (document.querySelector('[data-c="Overlay"]:not([hidden]) .lp-dialog-panel') as HTMLElement | null) ??
+                (document.querySelector('main#main-content') as HTMLElement | null) ??
+                document.body
+              : (document.querySelector('main#main-content') as HTMLElement | null) ?? document.body;
             const rootRect = root.getBoundingClientRect();
             const items = Array.from(root.querySelectorAll<HTMLElement>('[data-c="Item"], .lp-item-meta, .lp-item-meta-field'));
             for (const el of items) {
@@ -60,16 +65,50 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
                 );
               }
             }
-            return errs;
+            let pairs = 0;
+            if (countI9) {
+              const isVis = (el: Element): boolean => {
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              };
+              const containers = [root, ...Array.from(root.querySelectorAll('section, form, div, dl, figure'))].filter((c) => {
+                if (!isVis(c)) return false;
+                if (c.closest('[data-c="List"][data-variant="plain"] > [data-c="Item"] .lp-item-claims-grid')) return false;
+                if (c.classList.contains('lp-list-plain') || c.classList.contains('lp-list-interactive')) return false;
+                if (c.classList.contains('lp-action-bar') || c.classList.contains('lp-tabs') || c.classList.contains('lp-item-meta')) return false;
+                if (c.classList.contains('lp-editor-writing-col') || c.classList.contains('lp-editor-title-wrap')) return false;
+                const cs = getComputedStyle(c);
+                return (cs.display === 'flex' && cs.flexDirection === 'column') || cs.display === 'grid';
+              });
+              for (const c of containers) {
+                const kids = Array.from(c.children).filter((ch) => {
+                  if (!isVis(ch)) return false;
+                  if (ch.classList.contains('lp-item-chevron-only') || ch.classList.contains('lp-item-row-link') || ch.classList.contains('lp-sr-only')) return false;
+                  const ccs = getComputedStyle(ch);
+                  return ccs.position !== 'absolute' && ccs.position !== 'fixed';
+                });
+                for (let i = 0; i < kids.length - 1; i++) {
+                  const a = kids[i].getBoundingClientRect();
+                  const b = kids[i + 1].getBoundingClientRect();
+                  if (b.top >= a.bottom - 1.5) pairs++;
+                }
+              }
+            }
+            return { errs, pairs };
           },
-          { sid: entry.id, width: vp.width }
+          { sid: entry.id, width: vp.width, isDialog: Boolean(entry.isDialog), countI9: vp.width === 320 || vp.width === 1280 }
         );
-        violations.push(...res);
+        violations.push(...res.errs);
+        i9Pairs += res.pairs;
       }
     }
 
     console.log(`[I7] violations=${violations.length}` + (violations.length ? '\n' + violations.slice(0, 15).join('\n') : ''));
+    console.log(`[I9] I1 pairs on ${adminEntries.length} states x 2 viewports = ${i9Pairs} (required >= 1092)`);
     expect(violations).toEqual([]);
+    expect(i9Pairs).toBeGreaterThanOrEqual(1092);
   });
 
   test('I8: no clipped focusable controls in dialogs at 320x568 without scroll affordance', async ({ page }) => {
@@ -136,68 +175,6 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
 
     console.log(`[I8] violations=${violations.length}` + (violations.length ? '\n' + violations.join('\n') : ''));
     expect(violations).toEqual([]);
-  });
-
-  test('I9: I1 coverage guard — classifies >= 1092 vertical pairs across the 50 manifest states', async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await ensureAdminLoggedIn(page);
-    const fixtures = await seedManifestFixtures(page);
-
-    const adminEntries = WP17_MANIFEST.filter((e) => !e.route.startsWith('/work/') && e.archetype !== 'public');
-    let totalPairs = 0;
-
-    // Mirror K22's 50 states x 2 viewports (320px + 1280px)
-    for (const vp of [
-      { width: 320, height: 640 },
-      { width: 1280, height: 800 },
-    ]) {
-      await page.setViewportSize(vp);
-      for (const entry of adminEntries) {
-        await navigateToManifestEntry(page, entry, fixtures);
-        const count = await page.evaluate((isDialog) => {
-          const root = isDialog
-            ? (document.querySelector('[data-c="Overlay"]:not([hidden]) .lp-dialog-panel') as HTMLElement | null) ??
-              document.querySelector('main') ??
-              document.body
-            : (document.querySelector('main#main-content') as HTMLElement | null) ?? document.body;
-          const isVis = (el: Element): boolean => {
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-          };
-          const containers = [root, ...Array.from(root.querySelectorAll('section, form, div, dl, figure'))].filter((c) => {
-            if (!isVis(c)) return false;
-            if (c.closest('[data-c="List"][data-variant="plain"] > [data-c="Item"] .lp-item-claims-grid')) return false;
-            if (c.classList.contains('lp-list-plain') || c.classList.contains('lp-list-interactive')) return false;
-            if (c.classList.contains('lp-action-bar') || c.classList.contains('lp-tabs') || c.classList.contains('lp-item-meta')) return false;
-            if (c.classList.contains('lp-editor-writing-col') || c.classList.contains('lp-editor-title-wrap')) return false;
-            const cs = getComputedStyle(c);
-            return (cs.display === 'flex' && cs.flexDirection === 'column') || cs.display === 'grid';
-          });
-          let pairs = 0;
-          for (const c of containers) {
-            const kids = Array.from(c.children).filter((ch) => {
-              if (!isVis(ch)) return false;
-              if (ch.classList.contains('lp-item-chevron-only') || ch.classList.contains('lp-item-row-link') || ch.classList.contains('lp-sr-only')) return false;
-              const ccs = getComputedStyle(ch);
-              return ccs.position !== 'absolute' && ccs.position !== 'fixed';
-            });
-            for (let i = 0; i < kids.length - 1; i++) {
-              const a = kids[i].getBoundingClientRect();
-              const b = kids[i + 1].getBoundingClientRect();
-              if (b.top >= a.bottom - 1.5) pairs++;
-            }
-          }
-          return pairs;
-        }, Boolean(entry.isDialog));
-        totalPairs += count;
-      }
-    }
-
-    console.log(`[I9] I1 pairs on ${adminEntries.length} states x 2 viewports = ${totalPairs} (required >= 1092)`);
-    expect(totalPairs).toBeGreaterThanOrEqual(1092);
   });
 
   test('K68 & K69: dialog in-progress has one feedback channel and SVG spinner (never text ellipsis)', async ({ page }) => {
