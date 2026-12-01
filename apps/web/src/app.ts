@@ -321,6 +321,15 @@ export function createWebApp(options?: WebAppOptions) {
   app.get('/admin/structure', async (c) =>
     c.html(await renderAdminStructurePage(client, { siteName: cfg.PUBLIC_SITE_NAME }))
   );
+  app.get('/admin/media', async (c) => {
+    const { renderAdminMediaPage } = await import('./pages/admin/media.js');
+    return c.html(
+      await renderAdminMediaPage(client, {
+        status: c.req.query('status'),
+        siteName: cfg.PUBLIC_SITE_NAME,
+      })
+    );
+  });
   app.get('/admin/bookings', async (c) =>
     c.html(await renderAdminBookingsPage(client, { siteName: cfg.PUBLIC_SITE_NAME }))
   );

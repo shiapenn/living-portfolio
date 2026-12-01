@@ -60,6 +60,7 @@ export function renderEditorFormattingBar(): string {
   ${renderIconButton({ id: 'ref-fmt-code', ariaLabel: 'Code block', title: 'Code block', icon: 'code', iconSize: 16, variant: 'quiet', size: 'sm', dataAttrs: { format: 'code' } })}
   ${renderIconButton({ id: 'ref-fmt-image', ariaLabel: 'Insert image', title: 'Insert image', icon: 'image', iconSize: 16, variant: 'quiet', size: 'sm', dataAttrs: { format: 'image' } })}
   ${renderIconButton({ id: 'ref-fmt-video', ariaLabel: 'Insert video', title: 'Insert video', icon: 'video', iconSize: 16, variant: 'quiet', size: 'sm', dataAttrs: { format: 'video' } })}
+  ${renderIconButton({ id: 'ref-fmt-columns', ariaLabel: 'Insert columns', title: 'Insert columns', icon: 'columns', iconSize: 16, variant: 'quiet', size: 'sm', dataAttrs: { format: 'columns' } })}
   ${renderIconButton({ id: 'ref-btn-source-toggle', ariaLabel: 'Markdown source', title: 'Markdown source', icon: 'source', iconSize: 16, variant: 'quiet', size: 'sm', dataAttrs: { 'aria-pressed': 'false', format: 'source' } })}
 </div>`;
 }

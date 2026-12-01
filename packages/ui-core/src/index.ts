@@ -81,3 +81,7 @@ export {
   pluralize,
   ADMIN_PLURAL_HELPER_SCRIPT,
 } from './format/plural.js';
+export {
+  formatBytes,
+  ADMIN_FORMAT_BYTES_SCRIPT,
+} from './format/bytes.js';

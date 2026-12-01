@@ -4,13 +4,39 @@ import { mountTiptapEditor } from './tiptap-editor.js';
 function initImportFileUpload(): void {
   const fileInput = document.getElementById('import-files-input') as HTMLInputElement | null;
   const fileStatusEl = document.getElementById('import-files-status');
+  const fileErrorsEl = document.getElementById('import-files-errors');
   const pasteArea = document.getElementById('import-paste-area') as HTMLTextAreaElement | null;
   const banner = document.getElementById('import-status-banner');
   if (!fileInput) return;
 
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const setFileErrors = (errs: Array<{ filename: string; error: string }>) => {
+    const field = fileInput.closest('[data-c="Field"]');
+    if (!fileErrorsEl) return;
+    if (errs.length === 0) {
+      fileErrorsEl.innerHTML = '';
+      fileErrorsEl.removeAttribute('role');
+      fileErrorsEl.hidden = true;
+      fileErrorsEl.classList.add('lp-is-hidden');
+      field?.classList.remove('lp-field-has-error');
+      fileInput.removeAttribute('aria-invalid');
+      fileInput.removeAttribute('aria-describedby');
+      return;
+    }
+    field?.classList.add('lp-field-has-error');
+    fileInput.setAttribute('aria-invalid', 'true');
+    fileInput.setAttribute('aria-describedby', 'import-files-errors');
+    fileErrorsEl.setAttribute('role', 'alert');
+    fileErrorsEl.hidden = false;
+    fileErrorsEl.classList.remove('lp-is-hidden');
+    fileErrorsEl.innerHTML = errs
+      .map((e) => `<div data-file-error="true">${esc(e.filename)} - ${esc(e.error)}</div>`)
+      .join('');
+  };
+
   const setBanner = (text: string) => {
     if (!banner) return;
-    const bodyEl = banner.querySelector('.lp-notice-body') || banner;
+    const bodyEl = banner.querySelector('.lp-notice-text') || banner;
     bodyEl.textContent = text;
     if (text) {
       banner.setAttribute('role', 'alert');
@@ -28,6 +54,7 @@ function initImportFileUpload(): void {
     if (!files || files.length === 0) return;
     if (fileStatusEl) fileStatusEl.textContent = `Parsing ${pluralize(files.length, 'file')}...`;
     setBanner('');
+    setFileErrors([]);
     try {
       const fd = new FormData();
       for (let i = 0; i < files.length; i++) fd.append('files', files[i]);
@@ -42,7 +69,7 @@ function initImportFileUpload(): void {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setBanner(data.error || `File import failed (HTTP ${res.status}).`);
+        setFileErrors([{ filename: files[0]?.name || 'Upload', error: data.error || `File import failed (HTTP ${res.status}).` }]);
         if (fileStatusEl) fileStatusEl.textContent = 'Upload failed';
         return;
       }
@@ -56,11 +83,9 @@ function initImportFileUpload(): void {
         fileStatusEl.textContent =
           `${pluralize(parsedDocs.length, 'document')} parsed` + (errs.length ? `, ${pluralize(errs.length, 'error')}` : '');
       }
-      if (errs.length > 0) {
-        setBanner(errs.map((e) => `${e.filename}: ${e.error}`).join(' | '));
-      }
+      setFileErrors(errs);
     } catch {
-      setBanner('Network error uploading import files.');
+      setFileErrors([{ filename: files[0]?.name || 'Upload', error: 'Network error uploading import files.' }]);
       if (fileStatusEl) fileStatusEl.textContent = 'Upload failed';
     }
   });

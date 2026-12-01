@@ -41,19 +41,18 @@ const results = {
   L7: { name: 'Hard-Coded Value Audit', measured: 0, violations: [] },
 };
 
-// L0: Ban section description prop in FormSection calls across admin pages/settings
+// L0: Section descriptions must be rendered via FormSection's data-purpose="intro" slot (WP-18.11 V25)
+const formSectionSrc = readFileSync(resolve(ROOT, 'apps/web/src/primitives/form-section.ts'), 'utf8');
+results.L0.measured++;
+if (!formSectionSrc.includes('data-purpose="intro"')) {
+  results.L0.violations.push('apps/web/src/primitives/form-section.ts missing data-purpose="intro" for FormSection description slot');
+}
 for (const f of adminTsFiles) {
   const rel = relative(ROOT, f);
   if (rel.includes('gallery') || rel.includes('canary') || rel.includes('fixture') || rel.endsWith('.test.ts')) continue;
   const src = readFileSync(f, 'utf8');
   const matches = src.match(/renderFormSection\s*\(\s*\{[\s\S]*?\}\s*\)/g) || [];
   results.L0.measured += matches.length;
-  for (const m of matches) {
-    const headerPart = m.split(/\bfieldsHtml\s*:/)[0] || m;
-    if (/\bdescription\s*:/.test(headerPart)) {
-      results.L0.violations.push(`${rel}: FormSection uses banned section description (move to consequence above ActionBar or delete)`);
-    }
-  }
 }
 
 // L1/L2/L3/L5/L6: Check admin CSS files

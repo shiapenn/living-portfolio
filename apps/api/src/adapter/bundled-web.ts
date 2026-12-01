@@ -153,6 +153,15 @@ export function mountBundledWeb(
         })
       )
     );
+    app.get('/admin/media', auth.requireAdminMiddleware(), async (c) => {
+      const { renderAdminMediaPage } = await import('@living-portfolio/web');
+      return c.html(
+        await renderAdminMediaPage(repo, {
+          status: c.req.query('status'),
+          answeringEnabled: runtimeState?.automatedAnsweringEnabled,
+        })
+      );
+    });
     app.get('/admin/bookings', auth.requireAdminMiddleware(), async (c) =>
       c.html(
         await renderAdminBookingsPage(repo, {

@@ -68,7 +68,7 @@ export function renderComponentGalleryPage(options: GalleryOptions = {}): string
           ${renderButton({ label: 'Primary', variant: 'primary' })}
           ${renderButton({ label: 'Secondary', variant: 'secondary' })}
           ${renderButton({ label: 'Quiet', variant: 'quiet' })}
-          ${renderButton({ id: 'gallery-btn-text-danger', label: 'Delete rule', variant: 'text-danger' })}
+          ${renderButton({ id: 'gallery-btn-text-danger', label: 'Delete rule', variant: 'text-danger', consequence: 'irreversible' })}
           ${renderButton({ label: 'Hover', variant: 'secondary', className: 'is-hover' })}
           ${renderButton({ label: 'Pressed', variant: 'secondary', dataAttrs: { pressed: 'true' } })}
           ${renderButton({ label: 'Disabled', variant: 'secondary', disabled: true, disabledReason: 'Unavailable in this state' })}
@@ -157,7 +157,7 @@ export function renderComponentGalleryPage(options: GalleryOptions = {}): string
             ${renderActionBar({
               id: 'gallery-ab-dialog',
               level: 'dialog',
-              primary: { label: 'Delete entry', variant: 'danger' },
+              primary: { label: 'Delete entry', variant: 'danger', consequence: 'irreversible' },
               secondary: { label: 'Cancel', variant: 'secondary' },
             })}
           </div>

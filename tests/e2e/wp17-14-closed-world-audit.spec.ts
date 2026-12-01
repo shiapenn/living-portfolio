@@ -107,7 +107,7 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             if (dc) return `${dc}${dp ? `[${dp}]` : ''}`;
             if (el.classList.contains('lp-action-bar-group')) return 'ActionGroup';
             if (el.classList.contains('lp-page-sections')) return 'PageSections';
-            if (el.classList.contains('lp-item-content')) return 'ItemContent';
+            if (el.classList.contains('lp-item-content') || el.classList.contains('lp-item-media-row')) return 'ItemContent';
             if (el.classList.contains('lp-item-actions')) return 'ItemActions';
             if (el.classList.contains('lp-list-def-row')) return 'DefRow';
             if (el.classList.contains('lp-credential-header')) return 'CredHeader';
@@ -151,6 +151,9 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
               if (b.classList.contains('lp-field-help') || b.classList.contains('lp-field-error')) return 'control->helper';
             }
             if (parent.classList.contains('lp-item-has-actions') && a.classList.contains('lp-item-content') && b.classList.contains('lp-item-actions')) {
+              return 'item-content->action-bar';
+            }
+            if ((a.classList.contains('lp-item-content') || a.classList.contains('lp-item-media-row')) && b.classList.contains('lp-item-actions')) {
               return 'item-content->action-bar';
             }
             if (parent.classList.contains('lp-item-content') || (parent.getAttribute('data-c') === 'Item' && !parent.classList.contains('lp-item-has-actions'))) {

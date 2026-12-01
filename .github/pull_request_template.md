@@ -19,6 +19,12 @@
 
 ### 3. Screen Brief (`docs/design/screen-brief.md`, required for any new route, list-item type, or state panel)
 - **JTBD:**
+  - **Job:**
+  - **User:**
+  - **Frequency:**
+  - **Primary action:**
+  - **Success signal:**
+  - **What can be removed?:**
 - **Decision & required data:**
 - **Primary action & consequence:**
 - **Hierarchy ranking (`1..n`):**

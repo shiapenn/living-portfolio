@@ -55,7 +55,7 @@
   color: var(--text-2);
 }
 
-/* Text button & Disabled button weight (D-G #3, #11, D-H H8, D-L) */
+/* Text button & Disabled button weight (D-G #3, #11, D-H H8, D-L, WP-18.11 V28) */
 .lp-btn.lp-btn-text,
 .lp-btn-text {
   background: transparent;
@@ -63,11 +63,15 @@
   border: 0;
   color: var(--accent);
   padding: 0 var(--lp-space-inset-item-x);
+  margin-inline-start: calc(-1 * var(--lp-space-inset-item-x));
   white-space: normal;
   text-align: left;
   height: auto;
   min-height: var(--lp-size-control-height);
   font-weight: var(--lp-font-weight-600);
+}
+.lp-action-bar-dialog .lp-btn-text {
+  margin-inline-start: 0;
 }
 .lp-btn.lp-btn-text.lp-btn-text-danger,
 .lp-btn-text.lp-btn-text-danger,
@@ -82,6 +86,39 @@
 .lp-btn:disabled {
   font-weight: var(--lp-font-weight-600);
   color: var(--text-3);
+}
+
+/* Busy button (WP-18.11 V20): full contrast, 16px spinner, static "..." under reduced motion */
+.lp-btn[aria-busy="true"] {
+  pointer-events: none;
+  opacity: 1;
+}
+.lp-btn-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lp-size-icon-sm);
+  height: var(--lp-size-icon-sm);
+  flex-shrink: 0;
+}
+.lp-btn-spinner-ring {
+  width: var(--lp-size-icon-sm);
+  height: var(--lp-size-icon-sm);
+  border: var(--lp-border-focus) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--lp-radius-full);
+  animation: lp-spin var(--lp-motion-duration-slow) linear infinite;
+}
+.lp-btn-spinner-static {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-btn-spinner-ring {
+    display: none;
+  }
+  .lp-btn-spinner-static {
+    display: inline;
+  }
 }
 
 /* D-L: List variants (plain vs interactive) & list spacing */

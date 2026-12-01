@@ -41,7 +41,8 @@ export function getAdminDestinations(): AdminNavDestination[] { return Array.fro
 const BUILTIN_DESTINATIONS: AdminNavDestination[] = [
   { id: 'today', group: 'Write', href: '/admin', label: 'Today', icon: 'sun', order: 1 },
   { id: 'entries', group: 'Write', href: '/admin/entries', label: 'Entries', icon: 'file-text', order: 2 },
-  { id: 'import', group: 'Write', href: '/admin/import', label: 'Import', icon: 'upload', order: 3 },
+  { id: 'media', group: 'Write', href: '/admin/media', label: 'Media', icon: 'image', order: 3 },
+  { id: 'import', group: 'Write', href: '/admin/import', label: 'Import', icon: 'upload', order: 4 },
   { id: 'pages', group: 'Write', href: '/admin/pages', label: 'Pages', icon: 'file-text', order: 4 },
   { id: 'ventures', group: 'Write', href: '/admin/ventures', label: 'Ventures', icon: 'layers', order: 5 },
   { id: 'inbox', group: 'Respond', href: '/admin/inbox', label: 'Inbox', icon: 'inbox', order: 5 },

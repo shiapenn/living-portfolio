@@ -56,36 +56,35 @@ test.describe('WP-18.9 Settings > Storage module E2E', () => {
     await page.click('#settings-row-storage');
     await expect(page).toHaveURL(/\/admin\/settings\/storage/);
 
-    // 3. Usage, backend, and editable upload limits
+    // 3. Usage, backend, Manage files link, and editable upload limits
     await expect(page.locator('#storage-backend-value')).toContainText('Local volume');
     await expect(page.locator('#storage-usage-summary')).toContainText('of');
     await page.fill('#setting-storage-max-image-mb', '15');
     await page.click('#btn-save-storage-settings');
     await expect(page.locator('#storage-save-status')).toContainText('Storage limits saved.');
 
-    // 4. Published-referenced asset shows "In use" status and server-guards deletion with 409 error in dialog (WP-18.10 V11)
-    await expect(page.locator('#storage-media-helper')).toContainText('published entries');
+    // 4. Follow Manage files -> /admin/media (V24 split): In-use row has NO Delete button (K64)
+    await page.click('#link-storage-manage-files');
+    await expect(page).toHaveURL(/\/admin\/media/);
+    await page.locator('#media-list-container[data-media-loaded="true"]').waitFor({ state: 'attached' });
     const refRow = page.locator(`[data-media-id="${refUp.id}"]`);
     await expect(refRow).toBeVisible();
     await expect(refRow.locator('[data-c="StatusLabel"]')).toHaveText('In use');
-    await refRow.locator(`[data-storage-delete="${refUp.id}"]`).click();
-    await expect(page.locator('#storage-delete-dialog')).toBeVisible();
-    await page.click('#btn-storage-delete-confirm');
-    await expect(page.locator('#storage-delete-error')).toBeVisible();
-    await page.click('#btn-storage-delete-cancel');
-    await expect(page.locator('#storage-delete-dialog')).toBeHidden();
+    await expect(refRow.locator(`[data-media-delete="${refUp.id}"]`)).toHaveCount(0);
 
     // 5. Unreferenced asset shows "Unused" status and deletes via confirmation Overlay dialog
     const unrefRow = page.locator(`[data-media-id="${unrefUp.id}"]`);
     await expect(unrefRow).toBeVisible();
     await expect(unrefRow.locator('[data-c="StatusLabel"]')).toHaveText('Unused');
-    await unrefRow.locator(`[data-storage-delete="${unrefUp.id}"]`).click();
-    await expect(page.locator('#storage-delete-dialog')).toBeVisible();
-    await page.click('#btn-storage-delete-confirm');
-    await expect(page.locator('#storage-delete-dialog')).toBeHidden();
+    await unrefRow.locator(`[data-media-delete="${unrefUp.id}"]`).click();
+    await expect(page.locator('#media-delete-dialog')).toBeVisible();
+    await page.click('#btn-media-delete-confirm');
+    await expect(page.locator('#media-delete-dialog')).toBeHidden();
     await expect(page.locator(`[data-media-id="${unrefUp.id}"]`)).toHaveCount(0);
 
-    // 6. Remove unused button is danger-text variant and opens confirmation dialog when unused files exist
-    await expect(page.locator('#btn-storage-remove-unused')).toHaveClass(/lp-btn-text-danger/);
+    // 6. Unused filter shows Remove N unused files danger-text action when unused files exist
+    await page.goto('/admin/media?status=unused', { waitUntil: 'networkidle' });
+    await page.locator('#media-list-container[data-media-loaded="true"]').waitFor({ state: 'attached' });
+    await expect(page.locator('#btn-media-remove-unused')).toHaveClass(/lp-btn-text-danger/);
   });
 });

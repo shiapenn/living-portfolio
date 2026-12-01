@@ -76,11 +76,48 @@ export async function renderAdminQuickLogPage(
         const saveBtn = document.getElementById('btn-ql-save');
         const statusEl = document.getElementById('ql-status');
         const errorEl = document.getElementById('ql-error');
+        const alertIconSvg = '<svg class="lp-icon lp-field-error-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>';
 
-        function showError(msg) {
+        function setFieldError(inputEl, msg) {
+          if (!inputEl) return;
+          const field = inputEl.closest('[data-c="Field"]');
+          if (!field) return;
+          const errId = inputEl.id + '-error';
+          let errNode = document.getElementById(errId);
+          if (msg) {
+            field.classList.add('lp-field-has-error');
+            inputEl.setAttribute('aria-invalid', 'true');
+            inputEl.setAttribute('aria-describedby', errId);
+            if (!errNode) {
+              errNode = document.createElement('p');
+              errNode.id = errId;
+              errNode.className = 'lp-field-error';
+              errNode.setAttribute('data-purpose', 'feedback');
+              errNode.setAttribute('data-scenario', 'field-validation');
+              field.appendChild(errNode);
+            }
+            errNode.setAttribute('role', 'alert');
+            errNode.hidden = false;
+            errNode.classList.remove('lp-is-hidden');
+            errNode.innerHTML = alertIconSvg + '<span>' + String(msg).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+          } else {
+            field.classList.remove('lp-field-has-error');
+            inputEl.removeAttribute('aria-invalid');
+            inputEl.removeAttribute('aria-describedby');
+            if (errNode) {
+              errNode.textContent = '';
+              errNode.removeAttribute('role');
+              errNode.hidden = true;
+              errNode.classList.add('lp-is-hidden');
+            }
+          }
+        }
+
+        function showActionError(msg) {
           if (!errorEl) return;
-          const body = errorEl.querySelector('.lp-notice-body') || errorEl;
+          const body = errorEl.querySelector('.lp-notice-text') || errorEl;
           body.textContent = msg || '';
+          errorEl.setAttribute('data-scenario', 'action-error');
           if (msg) {
             errorEl.setAttribute('role', 'alert');
             errorEl.removeAttribute('hidden');
@@ -104,25 +141,28 @@ export async function renderAdminQuickLogPage(
           }
         }
 
+        if (happenedEl) {
+          happenedEl.addEventListener('input', function() {
+            if (happenedEl.value.trim()) setFieldError(happenedEl, '');
+          });
+        }
+
         if (form) {
           form.addEventListener('submit', async function(e) {
             e.preventDefault();
-            showError('');
+            showActionError('');
             showStatus('');
+            setFieldError(happenedEl, '');
             const happened = happenedEl ? happenedEl.value.trim() : '';
             const decided = decidedEl ? decidedEl.value.trim() : '';
             const learned = learnedEl ? learnedEl.value.trim() : '';
             const ventureId = ventureEl && ventureEl.value ? ventureEl.value : null;
 
             if (!happened) {
-              if (happenedEl) {
-                happenedEl.setAttribute('aria-invalid', 'true');
-                happenedEl.focus();
-              }
-              showError('Enter what happened before saving.');
+              setFieldError(happenedEl, 'Enter what happened before saving.');
+              if (happenedEl) happenedEl.focus();
               return;
             }
-            if (happenedEl) happenedEl.removeAttribute('aria-invalid');
 
             const parts = ['## What happened\\n\\n' + happened];
             if (decided) parts.push('## What was decided\\n\\n' + decided);
@@ -133,10 +173,7 @@ export async function renderAdminQuickLogPage(
             const slugBase = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'quick-log';
             const slug = slugBase + '-' + Date.now().toString(36).slice(-5);
 
-            if (saveBtn) {
-              saveBtn.setAttribute('aria-busy', 'true');
-              saveBtn.setAttribute('disabled', '');
-            }
+            if (saveBtn) saveBtn.setAttribute('aria-busy', 'true');
             try {
               const res = await apiClient('/api/entries', {
                 method: 'POST',
@@ -156,15 +193,12 @@ export async function renderAdminQuickLogPage(
                 showStatus('Saved private draft: ' + title);
               } else {
                 const data = await res.json().catch(function() { return {}; });
-                showError(data.error || ('Save failed (HTTP ' + res.status + ').'));
+                showActionError(data.error || ('Save failed (HTTP ' + res.status + ').'));
               }
             } catch {
-              showError('Network error saving quick log.');
+              showActionError('Network error saving quick log.');
             } finally {
-              if (saveBtn) {
-                saveBtn.removeAttribute('aria-busy');
-                saveBtn.removeAttribute('disabled');
-              }
+              if (saveBtn) saveBtn.removeAttribute('aria-busy');
             }
           });
         }

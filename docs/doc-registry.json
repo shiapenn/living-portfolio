@@ -2313,5 +2313,13 @@
     "path": "docs/execution-reports/A196-wp-1810-corrective-slice.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L066",
+    "title": "Admin Component and Variant Ledger (Generated)",
+    "class": "L",
+    "path": "docs/design/components.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

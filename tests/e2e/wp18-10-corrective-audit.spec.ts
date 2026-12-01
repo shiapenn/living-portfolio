@@ -214,15 +214,13 @@ test.describe('WP-18.10 Corrective Slice Checks (K44–K54)', () => {
           }
         }
 
-        // K49: Buttons labelled Delete|Remove|Discard|Revoke outside dialogs must be danger-text variant
-        const destructiveRe = /^(Delete|Remove|Discard|Revoke)(\b|$)/i;
-        for (const btn of Array.from(document.querySelectorAll<HTMLElement>('button, a.lp-btn')).filter(isVis)) {
+        // K49 (updated by WP-18.11 V29): Destructive treatment by data-consequence, not label regex
+        for (const btn of Array.from(document.querySelectorAll<HTMLElement>('button[data-consequence="irreversible"], a.lp-btn[data-consequence="irreversible"]')).filter(isVis)) {
           if (btn.closest('[data-c="Overlay"], .lp-modal-backdrop, .lp-dialog-panel, #gallery-state-matrix')) continue;
           const label = (btn.textContent || '').trim();
-          if (!destructiveRe.test(label)) continue;
           const isDangerText = btn.classList.contains('lp-btn-text-danger') || btn.getAttribute('data-destructive') === 'true';
           if (!isDangerText) {
-            k49.push(`${id}: destructive button "${label}" outside dialog is not danger-text (class="${btn.className}")`);
+            k49.push(`${id}: irreversible button "${label}" outside dialog is not danger-text (class="${btn.className}")`);
           }
         }
 
@@ -451,38 +449,37 @@ test.describe('WP-18.10 Corrective Slice Checks (K44–K54)', () => {
     expect(k47Violations, `K47 vertical gap < 4px violations:\n${k47Violations.join('\n')}`).toEqual([]);
   });
 
-  test('K50: Dialog top y identical across editor-media-* states per viewport (320/1280/1920)', async ({ page }) => {
+  test('K50 (updated by V17/K55): Dialog vertically centred within 1px when content fits (320/1280/1920)', async ({ page }) => {
     const dialogStates = WP17_MANIFEST.filter(
       (e) => e.id.startsWith('editor-media-') && e.id !== 'editor-media-inserted'
     );
     const k50Violations: string[] = [];
 
     for (const vp of VIEWPORTS) {
-      const tops: Array<{ id: string; top: number }> = [];
       for (const entry of dialogStates) {
         await page.setViewportSize(vp);
         await navigateToManifestEntry(page, entry, fixtures);
         await prepareCleanCapture(page, 'light');
-        const top = await page.evaluate(() => {
+        const check = await page.evaluate(() => {
           const panel = document.querySelector<HTMLElement>(
             '#ref-media-dialog:not([hidden]) .lp-dialog-panel, #ref-media-dialog:not([hidden]) .lp-overlay-surface'
           );
-          return panel ? Math.round(panel.getBoundingClientRect().top) : -1;
+          if (!panel) return { ok: false, reason: 'missing panel' };
+          const r = panel.getBoundingClientRect();
+          if (r.height >= window.innerHeight - 48) return { ok: true, reason: '' };
+          const expected = (window.innerHeight - r.height) / 2;
+          const dy = Math.abs(r.top - expected);
+          return dy <= 1.5 ? { ok: true, reason: '' } : { ok: false, reason: `top=${r.top.toFixed(1)} expected=${expected.toFixed(1)} dy=${dy.toFixed(1)}px` };
         });
-        tops.push({ id: entry.id, top });
-      }
-      const validTops = tops.filter((t) => t.top >= 0);
-      const unique = Array.from(new Set(validTops.map((t) => t.top)));
-      if (unique.length > 1) {
-        k50Violations.push(
-          `@${vp.width}: dialog top y drifted across editor-media-* states: ${validTops.map((t) => `${t.id}=${t.top}`).join(', ')}`
-        );
+        if (!check.ok) {
+          k50Violations.push(`${entry.id}@${vp.width}: ${check.reason}`);
+        }
       }
     }
 
-    console.log(`[WP-18.10 K50] violations=${k50Violations.length}`);
+    console.log(`[WP-18.10/11 K50->V17] violations=${k50Violations.length}`);
     if (k50Violations.length) console.log('K50:', k50Violations);
-    expect(k50Violations, `K50 dialog top-anchor drift:\n${k50Violations.join('\n')}`).toEqual([]);
+    expect(k50Violations, `K50/V17 centred dialog violations:\n${k50Violations.join('\n')}`).toEqual([]);
   });
 
   test('K53: Per-state text hash of main stable across viewports (320/1280/1920) modulo responsive', async ({

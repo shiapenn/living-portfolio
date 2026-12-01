@@ -1,11 +1,11 @@
 import { loadConfig } from '@living-portfolio/config';
 import { escapeHtml } from '../../../lib/html.js';
-import { renderActionBar, renderChoiceGroup, renderField } from '../../../primitives/index.js';
-import { renderDialog, renderPageNotice } from '../../../components/index.js';
+import { renderActionBar, renderButton, renderChoiceGroup, renderField } from '../../../primitives/index.js';
+import { renderDialog } from '../../../components/index.js';
 
 /**
- * Unified Overlay dialog for inserting and editing images and videos (WP-18.4).
- * System mode: zero new data-c components (Field[file], Field[text], Choice, ActionBar[dialog], Notice, StatusLine, Text).
+ * Unified Overlay dialog for inserting and editing images and videos (WP-18.4 / WP-18.11 V17–V20).
+ * System mode: zero new data-c components (Field[file], Field[text], Choice, ActionBar[dialog], StatusLine, Text).
  * No drop zone inside the dialog; no poster or .vtt fields (captions deferred to WP-20.3).
  */
 export function renderEditorMediaDialog(): string {
@@ -13,6 +13,17 @@ export function renderEditorMediaDialog(): string {
   const embedHosts = cfg.MEDIA_EMBED_ALLOWED_HOSTS || 'youtube-nocookie.com,player.vimeo.com';
 
   const bodyHtml = `<div class="lp-stack lp-gap-related" data-media-dialog-form="true" data-embed-hosts="${escapeHtml(embedHosts)}">
+  <div id="ref-media-preview-wrap" class="lp-dialog-media-preview lp-stack lp-gap-tight lp-is-hidden" data-media-preview="true">
+    <div class="lp-dialog-media-preview-box">
+      <img id="ref-media-preview-img" class="lp-dialog-media-preview-img" src="" alt="" />
+      <video id="ref-media-preview-video" class="lp-dialog-media-preview-video lp-is-hidden" muted preload="auto"></video>
+    </div>
+    <div id="ref-media-preview-name" data-c="Text" data-purpose="meta" class="lp-type-meta"></div>
+    <div class="lp-dialog-media-preview-actions">
+      ${renderButton({ id: 'ref-media-replace-btn', label: 'Replace', variant: 'secondary', size: 'sm' })}
+      ${renderButton({ id: 'ref-media-remove-inline', label: 'Remove from entry', variant: 'text-danger', size: 'sm', consequence: 'reversible', dataAttrs: { 'media-remove': 'true' } })}
+    </div>
+  </div>
   <div id="ref-media-video-mode-wrap" class="lp-is-hidden">
     ${renderChoiceGroup({
       id: 'ref-media-video-mode',
@@ -61,7 +72,7 @@ export function renderEditorMediaDialog(): string {
       id: 'ref-media-decorative-choice',
       name: 'ref-media-decorative',
       mode: 'multiple',
-      variant: 'button',
+      variant: 'card',
       options: [
         { id: 'ref-media-decorative', value: 'decorative', label: 'Decorative image' },
       ],
@@ -93,17 +104,9 @@ export function renderEditorMediaDialog(): string {
     id: 'ref-media-action-bar',
     primary: { id: 'ref-media-submit', label: 'Insert', variant: 'primary' },
     textAction: { id: 'ref-media-cancel', label: 'Cancel', variant: 'text', dataAttrs: { 'lp-dialog-close': 'true' } },
-    dangerTextAction: { id: 'ref-media-remove', label: 'Remove', variant: 'text-danger', className: 'lp-is-hidden' },
   })}
 </div>
-<div id="ref-media-status" class="lp-status-line lp-status-line-info lp-is-hidden" data-empty="true" hidden></div>
-${renderPageNotice({
-  id: 'ref-media-error-notice',
-  tone: 'danger',
-  role: 'none',
-  message: '',
-  hidden: true,
-})}`;
+<div id="ref-media-status" class="lp-status-line lp-status-line-info lp-is-hidden" data-empty="true" hidden></div>`;
 
   return renderDialog({
     id: 'ref-media-dialog',

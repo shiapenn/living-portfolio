@@ -97,7 +97,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     assertion: 'Needs attention surfaces storage quota warning item linking to /admin/settings/storage',
     checkIds: ['K22', 'K23', 'K24', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
     action: 'today-storage-warning',
-    markerSelector: '#att-storage-quota[href="/admin/settings/storage"]',
+    markerSelector: '#att-storage-quota[href="/admin/media?status=unused"]',
   },
   {
     id: 'entries',
@@ -203,8 +203,8 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   {
     id: 'structure',
     route: '/admin/structure',
-    archetype: 'form',
-    stateLabel: 'Structure overview',
+    archetype: 'list',
+    stateLabel: 'Structure overview (read-only reference)',
     assertion: 'Form archetype sections with S3 heading->first and S5 section->section',
     checkIds: ['K22', 'K23', 'K27'],
   },
@@ -275,10 +275,10 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/import',
     archetype: 'form',
     stateLabel: 'Import entries (Per-file upload errors)',
-    assertion: 'Per-file import errors render in danger Notice with pluralised file status',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Per-file import errors render inline inside the upload file Field (no page-top Notice)',
+    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57'],
     action: 'import-file-errors',
-    markerSelector: '#import-status-banner[role="alert"]:not([hidden])',
+    markerSelector: '#import-files-errors[data-scenario="file-validation"]:not([hidden])',
   },
   {
     id: 'quick-log',
@@ -304,10 +304,10 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/quick-log',
     archetype: 'form',
     stateLabel: 'Quick Log (Validation error)',
-    assertion: 'Submitting empty What happened marks aria-invalid and shows danger Notice below ActionBar',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Submitting empty What happened marks aria-invalid and renders inline field error (no Notice)',
+    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57'],
     action: 'quick-log-error',
-    markerSelector: '#ql-error[role="alert"]:not([hidden])',
+    markerSelector: '#ql-happened-error[data-scenario="field-validation"]:not([hidden])',
   },
   {
     id: 'settings-index',
@@ -373,31 +373,50 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/settings/storage',
     archetype: 'form',
     stateLabel: 'Settings — Storage',
-    assertion: 'Storage rows as Item with In use/Unused status, ui-core date, danger-text Delete & Remove N unused files',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Def rows Stored on and Used (IEC formatBytes), Manage files link, Upload limits form with Save last',
+    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K61'],
     action: 'settings-storage',
-    markerSelector: '#storage-media-list[data-storage-loaded="true"] [data-c="Item"]',
+    markerSelector: '#storage-usage-summary[data-storage-loaded="true"]',
   },
   {
-    id: 'storage-delete-confirm',
-    route: '/admin/settings/storage',
-    archetype: 'form',
-    stateLabel: 'Settings — Storage (Delete confirmation dialog)',
-    assertion: 'Top-anchored ADR-025 Overlay dialog confirming permanent deletion of an unused media file',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
-    action: 'storage-delete-confirm',
-    markerSelector: '#storage-delete-dialog:not([hidden]) #btn-storage-delete-confirm',
-    isDialog: true,
+    id: 'media-all',
+    route: '/admin/media',
+    archetype: 'list',
+    stateLabel: 'Media — All files',
+    assertion: 'Item[media] with 48x48 thumbnails, size/date/usage meta, Delete only on Unused rows',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K61', 'K64', 'K65'],
+    action: 'media-loaded',
+    markerSelector: '#media-list-container[data-media-loaded="true"] [data-c="Item"][data-variant="media"]',
   },
   {
-    id: 'storage-error-in-use',
-    route: '/admin/settings/storage',
-    archetype: 'form',
-    stateLabel: 'Settings — Storage (Delete blocked: in use)',
-    assertion: 'Deleting a published-referenced media file surfaces 409 danger Notice inside confirmation dialog',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
-    action: 'storage-error-in-use',
-    markerSelector: '#storage-delete-error[role="alert"]:not([hidden])',
+    id: 'media-in-use',
+    route: '/admin/media?status=in-use',
+    archetype: 'list',
+    stateLabel: 'Media — In use filter',
+    assertion: 'Single-status filter hides StatusLabel and offers no Delete on In-use rows',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K62', 'K64', 'K65'],
+    action: 'media-loaded',
+    markerSelector: '#media-list-container[data-media-loaded="true"] [data-media-in-use="true"]',
+  },
+  {
+    id: 'media-unused',
+    route: '/admin/media?status=unused',
+    archetype: 'list',
+    stateLabel: 'Media — Unused filter',
+    assertion: 'Unused filter hides StatusLabel, shows Delete per row and Remove N unused files S4 below list',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K61', 'K63', 'K65'],
+    action: 'media-loaded',
+    markerSelector: '#media-list-container[data-media-loaded="true"] [data-media-unused="true"]',
+  },
+  {
+    id: 'media-delete-confirm',
+    route: '/admin/media?status=unused',
+    archetype: 'list',
+    stateLabel: 'Media — Delete confirmation dialog',
+    assertion: 'Centred ADR-025 Overlay dialog confirming permanent deletion of an unused media file',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K55'],
+    action: 'media-delete-confirm',
+    markerSelector: '#media-delete-dialog:not([hidden]) #btn-media-delete-confirm',
     isDialog: true,
   },
   {
@@ -430,11 +449,23 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Idle)',
-    assertion: 'Top-anchored Overlay dialog with Field[file], Alt text, Decorative Choice, Caption, Insert->Cancel ActionBar',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Centred Overlay dialog with Field[file], Alt text, unified Decorative Choice, Caption, Insert->Cancel ActionBar',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K55', 'K56'],
     action: 'editor-media-idle',
     fixtureKey: 'mediaEntryId',
     markerSelector: '#ref-media-dialog[data-media-state="idle"]:not([hidden])',
+    isDialog: true,
+  },
+  {
+    id: 'editor-media-decorative-checked',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Editor media dialog (Decorative checked)',
+    assertion: 'Decorative Choice selected with trailing check; Alt disabled, cleared, and required star hidden',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K56'],
+    action: 'editor-media-decorative-checked',
+    fixtureKey: 'mediaEntryId',
+    markerSelector: '#ref-media-decorative:checked',
     isDialog: true,
   },
   {
@@ -442,8 +473,8 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Uploading > 1s)',
-    assertion: 'aria-busy=true on primary button and Uploading StatusLine after 1s',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'aria-busy=true on primary button without disabled, 16px spinner, Uploading... label',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K60'],
     action: 'editor-media-uploading',
     fixtureKey: 'mediaEntryId',
     markerSelector: '#ref-media-dialog[data-media-state="uploading"] #ref-media-submit[aria-busy="true"]',
@@ -454,11 +485,11 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Error: oversize)',
-    assertion: 'Danger Notice S3 below ActionBar explaining file exceeds upload limit',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Inline danger helper error inside File field (no Notice, height delta <= 1 helper line)',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K55', 'K57'],
     action: 'editor-media-error-oversize',
     fixtureKey: 'mediaEntryId',
-    markerSelector: '#ref-media-error-notice:not([hidden])',
+    markerSelector: '#ref-media-file-error[data-scenario="file-validation"]:not([hidden])',
     isDialog: true,
   },
   {
@@ -466,11 +497,11 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Error: quota)',
-    assertion: 'Danger Notice S3 below ActionBar explaining storage quota reached',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Inline danger helper error inside File field explaining storage quota reached',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57'],
     action: 'editor-media-error-quota',
     fixtureKey: 'mediaEntryId',
-    markerSelector: '#ref-media-error-notice:not([hidden])',
+    markerSelector: '#ref-media-file-error[data-scenario="file-validation"]:not([hidden])',
     isDialog: true,
   },
   {
@@ -478,11 +509,11 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Error: network)',
-    assertion: 'Danger Notice S3 below ActionBar explaining network upload failure',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Inline danger helper error inside File field explaining network upload failure',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57'],
     action: 'editor-media-error-network',
     fixtureKey: 'mediaEntryId',
-    markerSelector: '#ref-media-error-notice:not([hidden])',
+    markerSelector: '#ref-media-file-error[data-scenario="file-validation"]:not([hidden])',
     isDialog: true,
   },
   {
@@ -490,11 +521,11 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor media dialog (Edit mode)',
-    assertion: 'Edit mode shows Save, Cancel, and destructive Remove text button last',
-    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Edit mode shows 16:9 preview, inline Replace and Remove from entry, Save/Cancel ActionBar',
+    checkIds: ['K22', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K59'],
     action: 'editor-media-edit',
     fixtureKey: 'mediaEntryId',
-    markerSelector: '#ref-media-dialog[data-media-mode="edit"] #ref-media-remove:not(.lp-is-hidden)',
+    markerSelector: '#ref-media-dialog[data-media-mode="edit"] #ref-media-preview-img',
     isDialog: true,
   },
   {
@@ -529,7 +560,7 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     fixtureKey: 'mediaEntrySlug',
     markerSelector: '.pub-media[data-pub-media="image"] img[width][height][loading="lazy"]',
     extraMarkers: [
-      '.pub-media[data-pub-media="video"] video[controls][preload="metadata"][aria-label]',
+      '.pub-media[data-pub-media="video"] video[controls][preload="auto"][aria-label]',
       '[data-pub-columns="true"]',
     ],
   },
@@ -661,9 +692,9 @@ export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures
     }
   }
 
-  // WP-18.10 V14: Seed real synthetic PNG (<=20 KB), playable synthetic MP4 (<=100 KB), and deterministic public entries
+  // WP-18.10/11 V14/V30: Seed real synthetic PNG (<=20 KB) and open-codec VP8 WebM video (<=20 KB)
   const syntheticPng = readFileSync(join(process.cwd(), 'tests', 'e2e', 'fixtures', 'synthetic-diagram.png'));
-  const syntheticMp4 = readFileSync(join(process.cwd(), 'tests', 'e2e', 'fixtures', 'synthetic-clip.mp4'));
+  const syntheticWebm = readFileSync(join(process.cwd(), 'tests', 'e2e', 'fixtures', 'synthetic-clip.webm'));
   const csrfOnly = { 'X-CSRF-Token': headers['X-CSRF-Token'] };
 
   const existingMediaRes = await page.request.get('/api/media', { headers });
@@ -683,7 +714,7 @@ export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures
   };
 
   const mediaImageId = await ensureMedia('diagram.png', 'image/png', syntheticPng, 'Synthetic architecture diagram');
-  const mediaVideoId = await ensureMedia('walkthrough.mp4', 'video/mp4', syntheticMp4, 'Synthetic deployment walkthrough');
+  const mediaVideoId = await ensureMedia('walkthrough.webm', 'video/webm', syntheticWebm, 'Synthetic deployment walkthrough');
   const unusedMediaId = await ensureMedia('unused-scratch-diagram.png', 'image/png', syntheticPng, 'Unused scratch diagram');
 
   const mediaEntrySlug = 'wp18-4-media-showcase';
@@ -807,17 +838,13 @@ export async function navigateToManifestEntry(
   if (entry.action === 'today-storage-warning') {
     await page.locator('#att-storage-quota').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'settings-storage') {
-    await page.locator('#storage-media-list[data-storage-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
-  } else if (entry.action === 'storage-delete-confirm') {
-    await page.locator('#storage-media-list[data-storage-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
-    await page.locator('[data-storage-delete]:not([data-storage-in-use])').first().click();
-    await page.locator('#storage-delete-dialog:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
-  } else if (entry.action === 'storage-error-in-use') {
-    await page.locator('#storage-media-list[data-storage-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
-    await page.locator('[data-storage-delete][data-storage-in-use="true"]').first().click();
-    await page.locator('#storage-delete-dialog:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
-    await page.click('#btn-storage-delete-confirm');
-    await page.locator('#storage-delete-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#storage-usage-summary[data-storage-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
+  } else if (entry.action === 'media-loaded') {
+    await page.locator('#media-list-container[data-media-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
+  } else if (entry.action === 'media-delete-confirm') {
+    await page.locator('#media-list-container[data-media-loaded="true"]').waitFor({ state: 'attached', timeout: 5000 });
+    await page.locator('[data-media-delete]').first().click();
+    await page.locator('#media-delete-dialog:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'quick-log-saved') {
     await page.route('**/api/entries', async (route) => {
       if (route.request().method() === 'POST') {
@@ -837,7 +864,7 @@ export async function navigateToManifestEntry(
   } else if (entry.action === 'quick-log-error') {
     await page.fill('#ql-happened', '');
     await page.click('#btn-ql-save');
-    await page.locator('#ql-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#ql-happened-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'import-file-errors') {
     await page.route('**/api/import/files', async (route) => {
       if (route.request().method() === 'POST') {
@@ -846,7 +873,7 @@ export async function navigateToManifestEntry(
           contentType: 'application/json',
           body: JSON.stringify({
             documents: [],
-            errors: [{ filename: 'broken.pdf', error: 'Unable to parse PDF content.' }],
+            errors: [{ filename: 'broken.pdf', error: "Couldn't read this PDF." }],
           }),
         });
       } else {
@@ -858,7 +885,7 @@ export async function navigateToManifestEntry(
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4 broken'),
     });
-    await page.locator('#import-status-banner:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#import-files-errors:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'account-recovery-codes') {
     await page.click('#btn-regen-recovery');
     await page.locator('#account-recovery-output .lp-credential-cell').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -900,6 +927,11 @@ export async function navigateToManifestEntry(
   } else if (entry.action === 'editor-media-idle') {
     await page.click('#ref-fmt-image');
     await page.locator('#ref-media-dialog[data-media-state="idle"]:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'editor-media-decorative-checked') {
+    await page.click('#ref-fmt-image');
+    await page.locator('#ref-media-dialog[data-media-state="idle"]:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('label[for="ref-media-decorative"]').click();
+    await page.locator('#ref-media-decorative:checked').waitFor({ state: 'attached', timeout: 3000 });
   } else if (entry.action === 'editor-media-uploading') {
     await page.route('**/api/media', async (route) => {
       if (route.request().method() === 'POST') {
@@ -930,7 +962,7 @@ export async function navigateToManifestEntry(
     await page.setInputFiles('#ref-media-file', { name: 'huge.png', mimeType: 'image/png', buffer: SYNTHETIC_PNG_BYTES });
     await page.fill('#ref-media-alt', 'Oversize test');
     await page.click('#ref-media-submit');
-    await page.locator('#ref-media-error-notice:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#ref-media-file-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'editor-media-error-quota') {
     await page.route('**/api/media', async (route) => {
       if (route.request().method() === 'POST') {
@@ -941,7 +973,7 @@ export async function navigateToManifestEntry(
     await page.setInputFiles('#ref-media-file', { name: 'quota.png', mimeType: 'image/png', buffer: SYNTHETIC_PNG_BYTES });
     await page.fill('#ref-media-alt', 'Quota test');
     await page.click('#ref-media-submit');
-    await page.locator('#ref-media-error-notice:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#ref-media-file-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'editor-media-error-network') {
     await page.route('**/api/media', async (route) => {
       if (route.request().method() === 'POST') await route.abort('failed');
@@ -951,7 +983,7 @@ export async function navigateToManifestEntry(
     await page.setInputFiles('#ref-media-file', { name: 'net.png', mimeType: 'image/png', buffer: SYNTHETIC_PNG_BYTES });
     await page.fill('#ref-media-alt', 'Network error test');
     await page.click('#ref-media-submit');
-    await page.locator('#ref-media-error-notice:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#ref-media-file-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'editor-media-edit') {
     await page.locator('.lp-editor-media-block[data-media-node="image"] [data-media-edit="true"]').first().click();
     await page.locator('#ref-media-dialog[data-media-mode="edit"]:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
@@ -1003,5 +1035,27 @@ export async function navigateToManifestEntry(
     for (const sel of entry.extraMarkers) {
       await page.locator(sel).first().waitFor({ state: 'attached', timeout: 5000 });
     }
+  }
+  // V30: Wait for any visible <video> to decode and paint its first frame
+  const videoCount = await page.locator('video').count();
+  if (videoCount > 0) {
+    await page.evaluate(async () => {
+      const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'));
+      await Promise.all(
+        videos.map(
+          (v) =>
+            new Promise<void>((resolve) => {
+              if (v.readyState >= 2) {
+                requestAnimationFrame(() => resolve());
+                return;
+              }
+              const done = () => requestAnimationFrame(() => resolve());
+              v.addEventListener('loadeddata', done, { once: true });
+              v.addEventListener('error', done, { once: true });
+              setTimeout(done, 2500);
+            })
+        )
+      );
+    });
   }
 }

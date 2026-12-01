@@ -313,4 +313,5 @@
 | `L063` | Admin Page Archetypes (D1) | `active` | [archetypes.md](design/archetypes.md) | — |
 | `L064` | Admin Interaction Conventions (D5) | `active` | [interaction.md](design/interaction.md) | — |
 | `L065` | Public Media and Consent-Gated Embed Briefs | `active` | [public-media-brief.md](design/public-media-brief.md) | — |
+| `L066` | Admin Component and Variant Ledger (Generated) | `active` | [components.md](design/components.md) | — |
 

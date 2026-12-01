@@ -236,9 +236,10 @@ function bootEditorPage(): void {
   const fmtBullet = document.getElementById('ref-fmt-bullet');
   const fmtQuote = document.getElementById('ref-fmt-quote');
   const fmtCode = document.getElementById('ref-fmt-code');
+  const fmtColumns = document.getElementById('ref-fmt-columns');
   const sourceToggleBtn = document.getElementById('ref-btn-source-toggle');
 
-  for (const btn of [fmtHeading, fmtBold, fmtItalic, fmtLink, fmtBullet, fmtQuote, fmtCode]) {
+  for (const btn of [fmtHeading, fmtBold, fmtItalic, fmtLink, fmtBullet, fmtQuote, fmtCode, fmtColumns]) {
     btn?.addEventListener('mousedown', (e) => e.preventDefault());
   }
   fmtHeading?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleHeading({ level: 2 }).run());
@@ -251,6 +252,20 @@ function bootEditorPage(): void {
   fmtBullet?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleBulletList().run());
   fmtQuote?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleBlockquote().run());
   fmtCode?.addEventListener('click', () => tiptapCtrl?.editor.chain().focus().toggleCodeBlock().run());
+  fmtColumns?.addEventListener('click', () =>
+    tiptapCtrl?.editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'columns',
+        attrs: { cols: 2 },
+        content: [
+          { type: 'column', content: [{ type: 'paragraph' }] },
+          { type: 'column', content: [{ type: 'paragraph' }] },
+        ],
+      })
+      .run()
+  );
   sourceToggleBtn?.addEventListener('click', () => {
     if (!tiptapCtrl) return;
     const next = !tiptapCtrl.isSourceMode();

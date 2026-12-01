@@ -142,12 +142,21 @@ test.describe('WP-17.16 Horizontal Alignment, Form Actions, Pager, Credential & 
 
             const trailingRights: number[] = [];
             for (const item of items) {
+              const thumb = item.querySelector<HTMLElement>('.lp-item-thumb');
+              const expectedTitleLeft = thumb && isVis(thumb) ? thumb.getBoundingClientRect().right + 16 : listLeft;
+              if (thumb && isVis(thumb)) {
+                counts.HA3++;
+                const thR = thumb.getBoundingClientRect();
+                if (Math.abs(thR.left - listLeft) > 1.5) {
+                  ha3.push(`${id}@${width}: item thumb left=${thR.left.toFixed(1)} != listLeft=${listLeft.toFixed(1)}`);
+                }
+              }
               const title = item.querySelector<HTMLElement>('.lp-item-title');
               if (title && isVis(title)) {
                 counts.HA3++;
                 const tr = title.getBoundingClientRect();
-                if (Math.abs(tr.left - listLeft) > 1.5) {
-                  ha3.push(`${id}@${width}: item title "${(title.textContent || '').trim().slice(0, 24)}" left=${tr.left.toFixed(1)} != listLeft=${listLeft.toFixed(1)}`);
+                if (Math.abs(tr.left - expectedTitleLeft) > 1.5) {
+                  ha3.push(`${id}@${width}: item title "${(title.textContent || '').trim().slice(0, 24)}" left=${tr.left.toFixed(1)} != expectedLeft=${expectedTitleLeft.toFixed(1)}`);
                 }
               }
               const sub = item.querySelector<HTMLElement>('.lp-item-subtitle');
@@ -219,14 +228,31 @@ test.describe('WP-17.16 Horizontal Alignment, Form Actions, Pager, Credential & 
             }
           }
 
-          // HA5: No primary content/item/header/dialog/media left edge in (contentLeft, contentLeft + 8px)
+          // HA5: No primary content/item/header/dialog/media/text-button left ink edge in (contentLeft, contentLeft + 8px) (WP-18.11 V28)
           const candidates = Array.from(
             col.querySelectorAll<HTMLElement>(
-              '.lp-page-header-title, .lp-page-description, .lp-section-title, .lp-subsection-title, .lp-item-title, #account-totp-qr, .lp-dialog-title, .lp-field-label, .pub-media, .pub-embed-gate, .lp-editor-media-block'
+              '.lp-page-header-title, .lp-page-description, .lp-section-title, .lp-subsection-title, .lp-item-title, #account-totp-qr, .lp-dialog-title, .lp-field-label, .pub-media, .pub-embed-gate, .lp-editor-media-block, .lp-btn-text'
             )
           ).filter(isVis);
           for (const el of candidates) {
-            if (el.closest('#gallery-state-matrix, .lp-gallery-overlay-sample, .lp-gallery-panel-sample')) continue;
+            if (el.closest('#gallery-state-matrix, .lp-gallery-overlay-sample, .lp-gallery-panel-sample, .lp-overlay-dialog, .lp-dialog-panel')) continue;
+            if (el.classList.contains('lp-btn-text')) {
+              const bar = el.closest<HTMLElement>('.lp-action-bar');
+              if (bar) {
+                const visSibs = Array.from(bar.children).filter((c): c is HTMLElement => c instanceof HTMLElement && isVis(c));
+                if (visSibs[0] !== el) continue;
+              }
+              const range = document.createRange();
+              range.selectNodeContents(el.querySelector('span') || el);
+              const inkRect = range.getBoundingClientRect();
+              const inkLeft = inkRect.width > 0 ? inkRect.left : el.getBoundingClientRect().left + (parseFloat(getComputedStyle(el).paddingLeft) || 0);
+              counts.HA5++;
+              const dx = inkLeft - contentLeft;
+              if (dx > 1.5 && dx < 8.5) {
+                ha5.push(`${id}@${width}: text-button "${(el.textContent || '').trim()}" ink offset dx=${dx.toFixed(1)}px in forbidden (1.5, 8.5)px band`);
+              }
+              continue;
+            }
             counts.HA5++;
             const er = el.getBoundingClientRect();
             const dx = er.left - contentLeft;

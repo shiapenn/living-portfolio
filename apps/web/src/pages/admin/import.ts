@@ -10,7 +10,7 @@ import {
   renderSectionHeader,
   renderStepper,
 } from '../../primitives/index.js';
-import { renderPageNotice } from '../../components/index.js';
+import { renderPageNotice, renderStatusLine } from '../../components/index.js';
 import { IMPORT_SCRIPT } from './import-script.js';
 
 export async function renderAdminImportPage(repo: WebDataClient, options: { nonce?: string } = {}): Promise<string> {
@@ -110,6 +110,7 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
                 <label class="lp-btn lp-btn-secondary lp-field-file-trigger" for="import-files-input">Choose files</label>
                 <span id="import-files-status" class="lp-field-file-name">Markdown, text, HTML, DOCX, PDF, or ZIP</span>
               </div>
+              <div id="import-files-errors" data-purpose="feedback" data-scenario="file-validation" class="lp-field-error lp-stack lp-gap-tight lp-is-hidden" hidden></div>
             </div>
             <div data-c="Field" data-rel="field" class="lp-field">
               <label class="lp-field-label" for="import-paste-area">Markdown or text</label>
@@ -168,17 +169,11 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
 
       <!-- Done Screen -->
       <div id="import-step-done" class="lp-stack lp-gap-group lp-is-hidden">
+        ${renderStatusLine({ id: 'import-done-summary', message: 'Imported 1 entry as a private draft.', tone: 'ok' })}
         <section data-c="FormSection" data-rel="section" class="lp-form-section lp-stack lp-gap-group">
           <div class="lp-stack lp-gap-related">
-            ${renderSectionHeader({ title: 'Import complete' })}
-            <div class="lp-stack lp-gap-related">
-              <div id="import-done-summary" data-c="Text" data-purpose="value" class="lp-type-body">Imported entries are saved as private drafts.</div>
-              ${doneNextStepsHtml}
-            </div>
-          </div>
-
-          <div data-c="ActionBar" data-level="item" data-rel="actions" class="lp-action-bar lp-action-bar-item">
-            ${renderButton({ id: 'btn-import-return-today', href: '/admin', label: 'Back to Today', variant: 'text' })}
+            ${renderSectionHeader({ title: 'What next?' })}
+            ${doneNextStepsHtml}
           </div>
         </section>
       </div>
