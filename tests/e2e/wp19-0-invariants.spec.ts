@@ -252,26 +252,44 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
     expect(failures).toEqual([]);
   });
 
-  test('I1/I2 public audit enters CI with explicit WP-19.1 intake allowlist (<= 10, V36)', async ({ page }) => {
+  test('I1/I2/I7 public audit enters CI with EMPTY allowlist (0/10, WP-19.1a V54)', async ({ page }) => {
     test.setTimeout(120_000);
-    expect(CONTRACT_PUBLIC_ALLOWLIST.entries.length).toBeLessThanOrEqual(10);
+    expect(CONTRACT_PUBLIC_ALLOWLIST.entries.length).toBe(0);
 
     const intakeMeasured: string[] = [];
     const unexpectedFailures: string[] = [];
     const targetStates = PUBLIC_STATES.filter((s) =>
-      ['pub-home', 'pub-work', 'pub-work-entry', 'pub-timeline', 'pub-ask'].includes(s.id)
+      [
+        'pub-home',
+        'pub-work',
+        'pub-work-entry',
+        'pub-timeline',
+        'pub-ask',
+        'public-menu-open',
+        'public-timeline-open',
+        'public-ask-open',
+      ].includes(s.id)
     );
 
     for (const vp of VIEWPORTS) {
       await page.setViewportSize(vp);
       for (const state of targetStates) {
+        if (state.viewportsOnly && !state.viewportsOnly.includes(vp.width)) continue;
         await page.goto(state.route, { waitUntil: 'load' });
         await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+        if (state.shellAction === 'open-menu') {
+          await page.click('#pub-menu-btn');
+          await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+        }
 
         const res = await page.evaluate(
           ({ sid, width }) => {
             const intake: string[] = [];
             const unexpected: string[] = [];
+            // I7: no horizontal overflow on public states
+            if (document.documentElement.scrollWidth > width + 1) {
+              unexpected.push(`[I7-PUB] ${sid}@${width}: scrollWidth=${document.documentElement.scrollWidth} > ${width}`);
+            }
             const main = document.querySelector('main#main-content') as HTMLElement | null;
             if (!main) {
               unexpected.push(`${sid}@${width}: missing main#main-content`);
@@ -307,9 +325,9 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
               }
             }
 
-            // I2: right rail alignment at desktop
+            // I2: right rail alignment at desktop (excluding collapsed/hidden side panels)
             if (width >= 1280) {
-              const aside = document.querySelector<HTMLElement>('aside, .pub-rail');
+              const aside = main.querySelector<HTMLElement>('aside.margin-rail, .pub-rail');
               if (aside) {
                 const ar = aside.getBoundingClientRect();
                 if (ar.width > 0 && Math.abs(ar.right - contentRight) > 4) {
@@ -336,7 +354,7 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
     }
 
     console.log(
-      `[WP-19.0 V36 Public I1/I2] allowlist=${CONTRACT_PUBLIC_ALLOWLIST.entries.length}/10, measured_intake_hits=${intakeMeasured.length}, unexpected=${unexpectedFailures.length}`
+      `[WP-19.1a V54 Public I1/I2/I7] allowlist=${CONTRACT_PUBLIC_ALLOWLIST.entries.length}/10, measured_intake_hits=${intakeMeasured.length}, unexpected=${unexpectedFailures.length}`
     );
     expect(unexpectedFailures).toEqual([]);
   });

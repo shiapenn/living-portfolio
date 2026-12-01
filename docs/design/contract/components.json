@@ -30,6 +30,9 @@
     "FormSection": { "variants": ["default"], "requiredAttrs": ["data-c"] },
     "BackLink": { "variants": ["default"], "requiredAttrs": ["data-c"] },
     "EmptyState": { "variants": ["default"], "requiredAttrs": ["data-c"] },
-    "Text": { "variants": ["body", "secondary", "caption", "quote", "code"], "requiredAttrs": ["data-c"] }
+    "Text": { "variants": ["body", "secondary", "caption", "quote", "code"], "requiredAttrs": ["data-c"] },
+    "ThemeToggle": { "variants": ["default"], "requiredAttrs": ["data-c", "aria-label", "aria-pressed"] },
+    "Panel": { "variants": ["timeline", "ask"], "requiredAttrs": ["data-c", "data-panel"] },
+    "MenuSheet": { "variants": ["default"], "requiredAttrs": ["data-c"] }
   }
 }

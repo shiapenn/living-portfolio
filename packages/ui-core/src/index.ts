@@ -7,6 +7,13 @@ export {
 } from './theme/theme.js';
 export { renderSkipLink, renderVisuallyHidden } from './primitives/accessibility/accessibility.js';
 export { renderCoreStack, renderCoreCluster } from './primitives/layout/layout.js';
+export {
+  renderThemeToggle,
+  THEME_TOGGLE_SUN_SVG,
+  THEME_TOGGLE_MOON_SVG,
+  THEME_TOGGLE_CLIENT_SCRIPT,
+  type ThemeToggleProps,
+} from './primitives/theme-toggle/theme-toggle.js';
 export { ACCESSIBILITY_GALLERY_ENTRY } from './primitives/accessibility/accessibility.gallery.js';
 export { LAYOUT_GALLERY_ENTRY } from './primitives/layout/layout.gallery.js';
 

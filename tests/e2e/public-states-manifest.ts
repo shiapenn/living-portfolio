@@ -14,6 +14,10 @@ export interface PublicStateDefinition {
   markerSelector: string;
   checkReadingMeasure?: boolean;
   expectedStatus?: number;
+  /** Optional interactive shell state setup (WP-19.1a / V54). */
+  shellAction?: 'open-menu' | 'open-timeline' | 'open-ask';
+  /** Optional viewport restriction (e.g. compact-only menu sheet). */
+  viewportsOnly?: number[];
 }
 
 export const PUBLIC_STATES: readonly PublicStateDefinition[] = [
@@ -33,4 +37,7 @@ export const PUBLIC_STATES: readonly PublicStateDefinition[] = [
   { id: 'pub-now', route: '/now', markerSelector: 'main#main-content', checkReadingMeasure: true },
   { id: 'pub-uses', route: '/uses', markerSelector: 'main#main-content', checkReadingMeasure: true },
   { id: 'pub-404', route: '/nonexistent-public-page', markerSelector: 'main#main-content', expectedStatus: 404 },
+  { id: 'public-menu-open', route: '/', markerSelector: '#pub-menu-sheet:not([hidden])', shellAction: 'open-menu', viewportsOnly: [320] },
+  { id: 'public-timeline-open', route: '/?timeline=1', markerSelector: '#pub-time-rail:not([hidden])', shellAction: 'open-timeline', viewportsOnly: [320, 1280] },
+  { id: 'public-ask-open', route: '/work/redis-distributed-locks-2021?ask=1', markerSelector: '#pub-ask-panel:not([hidden])', shellAction: 'open-ask', viewportsOnly: [320, 1280] },
 ];

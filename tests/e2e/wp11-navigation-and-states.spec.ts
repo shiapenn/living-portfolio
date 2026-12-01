@@ -45,20 +45,22 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
   test('1. Visitor header contains 5 primary nav items, no Admin link, and footer contains secondary links (20261020-UX-13)', async ({ page }) => {
     await page.goto('/');
 
-    const navLinks = page.locator('header.site-header nav.site-nav .nav-links a');
+    const navLinks = page.locator('header.site-header nav.site-nav .nav-links a:not(.pub-rss-link)');
     await expect(navLinks).toHaveCount(5);
 
-    // Verify links in spec order
-    await expect(navLinks.nth(0)).toHaveAttribute('href', '/work');
-    await expect(navLinks.nth(0)).toHaveText('Work');
-    await expect(navLinks.nth(1)).toHaveAttribute('href', '/writing');
-    await expect(navLinks.nth(1)).toHaveText('Writing');
-    await expect(navLinks.nth(2)).toHaveAttribute('href', '/build');
-    await expect(navLinks.nth(2)).toHaveText('Build');
-    await expect(navLinks.nth(3)).toHaveAttribute('href', '/timeline');
-    await expect(navLinks.nth(3)).toHaveText('Timeline');
-    await expect(navLinks.nth(4)).toHaveAttribute('href', '/ask');
-    await expect(navLinks.nth(4)).toHaveText('Ask');
+    // Verify links in WP-19.1a V50 spec order (About, Work, Writing, Build, Book; Timeline/Ask are leading/trailing triggers)
+    await expect(navLinks.nth(0)).toHaveAttribute('href', '/about');
+    await expect(navLinks.nth(0)).toHaveText('About');
+    await expect(navLinks.nth(1)).toHaveAttribute('href', '/work');
+    await expect(navLinks.nth(1)).toHaveText('Work');
+    await expect(navLinks.nth(2)).toHaveAttribute('href', '/writing');
+    await expect(navLinks.nth(2)).toHaveText('Writing');
+    await expect(navLinks.nth(3)).toHaveAttribute('href', '/build');
+    await expect(navLinks.nth(3)).toHaveText('Build');
+    await expect(navLinks.nth(4)).toHaveAttribute('href', '/book');
+    await expect(navLinks.nth(4)).toHaveText('Book');
+    await expect(page.locator('#pub-timeline-trigger')).toHaveAttribute('href', '/timeline');
+    await expect(page.locator('#pub-ask-trigger')).toHaveAttribute('href', '/ask');
 
     // Admin link must NOT appear in header for anonymous visitors
     const adminLink = page.locator('header.site-header a[href="/admin"]');
@@ -115,13 +117,13 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await page.goto('/build');
     await expect(page.locator('.nav-links a[href="/build"]')).toHaveAttribute('aria-current', 'page');
 
-    // Timeline
+    // Timeline (leading icon trigger per WP-19.1a V50)
     await page.goto('/timeline');
-    await expect(page.locator('.nav-links a[href="/timeline"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#pub-timeline-trigger')).toHaveAttribute('aria-current', 'page');
 
-    // Ask
+    // Ask (trailing icon trigger per WP-19.1a V50)
     await page.goto('/ask');
-    await expect(page.locator('.nav-links a[href="/ask"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#pub-ask-trigger')).toHaveAttribute('aria-current', 'page');
   });
 
   test('4. Deduplicates /writing & /work: structured entry redirects to /work with 301 preserving as_of (20261020-UX-13)', async ({ page }) => {
@@ -169,7 +171,7 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     expect(res?.status()).toBe(404);
 
     await expect(page.locator('h1')).toContainText('404 — Page Not Found');
-    const searchInput = page.locator('input[name="q"]');
+    const searchInput = page.locator('main input[name="q"]');
     await expect(searchInput).toBeVisible();
 
     // CTAs exist and are clickable
