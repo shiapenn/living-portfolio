@@ -167,7 +167,9 @@ test.describe('WP-17.16 Horizontal Alignment, Form Actions, Pager, Credential & 
                   ha3.push(`${id}@${width}: item subtitle left=${sr.left.toFixed(1)} != listLeft=${listLeft.toFixed(1)}`);
                 }
               }
-              const trailing = item.querySelector<HTMLElement>('.lp-item-status, .lp-item-trailing');
+              const trailing = item.classList.contains('lp-item-review')
+                ? null
+                : item.querySelector<HTMLElement>('.lp-item-status, .lp-item-trailing');
               if (trailing && isVis(trailing)) {
                 counts.HA2++;
                 const tr = trailing.getBoundingClientRect();

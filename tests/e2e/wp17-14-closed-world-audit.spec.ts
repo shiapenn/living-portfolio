@@ -33,6 +33,7 @@ const D2_RELATIONS: Record<string, { tier: string; px: number }> = {
   'action-bar->feedback': { tier: 'S3', px: 16 },
   'subsection->subsection': { tier: 'S4', px: 24 },
   'item-row->item-row': { tier: 'S1', px: 4 },
+  'review-meta->excerpt': { tier: 'S2', px: 8 },
   'item-content->action-bar': { tier: 'S3', px: 16 },
   'item-segments': { tier: 'S3', px: 16 },
   'def-row->def-row': { tier: 'S3', px: 16 },
@@ -155,6 +156,12 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             }
             if ((a.classList.contains('lp-item-content') || a.classList.contains('lp-item-media-row')) && b.classList.contains('lp-item-actions')) {
               return 'item-content->action-bar';
+            }
+            if (parent.classList.contains('lp-item-review-head')) {
+              return 'item-row->item-row';
+            }
+            if (parent.classList.contains('lp-item-content') && a.classList.contains('lp-item-review-head') && b.classList.contains('lp-item-body')) {
+              return 'review-meta->excerpt';
             }
             if (parent.classList.contains('lp-item-content') || (parent.getAttribute('data-c') === 'Item' && !parent.classList.contains('lp-item-has-actions'))) {
               if (!b.classList.contains('lp-item-actions')) return 'item-row->item-row';
