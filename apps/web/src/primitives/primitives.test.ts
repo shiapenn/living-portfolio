@@ -29,7 +29,8 @@ describe('WP-15.2 Shared Primitives', () => {
 
     const loading = renderButton({ label: 'Publishing', variant: 'secondary', loading: true });
     expect(loading).toContain('aria-busy="true"');
-    expect(loading).toContain('disabled');
+    expect(loading).toContain('lp-btn-spinner');
+    expect(loading).not.toContain(' disabled');
   });
 
   it('renders IconButton with required aria-label and quiet/secondary variants', () => {

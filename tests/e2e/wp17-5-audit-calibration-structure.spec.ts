@@ -27,14 +27,15 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     await rollbackBtn.click();
     await expect(page.locator('h1')).toContainText('Calibration');
 
-    // 3. Structure: profiles list & redaction exclusions persist
-    await page.goto('/admin/structure');
+    // 3. Structure is read-only profiles reference; redaction exclusions live in Settings > Visibility (WP-18.11 V26)
+    await page.goto('/admin/structure', { waitUntil: 'networkidle' });
     await expect(page.locator('h1')).toContainText('Structure');
     await expect(page.locator('#structure-profiles-list')).toBeVisible();
+    await page.goto('/admin/settings/visibility', { waitUntil: 'networkidle' });
     await page.fill('#structure-redaction-exclusions', 'Project Falcon\nCodename Aurora');
-    await page.click('#btn-save-structure-exclusions');
-    await expect(page.locator('#structure-status-line')).toContainText('Saved.');
-    await page.reload();
+    await page.click('#btn-save-visibility-exclusions');
+    await expect(page.locator('#visibility-exclusions-status')).toContainText('Saved.');
+    await page.reload({ waitUntil: 'networkidle' });
     await expect(page.locator('#structure-redaction-exclusions')).toHaveValue('Project Falcon\nCodename Aurora');
   });
 });

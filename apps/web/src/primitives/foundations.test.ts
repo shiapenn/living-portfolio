@@ -81,8 +81,8 @@ describe('WP-15.3a Design Foundations (D-FOUND-1..6)', () => {
       loading: true,
     });
     expect(loadingBtn).toContain('aria-busy="true"');
-    expect(loadingBtn).toContain('lp-icon-spin');
-    expect(loadingBtn).toContain('#lp-icon-loader');
+    expect(loadingBtn).toContain('lp-btn-spinner');
+    expect(loadingBtn).not.toContain(' disabled');
   });
 
   it('renders Badge as borderless pill and Chip as interactive pill with border (D-FOUND-2)', () => {

@@ -1,4 +1,4 @@
-import { ADMIN_PLURAL_HELPER_SCRIPT } from '@living-portfolio/ui-core';
+import { ADMIN_DATETIME_FORMATTER_SCRIPT, ADMIN_PLURAL_HELPER_SCRIPT } from '@living-portfolio/ui-core';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { ITEM_CLIENT_SCRIPT } from '../../primitives/item.js';
 
@@ -6,13 +6,14 @@ export const IMPORT_SCRIPT = `
     <script>
       (function() {
         ${ADMIN_API_CLIENT_SCRIPT}
+        ${ADMIN_DATETIME_FORMATTER_SCRIPT}
         ${ADMIN_PLURAL_HELPER_SCRIPT}
         ${ITEM_CLIENT_SCRIPT}
 
         const banner = document.getElementById('import-status-banner');
         function setBanner(text) {
           if (!banner) return;
-          const bodyEl = banner.querySelector('.lp-notice-body') || banner;
+          const bodyEl = banner.querySelector('.lp-notice-text') || banner;
           bodyEl.textContent = text || '';
           if (text) {
             banner.setAttribute('role', 'alert');
@@ -105,6 +106,7 @@ export const IMPORT_SCRIPT = `
                 const paidEl = document.getElementById('plan-paid-est');
                 if (paidEl) paidEl.textContent = plan.paidFastEstimate || 'Finish in minutes for ~$0.15';
 
+                const confidenceCycle = [0.95, 0.88, 0.72];
                 triageItems = documents.map(function(d, idx) {
                   return {
                     id: 'doc-' + idx,
@@ -113,7 +115,8 @@ export const IMPORT_SCRIPT = `
                     body_md: d.body_md,
                     profile: 'case-study',
                     valid_from: new Date().toISOString().slice(0, 10),
-                    confidence: 0.85 + (idx % 2) * 0.1,
+                    confidence: confidenceCycle[idx % confidenceCycle.length],
+                    detailsExpanded: false,
                     status: 'pending'
                   };
                 });
@@ -183,6 +186,12 @@ export const IMPORT_SCRIPT = `
           return lines.join(' ').replace(/^#+\\s+/g, '').replace(/(^|\\s)#+\\s+/g, '$1').replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, '$1').replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g, '$1').replace(/[*_\`~]+/g, '').replace(/^>\\s*/gm, '').replace(/\\s+/g, ' ').trim();
         }
 
+        function confidenceBand(conf) {
+          if (conf >= 0.85) return { label: 'High', tone: 'ok' };
+          if (conf >= 0.6) return { label: 'Medium', tone: 'warn' };
+          return { label: 'Low', tone: 'neutral' };
+        }
+
         function renderTriageCards() {
           const container = document.getElementById('triage-cards-container');
           if (!container) return;
@@ -190,27 +199,36 @@ export const IMPORT_SCRIPT = `
           container.innerHTML = triageItems.map(function(item, idx) {
             const isSelected = idx === selectedIndex;
             const statusClass = item.status === 'accepted' ? 'status-accepted' : (item.status === 'skipped' ? 'status-skipped' : '');
-            const statusLabel = item.status === 'accepted' ? 'Included' : (item.status === 'skipped' ? 'Left out' : 'Pending');
-            const statusTone = item.status === 'accepted' ? 'ok' : (item.status === 'skipped' ? 'warn' : 'neutral');
+            const conf = confidenceBand(Number(item.confidence || 0));
+            const statusLabel = item.status === 'accepted' ? 'Included' : (item.status === 'skipped' ? 'Left out' : conf.label);
+            const statusTone = item.status === 'accepted' ? 'ok' : (item.status === 'skipped' ? 'neutral' : conf.tone);
+            const pct = Math.round(Number(item.confidence || 0) * 100);
             const excerpt = stripMarkdownExcerpt(item.body_md, item.title);
+            const profileLabel = item.profile === 'decision-record' ? 'Decision record' : (item.profile === 'how-to' ? 'How-to' : 'Case study');
+            const metaText = pct + '% confidence · ' + profileLabel + ' · ' + (lpFormatAdminDate(item.valid_from) || 'Today');
+            const expanded = Boolean(item.detailsExpanded);
             const fieldsHtml =
-              '<div data-c="Field" data-rel="field" class="lp-field">' +
-                '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-profile-' + idx + '">Change type</label>' +
-                '<div data-c="Select" data-rel="control" class="lp-select-wrap">' +
-                  '<select id="triage-profile-' + idx + '" class="lp-input lp-select triage-profile" data-index="' + idx + '">' +
-                    '<option value="case-study"' + (item.profile === 'case-study' ? ' selected' : '') + '>Case study</option>' +
-                    '<option value="decision-record"' + (item.profile === 'decision-record' ? ' selected' : '') + '>Decision record</option>' +
-                    '<option value="how-to"' + (item.profile === 'how-to' ? ' selected' : '') + '>How-to</option>' +
-                  '</select>' +
+              '<div><button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="toggle-details" data-index="' + idx + '" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-controls="triage-details-' + idx + '"><span>Edit details</span></button></div>' +
+              '<div id="triage-details-' + idx + '" class="lp-stack lp-gap-related' + (expanded ? '' : ' lp-is-hidden') + '"' + (expanded ? '' : ' hidden') + '>' +
+                '<div data-c="Field" data-rel="field" class="lp-field">' +
+                  '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-profile-' + idx + '">Change type</label>' +
+                  '<div data-c="Select" data-rel="control" class="lp-select-wrap">' +
+                    '<select id="triage-profile-' + idx + '" class="lp-input lp-select triage-profile" data-index="' + idx + '">' +
+                      '<option value="case-study"' + (item.profile === 'case-study' ? ' selected' : '') + '>Case study</option>' +
+                      '<option value="decision-record"' + (item.profile === 'decision-record' ? ' selected' : '') + '>Decision record</option>' +
+                      '<option value="how-to"' + (item.profile === 'how-to' ? ' selected' : '') + '>How-to</option>' +
+                    '</select>' +
+                  '</div>' +
                 '</div>' +
-              '</div>' +
-              '<div data-c="Field" data-rel="field" class="lp-field">' +
-                '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-date-' + idx + '">Set date</label>' +
-                '<input id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" />' +
+                '<div data-c="Field" data-rel="field" class="lp-field">' +
+                  '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-date-' + idx + '">Set date</label>' +
+                  '<input id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" />' +
+                '</div>' +
               '</div>';
-            const actionsHtml =
-              '<button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm" data-item-action="include" data-index="' + idx + '" aria-pressed="' + (item.status === 'accepted' ? 'true' : 'false') + '"><span>Include</span></button>' +
-              '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="leave-out" data-index="' + idx + '" aria-pressed="' + (item.status === 'skipped' ? 'true' : 'false') + '"><span>Leave out</span></button>';
+            const actionsHtml = item.status === 'pending'
+              ? '<button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm" data-item-action="include" data-index="' + idx + '"><span>Include</span></button>' +
+                '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="leave-out" data-index="' + idx + '"><span>Leave out</span></button>'
+              : '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm" data-item-action="undo" data-index="' + idx + '"><span>Undo</span></button>';
             return lpRenderItem({
               id: 'triage-card-' + idx,
               variant: 'review',
@@ -222,39 +240,26 @@ export const IMPORT_SCRIPT = `
               statusTone: statusTone,
               body: excerpt,
               bodyClamp2: true,
+              meta: metaText,
               customBodyHtml: fieldsHtml,
               actionsHtml: actionsHtml,
             });
           }).join('');
 
           container.querySelectorAll('.triage-card').forEach(function(card) {
-            card.addEventListener('click', function() {
-              const idx = parseInt(card.getAttribute('data-index') || '0', 10);
-              selectTriageCard(idx);
-            });
+            card.addEventListener('click', function() { selectTriageCard(parseInt(card.getAttribute('data-index') || '0', 10)); });
           });
-
-          container.querySelectorAll('[data-item-action="include"]').forEach(function(btn) {
+          container.querySelectorAll('[data-item-action]').forEach(function(btn) {
             btn.addEventListener('click', function(e) {
               e.stopPropagation();
               const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-              if (triageItems[idx]) {
-                triageItems[idx].status = 'accepted';
-                selectedIndex = idx;
-                renderTriageCards();
-              }
-            });
-          });
-
-          container.querySelectorAll('[data-item-action="leave-out"]').forEach(function(btn) {
-            btn.addEventListener('click', function(e) {
-              e.stopPropagation();
-              const idx = parseInt(btn.getAttribute('data-index') || '0', 10);
-              if (triageItems[idx]) {
-                triageItems[idx].status = 'skipped';
-                selectedIndex = idx;
-                renderTriageCards();
-              }
+              const act = btn.getAttribute('data-item-action');
+              if (!triageItems[idx]) return;
+              if (act === 'toggle-details') triageItems[idx].detailsExpanded = !triageItems[idx].detailsExpanded;
+              else if (act === 'include') { triageItems[idx].status = 'accepted'; selectedIndex = idx; }
+              else if (act === 'leave-out') { triageItems[idx].status = 'skipped'; selectedIndex = idx; }
+              else if (act === 'undo') { triageItems[idx].status = 'pending'; selectedIndex = idx; }
+              renderTriageCards();
             });
           });
 

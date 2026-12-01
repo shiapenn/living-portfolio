@@ -107,7 +107,7 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             if (dc) return `${dc}${dp ? `[${dp}]` : ''}`;
             if (el.classList.contains('lp-action-bar-group')) return 'ActionGroup';
             if (el.classList.contains('lp-page-sections')) return 'PageSections';
-            if (el.classList.contains('lp-item-content')) return 'ItemContent';
+            if (el.classList.contains('lp-item-content') || el.classList.contains('lp-item-media-row')) return 'ItemContent';
             if (el.classList.contains('lp-item-actions')) return 'ItemActions';
             if (el.classList.contains('lp-list-def-row')) return 'DefRow';
             if (el.classList.contains('lp-credential-header')) return 'CredHeader';
@@ -153,6 +153,9 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             if (parent.classList.contains('lp-item-has-actions') && a.classList.contains('lp-item-content') && b.classList.contains('lp-item-actions')) {
               return 'item-content->action-bar';
             }
+            if ((a.classList.contains('lp-item-content') || a.classList.contains('lp-item-media-row')) && b.classList.contains('lp-item-actions')) {
+              return 'item-content->action-bar';
+            }
             if (parent.classList.contains('lp-item-content') || (parent.getAttribute('data-c') === 'Item' && !parent.classList.contains('lp-item-has-actions'))) {
               if (!b.classList.contains('lp-item-actions')) return 'item-row->item-row';
             }
@@ -164,6 +167,9 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             }
             if (parent.classList.contains('lp-item-segments')) return 'item-segments';
             if (parent.classList.contains('lp-credential-surface')) return 'credential-inner';
+            if (b.getAttribute('data-rel') === 'section-intro' || b.getAttribute('data-purpose') === 'intro') {
+              return 'page-title->description';
+            }
             if (aIsHeading) return 'heading->first';
             if (aIsActionGroup && (bc === 'Notice' || bc === 'Credential' || bc === 'StatusLine' || b.classList.contains('lp-status-line') || b.classList.contains('lp-notice'))) {
               return 'action-bar->feedback';

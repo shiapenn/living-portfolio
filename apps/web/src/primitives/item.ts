@@ -19,7 +19,9 @@ export interface ItemMetaField {
 export interface ItemProps {
   id?: string;
   href?: string;
+  variant?: 'default' | 'review' | 'media';
   leadingIcon?: IconName;
+  thumbHtml?: string;
   title: string;
   /** 'entity' (default) clamps to 3 lines in lists; 'content' (questions, rules, claims) never clamps (A5). */
   titleVariant?: 'entity' | 'content';
@@ -30,6 +32,7 @@ export interface ItemProps {
   /** Optional custom raw HTML body (e.g. Contradiction side-by-side claim blocks). */
   customBodyHtml?: string;
   meta?: string;
+  metaHtml?: string;
   metaFields?: ItemMetaField[];
   statusLabel?: string;
   statusTone?: StatusTone;
@@ -53,10 +56,12 @@ export interface ItemProps {
 export function renderItem(props: ItemProps): string {
   const idAttr = props.id ? ` id="${escapeHtml(props.id)}"` : '';
   const hasActions = Boolean(props.actions && (props.actions.primary || props.actions.secondary || props.actions.textAction));
-  const classes = ['lp-item', props.selected ? 'is-selected' : '', hasActions ? 'lp-item-has-actions' : '', props.className]
+  const variantCls = props.variant && props.variant !== 'default' ? `lp-item-${props.variant}` : '';
+  const variantAttr = props.variant && props.variant !== 'default' ? ` data-variant="${escapeHtml(props.variant)}"` : '';
+  const classes = ['lp-item', variantCls, props.selected ? 'is-selected' : '', hasActions ? 'lp-item-has-actions' : '', props.className]
     .filter(Boolean)
     .join(' ');
-  const extra = props.attributes ? ` ${props.attributes}` : '';
+  const extra = `${variantAttr}${props.attributes ? ` ${props.attributes}` : ''}`;
 
   const leadingHtml = props.leadingIcon
     ? `<span class="lp-item-leading" aria-hidden="true">${renderIcon(props.leadingIcon, 16)}</span>`
@@ -117,14 +122,20 @@ export function renderItem(props: ItemProps): string {
               `<span class="lp-item-meta-field${f.breakable ? ' lp-item-meta-break' : ''}${f.strong ? ' lp-item-meta-strong' : ''}">${escapeHtml(f.text)}</span>`
           )
           .join('')}</div>`
-      : props.meta
-        ? `<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">${escapeHtml(props.meta)}</span></div>`
-        : '';
+      : props.metaHtml
+        ? `<div data-purpose="meta" class="lp-item-meta">${props.metaHtml}</div>`
+        : props.meta
+          ? `<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">${escapeHtml(props.meta)}</span></div>`
+          : '';
   const actionsHtml = hasActions && props.actions ? `<div data-rel="actions" class="lp-item-actions">${renderActionBar(props.actions)}</div>` : '';
+  const thumbSlot = props.thumbHtml ? `<div class="lp-item-thumb">${props.thumbHtml}</div>` : '';
 
   const contentInner = `${titleHtml}${statusHtml}${subtitleHtml}${bodyHtml}${metaHtml}`;
-  const inner = hasActions
-    ? `<div class="lp-item-content">${contentInner}</div>${actionsHtml}`
+  const contentWrap = thumbSlot
+    ? `<div class="lp-item-media-row">${thumbSlot}<div class="lp-item-content">${contentInner}</div></div>`
+    : `<div class="lp-item-content">${contentInner}</div>`;
+  const inner = hasActions || thumbSlot
+    ? `${contentWrap}${actionsHtml}`
     : `${contentInner}${actionsHtml}`;
 
   if (props.href && !hasActions) {
@@ -194,12 +205,13 @@ var lpRenderItem = function (opts) {
       .replace(/"/g, '&quot;');
   };
   var hasActions = Boolean(opts.actionsHtml);
-  var variantCls = opts.variant === 'review' ? 'lp-item-review' : '';
+  var variantCls = opts.variant === 'review' ? 'lp-item-review' : opts.variant === 'media' ? 'lp-item-media' : '';
+  var variantAttr = opts.variant ? ' data-variant="' + esc(opts.variant) + '"' : '';
   var cls = ['lp-item', variantCls, opts.selected ? 'is-selected' : '', hasActions ? 'lp-item-has-actions' : '', opts.className || '']
     .filter(Boolean)
     .join(' ');
   var idAttr = opts.id ? ' id="' + esc(opts.id) + '"' : '';
-  var extra = opts.attributes ? ' ' + opts.attributes : '';
+  var extra = variantAttr + (opts.attributes ? ' ' + opts.attributes : '');
   var titleHtml = '<div data-rel="title" data-purpose="title" class="lp-item-title"><span>' + esc(opts.title || '') + '</span></div>';
   var statusHtml = '';
   var chevronHtml = opts.showChevron ? '<span class="lp-item-chevron" aria-hidden="true"><svg class="lp-icon lp-icon-16" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>' : '';
@@ -217,14 +229,20 @@ var lpRenderItem = function (opts) {
   if (opts.customBodyHtml) {
     bodyHtml += '<div data-rel="itembody" class="lp-item-segments">' + opts.customBodyHtml + '</div>';
   }
-  var metaHtml = opts.meta
-    ? '<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">' + esc(opts.meta) + '</span></div>'
-    : '';
+  var metaHtml = opts.metaHtml
+    ? '<div data-purpose="meta" class="lp-item-meta">' + opts.metaHtml + '</div>'
+    : opts.meta
+      ? '<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">' + esc(opts.meta) + '</span></div>'
+      : '';
   var actionsBlock = hasActions
     ? '<div data-rel="actions" class="lp-item-actions"><div data-c="ActionBar" data-level="item" data-rel="actions" class="lp-action-bar lp-action-bar-item">' + opts.actionsHtml + '</div></div>'
     : '';
+  var thumbSlot = opts.thumbHtml ? '<div class="lp-item-thumb">' + opts.thumbHtml + '</div>' : '';
   var contentInner = titleHtml + statusHtml + subtitleHtml + bodyHtml + metaHtml;
-  var inner = hasActions ? '<div class="lp-item-content">' + contentInner + '</div>' + actionsBlock : contentInner;
+  var contentWrap = thumbSlot
+    ? '<div class="lp-item-media-row">' + thumbSlot + '<div class="lp-item-content">' + contentInner + '</div></div>'
+    : '<div class="lp-item-content">' + contentInner + '</div>';
+  var inner = (hasActions || thumbSlot) ? contentWrap + actionsBlock : contentInner;
   if (opts.href && !hasActions) {
     return '<a href="' + esc(opts.href) + '"' + idAttr + ' data-c="Item" data-rel="item" class="' + esc(cls) + '"' + extra + '>' + inner + '</a>';
   }

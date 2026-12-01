@@ -3,12 +3,14 @@ import { isKnownIconName, renderIcon, type IconName, type IconSize } from './ico
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'text' | 'text-danger';
 export type ButtonSize = 'sm' | 'md';
+export type DestructiveConsequence = 'irreversible' | 'reversible';
 
 export interface ButtonProps {
   label: string;
   ariaLabel?: string;
   variant?: ButtonVariant;
   destructive?: boolean;
+  consequence?: DestructiveConsequence;
   size?: ButtonSize;
   type?: 'button' | 'submit' | 'reset';
   id?: string;
@@ -75,7 +77,7 @@ export function renderButton(props: ButtonProps): string {
   const variant = isDestructiveText ? 'text' : rawVariant;
   const size = props.size ?? 'md';
   const type = props.type ?? 'button';
-  const isDisabled = Boolean(props.disabled || props.loading);
+  const isDisabled = Boolean(props.disabled);
   const classes = [
     'lp-btn',
     `lp-btn-${variant}`,
@@ -95,12 +97,15 @@ export function renderButton(props: ButtonProps): string {
   const ariaLabelAttr = props.ariaLabel ? ` aria-label="${escapeHtml(props.ariaLabel)}"` : '';
   const disabledAttr = isDisabled ? ' disabled' : '';
   const destructiveAttr = isDestructiveText ? ' data-destructive="true"' : '';
+  const consequenceAttr = props.consequence ? ` data-consequence="${escapeHtml(props.consequence)}"` : '';
   const data = formatDataAttrs(props.dataAttrs);
-  const spinner = props.loading ? `${renderIcon({ name: 'loader', size: 16, className: 'lp-icon-spin' })} ` : '';
+  const spinner = props.loading
+    ? `<span class="lp-btn-spinner" data-busy-spinner="true" aria-hidden="true">${renderIcon({ name: 'loader', size: 16, className: 'lp-icon-spin lp-btn-spinner-ring' })}<span class="lp-btn-spinner-static">...</span></span>`
+    : '';
   if (props.href && !isDisabled) {
-    return `<a href="${escapeHtml(props.href)}" data-c="Button" class="${escapeHtml(classes)}"${idAttr}${ariaLabelAttr}${titleAttr}${destructiveAttr}${data}>${spinner}<span>${escapeHtml(props.label)}</span></a>`;
+    return `<a href="${escapeHtml(props.href)}" data-c="Button" class="${escapeHtml(classes)}"${idAttr}${ariaLabelAttr}${titleAttr}${destructiveAttr}${consequenceAttr}${data}>${spinner}<span>${escapeHtml(props.label)}</span></a>`;
   }
-  return `<button type="${type}" data-c="Button" class="${escapeHtml(classes)}"${idAttr}${nameAttr}${valueAttr}${ariaLabelAttr}${titleAttr}${busyAttr}${disabledAttr}${destructiveAttr}${data}>${spinner}<span>${escapeHtml(props.label)}</span></button>`;
+  return `<button type="${type}" data-c="Button" class="${escapeHtml(classes)}"${idAttr}${nameAttr}${valueAttr}${ariaLabelAttr}${titleAttr}${busyAttr}${disabledAttr}${destructiveAttr}${consequenceAttr}${data}>${spinner}<span>${escapeHtml(props.label)}</span></button>`;
 }
 
 /**

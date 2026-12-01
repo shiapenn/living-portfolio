@@ -147,7 +147,8 @@ export function renderVideoDirectiveBlock(
 
   if (attrs.src && INTERNAL_MEDIA_RE.test(attrs.src.trim())) {
     const src = attrs.src.trim();
-    return `<figure class="pub-media" data-pub-media="video"><video src="${escHtml(src)}" controls preload="metadata" aria-label="${escHtml(description)}"></video>${capHtml}</figure>`;
+    const srcWithFrame = src.includes('#') ? src : `${src}#t=0.001`;
+    return `<figure class="pub-media" data-pub-media="video"><video src="${escHtml(srcWithFrame)}" controls preload="auto" aria-label="${escHtml(description)}"></video>${capHtml}</figure>`;
   }
 
   if (attrs.embed) {

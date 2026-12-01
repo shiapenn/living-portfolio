@@ -6,6 +6,12 @@
   margin: 0;
 }
 
+.lp-form-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+}
+
 .lp-form-section-title {
   font-size: var(--lp-font-size-16);
   line-height: var(--lp-font-line-24);

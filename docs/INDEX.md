@@ -202,6 +202,7 @@
 | `A194` | WP-18.8 Quick Log Capture Route | `active` | [A194-wp-188-quick-log-capture-route.md](execution-reports/A194-wp-188-quick-log-capture-route.md) | — |
 | `A195` | WP-18.9 Settings Storage Module | `active` | [A195-wp-189-settings-storage-module.md](execution-reports/A195-wp-189-settings-storage-module.md) | — |
 | `A196` | WP-18.10 Corrective Slice | `active` | [A196-wp-1810-corrective-slice.md](execution-reports/A196-wp-1810-corrective-slice.md) | — |
+| `A197` | WP-18.11 Corrective Slice | `active` | [A197-wp-1811-corrective-slice.md](execution-reports/A197-wp-1811-corrective-slice.md) | — |
 
 ## Handover Snapshots (Class H)
 
@@ -313,4 +314,5 @@
 | `L063` | Admin Page Archetypes (D1) | `active` | [archetypes.md](design/archetypes.md) | — |
 | `L064` | Admin Interaction Conventions (D5) | `active` | [interaction.md](design/interaction.md) | — |
 | `L065` | Public Media and Consent-Gated Embed Briefs | `active` | [public-media-brief.md](design/public-media-brief.md) | — |
+| `L066` | Admin Component and Variant Ledger (Generated) | `active` | [components.md](design/components.md) | — |
 

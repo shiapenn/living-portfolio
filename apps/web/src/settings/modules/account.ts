@@ -1,6 +1,6 @@
 import { z } from '@living-portfolio/core';
 import { renderActionBar, renderField, renderFormSection, renderSubsection } from '../../primitives/index.js';
-import { renderCredential } from '../../components/index.js';
+import { renderCredential, renderDialog } from '../../components/index.js';
 import type { SettingsModuleManifest } from '../registry.js';
 import { ACCOUNT_SCRIPT } from './account-script.js';
 
@@ -180,6 +180,21 @@ export const accountModule: SettingsModuleManifest<AccountConfig> = {
         feedbackHtml: `<div id="account-tokens-list-notice" class="lp-is-hidden" aria-live="polite" tabindex="-1"></div>`,
       })}
     </form>
+    ${renderDialog({
+      id: 'account-revoke-token-dialog',
+      title: 'Revoke API token?',
+      bodyHtml: `
+        <div class="lp-stack lp-gap-related">
+          <div id="account-revoke-token-label" data-c="Text" data-purpose="value" class="lp-type-body">Selected token</div>
+          <div data-c="Text" data-purpose="helper" class="lp-type-meta">Clients using this token will lose access immediately.</div>
+        </div>
+      `,
+      footerHtml: renderActionBar({
+        level: 'dialog',
+        primary: { id: 'btn-account-revoke-token-confirm', label: 'Revoke token', variant: 'danger', consequence: 'irreversible', type: 'button' },
+        textAction: { id: 'btn-account-revoke-token-cancel', label: 'Cancel', variant: 'text', type: 'button', dataAttrs: { 'lp-dialog-close': 'true' } },
+      }),
+    })}
     ${ACCOUNT_SCRIPT}
   `,
 };

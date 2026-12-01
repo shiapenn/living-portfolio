@@ -422,7 +422,7 @@ a.lp-item:active::after,
 }
 
 @container (min-width: __LP_BP_REGULAR__) {
-  .lp-item:not(.lp-item-has-actions):not(:has(> .lp-item-content)),
+  .lp-item:not(.lp-item-has-actions):not(:has(> .lp-item-content)):not(:has(> .lp-item-media-row)),
   .lp-item-content {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -458,4 +458,40 @@ a.lp-item:active::after,
   .lp-item-actions {
     grid-column: 1 / -1;
   }
+}
+
+/* Item[media] 48x48 thumbnail slot & Unused footer spacing (WP-18.11 V24) */
+.lp-item-media-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lp-space-stack-field-to-field);
+  width: 100%;
+  min-width: 0;
+}
+
+.lp-item-thumb {
+  width: calc(var(--lp-size-icon-lg) * 2);
+  height: calc(var(--lp-size-icon-lg) * 2);
+  flex-shrink: 0;
+  border-radius: var(--lp-radius-container);
+  overflow: hidden;
+  background: var(--surface-l2);
+  border: var(--lp-border-hairline) solid var(--border-subtle);
+}
+
+.lp-item-thumb-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lp-list-footer {
+  padding-top: var(--lp-space-proximity-5);
+}
+
+/* Item[review] vertical rhythm: title->excerpt S1 (4px), excerpt->fields/actions S3 (16px) (WP-18.11 V27) */
+.lp-item-review .lp-item-segments,
+.lp-item-review .lp-item-actions {
+  padding-top: var(--lp-space-proximity-4);
 }

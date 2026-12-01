@@ -28,6 +28,11 @@ export const STATUS_VOCABULARY = [
   'Current',
   'In use',
   'Unused',
+  'High',
+  'Medium',
+  'Low',
+  'Included',
+  'Left out',
 ] as const;
 
 export interface ChipProps {

@@ -6,7 +6,13 @@
 
 One concise block per screen:
 - **Archetype (`D1`):** One of `form`, `list`, `detail`, `review`, or `dashboard` (emitted via `data-archetype` on `.lp-page-column`).
-- **Job to be done (JTBD):** What the owner is here to accomplish.
+- **JTBD Block (`WP-18.11 V31`):**
+  - **Job:** What the user is here to accomplish.
+  - **User:** Who performs it (e.g., Portfolio owner).
+  - **Frequency:** How often (e.g., Daily, Weekly, Occasional, One-time).
+  - **Primary action:** Single main action on the screen.
+  - **Success signal:** Observable outcome confirming completion.
+  - **What can be removed?:** Redundant controls, static chrome, or low-value fields eliminated.
 - **Decision & required data:** The decision the owner makes and the exact fields needed on screen to make it.
 - **Primary action & consequence:** The main action and what changes (including whether visitors/external systems are affected).
 - **Hierarchy ranking (`1..n`):** Visual priority order of fields and why.
@@ -132,3 +138,63 @@ One concise block per screen:
 - **Hierarchy (`1..n`):** `1` Page title (`Storage`) -> `2` Storage usage `FormSection` -> `3` Upload limits `FormSection` + `ActionBar[page]` (`Save`) + feedback -> `4` Uploaded media `FormSection` (`Remove unused` + media `List`) -> `5` Confirmation `Overlay` dialogs.
 - **States:** `default` (empty or populated media list), `saving`, `saved` (`StatusLine`), `delete-confirm` (`Overlay`), `prune-confirm` (`Overlay`), `delete-blocked` (inline explanation for published-referenced asset), `error` (`Notice[danger]`).
 - **Compact:** Single-column definition rows, inputs, media items, and stacked dialog buttons at compact width with zero horizontal overflow.
+
+---
+
+## JTBD Blocks (`WP-18.11 V31`)
+
+### Storage (`/admin/settings/storage`)
+- **Job:** Check storage usage and active backend, and adjust upload size/quota limits.
+- **User:** Portfolio owner.
+- **Frequency:** Occasional (on quota warning or deploy change).
+- **Primary action:** `Save` upload limits.
+- **Success signal:** `StatusLine` confirms `"Storage limits saved."` and updated IEC quota displays under `Used`.
+- **What can be removed?:** Uploaded file list, per-file delete, and prune controls (moved to `/admin/media`).
+
+### Media (`/admin/media`)
+- **Job:** Inspect uploaded images/videos, see where each is referenced, and delete unused files safely.
+- **User:** Portfolio owner.
+- **Frequency:** Weekly / on quota warning.
+- **Primary action:** Filter (`All` / `In use` / `Unused`) and delete unused files (`Delete` or `Remove N unused files`).
+- **Success signal:** Unused file removed after confirmation dialog and usage count updates.
+- **What can be removed?:** `Delete` on In-use rows (prevents 409 trap) and redundant `StatusLabel` inside single-status filter tabs.
+
+### Visibility (`/admin/settings/visibility`)
+- **Job:** Control crawler/search indexing rules and maintain private detail exclusion terms.
+- **User:** Portfolio owner.
+- **Frequency:** Occasional.
+- **Primary action:** `Save` crawler policy or `Save` excluded terms.
+- **Success signal:** `StatusLine` confirms save; `Crawler policy` definition row reflects live indexing state.
+- **What can be removed?:** Static `"Active"` status badges on RSS/Sitemap discovery feeds (rendered as definition rows).
+
+### Structure (`/admin/structure`)
+- **Job:** Reference built-in entry profiles and their narrative roles.
+- **User:** Portfolio owner.
+- **Frequency:** Rare (reference lookup).
+- **Primary action:** Read-only inspection (no write action).
+- **Success signal:** Owner identifies the right profile and roles for an entry.
+- **What can be removed?:** Static `"Active"` status badges, `"Excluded terms"` textarea (moved to Settings > Visibility), and `Save` button.
+
+### Import (`/admin/import`)
+- **Job:** Ingest markdown/files, review parsed items by confidence, and import selected entries as private drafts.
+- **User:** Portfolio owner.
+- **Frequency:** Occasional (batch ingestion).
+- **Primary action:** `Generate plan` -> `Proceed to review` -> `Import included`.
+- **Success signal:** Success `StatusLine` (`"Imported N entry/entries as private draft(s)."`) + `"What next?"` section with 3 next steps.
+- **What can be removed?:** Bottom `"Back to Today"` link on Done screen, page-top Notice for per-file parse errors (moved inline inside file Field), and always-open `Change type`/`Set date` fields (collapsed behind `"Edit details"`).
+
+### Quick Log (`/admin/quick-log`)
+- **Job:** Capture a work-log entry from mobile in under 30 seconds.
+- **User:** Portfolio owner.
+- **Frequency:** Daily / several times a week.
+- **Primary action:** `Save` private draft.
+- **Success signal:** Fields reset and `StatusLine` confirms `"Saved private draft: ..."`.
+- **What can be removed?:** Validation `Notice` below ActionBar (replaced by inline field error under `"What happened"`).
+
+### Media Dialog (`Overlay` on `/admin/entries/:id`)
+- **Job:** Insert or edit an image, uploaded video, or consent-gated embed in the entry editor.
+- **User:** Portfolio owner.
+- **Frequency:** Daily while authoring entries.
+- **Primary action:** `Insert` / `Save` media block.
+- **Success signal:** Media block renders in editor canvas; edit mode shows 16:9 preview with inline `Replace` and `Remove from entry` (undoable via `StatusLine`).
+- **What can be removed?:** In-dialog `Notice` for file errors (moved inline to File field helper slot), bottom `Remove` in ActionBar, and `"Current file uploaded"` copy.

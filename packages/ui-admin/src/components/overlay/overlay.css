@@ -63,10 +63,25 @@
 }
 
 .lp-overlay-dialog .lp-overlay-surface {
-  top: var(--lp-space-proximity-5);
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   width: min(var(--lp-size-dialog-max-w), calc(100vw - var(--lp-size-control-xs)));
+  max-height: calc(100dvh - 2 * var(--lp-space-proximity-5));
+  overflow: hidden;
+}
+
+.lp-overlay-dialog .lp-overlay-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.lp-overlay-dialog .lp-overlay-footer {
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--surface-overlay);
 }
 
 .lp-overlay-header {

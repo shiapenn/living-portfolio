@@ -113,7 +113,7 @@ export async function renderAdminDashboardPage(
       tone: storageUsagePct >= 95 ? 'danger' : 'warn',
       badge: 'Storage',
       summary: `Storage is ${storageUsagePct}% full · Manage storage`,
-      actionHref: '/admin/settings/storage',
+      actionHref: '/admin/media?status=unused',
     });
   }
 
@@ -212,7 +212,7 @@ export async function renderAdminDashboardPage(
       if (!listEl) return;
       var itemHtml = lpRenderItem({
         id: 'att-storage-quota',
-        href: '/admin/settings/storage',
+        href: '/admin/media?status=unused',
         title: 'Storage is ' + pct + '% full · Manage storage',
         showChevron: true,
       });

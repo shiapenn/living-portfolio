@@ -57,7 +57,7 @@ describe('WP-18.4 Editor Media & Public Rendering Behavioural Conformance', () =
 
     const html = renderMarkdown(md);
     expect(html).toContain('class="pub-media"');
-    expect(html).toContain(`<video src="/api/media/${VIDEO_ID}" controls preload="metadata" aria-label="Failover drill screen recording"></video>`);
+    expect(html).toContain(`<video src="/api/media/${VIDEO_ID}#t=0.001" controls preload="auto" aria-label="Failover drill screen recording"></video>`);
     expect(html).toContain('<figcaption class="pub-media-caption">Zero-loss leader election</figcaption>');
     expect(html).not.toContain('<iframe');
     expect(html).not.toContain('autoplay></video>');
@@ -146,10 +146,11 @@ describe('WP-18.4 Editor Media & Public Rendering Behavioural Conformance', () =
     expect(dlgHtml).not.toContain('lp-dropzone');
     const insertIdx = dlgHtml.indexOf('id="ref-media-submit"');
     const cancelIdx = dlgHtml.indexOf('id="ref-media-cancel"');
-    const removeIdx = dlgHtml.indexOf('id="ref-media-remove"');
+    const removeInlineIdx = dlgHtml.indexOf('id="ref-media-remove-inline"');
     expect(insertIdx).toBeGreaterThan(0);
     expect(insertIdx).toBeLessThan(cancelIdx);
-    expect(cancelIdx).toBeLessThan(removeIdx);
+    expect(removeInlineIdx).toBeGreaterThan(0);
+    expect(removeInlineIdx).toBeLessThan(insertIdx);
   });
 
   it('[7-CSP-FRAME-SRC-CONFIG] configures default provider allowlist youtube-nocookie.com and player.vimeo.com in config', () => {

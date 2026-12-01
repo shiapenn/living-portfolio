@@ -3,6 +3,8 @@ import { renderSectionHeader } from './section-header.js';
 
 export interface FormSectionProps {
   title: string;
+  /** Optional section description rendered directly under the section title (data-purpose="intro", WP-18.11 V25). */
+  description?: string;
   /** Optional consequence note rendered directly above ActionBar (S2 gap inside action group; S4 above group). */
   consequence?: string;
   fieldsHtml: string;
@@ -72,12 +74,16 @@ export function renderFormSection(props: FormSectionProps): string {
       ? renderSectionHeader({ id: props.headerId, title: props.title, actionHtml: props.headerActionHtml })
       : `<h2 data-rel="section-title" data-purpose="title" class="lp-form-section-title">${escapeHtml(props.title)}</h2>`;
 
+  const headerWithDesc = props.description
+    ? `<div class="lp-form-section-head">${titleOrSectionHeader}<p data-c="Text" data-rel="section-intro" data-purpose="intro" class="lp-description">${escapeHtml(props.description)}</p></div>`
+    : titleOrSectionHeader;
+
   const topBlock = hasFields
     ? `<div class="lp-stack lp-gap-related">
-    ${titleOrSectionHeader}
+    ${headerWithDesc}
     <div class="lp-stack lp-gap-related">${props.fieldsHtml}</div>
   </div>`
-    : titleOrSectionHeader;
+    : headerWithDesc;
 
   const actionGroup = props.consequence && actionHtml
     ? `<div class="lp-action-bar-group"><p data-c="Text" data-purpose="consequence" class="lp-description">${escapeHtml(props.consequence)}</p>${actionHtml}</div>`

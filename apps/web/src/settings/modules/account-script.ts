@@ -191,26 +191,53 @@ export const ACCOUNT_SCRIPT = `
         if (created) metaParts.push('<span class="lp-item-meta-field">Created ' + created + '</span>');
         if (lastUsed) metaParts.push('<span class="lp-item-meta-field">Last used ' + lastUsed + '</span>');
         var metaHtml = metaParts.length > 0 ? '<div data-purpose="meta" class="lp-item-meta">' + metaParts.join('') + '</div>' : '';
-        var actionsHtml = '<div data-rel="actions" class="lp-item-actions"><div data-c="ActionBar" data-level="item" class="lp-action-bar lp-action-bar-item"><button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-text-danger lp-btn-sm" data-destructive="true" data-revoke-token="' + t.id + '">Revoke</button></div></div>';
+        var actionsHtml = '<div data-rel="actions" class="lp-item-actions"><div data-c="ActionBar" data-level="item" class="lp-action-bar lp-action-bar-item"><button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-text-danger lp-btn-sm" data-destructive="true" data-consequence="irreversible" data-revoke-token="' + t.id + '" data-revoke-label="' + (t.label || 'Token') + '"><span>Revoke</span></button></div></div>';
         return '<div data-c="Item" data-rel="item" class="lp-item lp-item-has-actions" data-token-id="' + t.id + '"><div class="lp-item-content">' + titleHtml + metaHtml + '</div>' + actionsHtml + '</div>';
       }).join('');
       tokensContainer.innerHTML = items;
     };
     loadTokens();
 
+    var revokeDlg = document.getElementById('account-revoke-token-dialog');
+    var revokeLabelEl = document.getElementById('account-revoke-token-label');
+    var revokeConfirmBtn = document.getElementById('btn-account-revoke-token-confirm');
+    var revokeCancelBtn = document.getElementById('btn-account-revoke-token-cancel');
+    var pendingRevokeId = null;
+    var pendingRevokeTrigger = null;
+
+    var closeRevokeDlg = function() {
+      if (revokeDlg) revokeDlg.setAttribute('hidden', '');
+      pendingRevokeId = null;
+      if (pendingRevokeTrigger && typeof pendingRevokeTrigger.focus === 'function') pendingRevokeTrigger.focus();
+    };
+    if (revokeCancelBtn) revokeCancelBtn.addEventListener('click', closeRevokeDlg);
+    document.querySelectorAll('#account-revoke-token-dialog [data-lp-dialog-close]').forEach(function(el) {
+      el.addEventListener('click', closeRevokeDlg);
+    });
+
     if (tokensContainer) {
-      tokensContainer.addEventListener('click', async function(e) {
+      tokensContainer.addEventListener('click', function(e) {
         var btn = e.target && e.target.closest ? e.target.closest('button[data-revoke-token]') : null;
         if (!btn) return;
-        var id = btn.getAttribute('data-revoke-token');
-        btn.disabled = true;
-        var res = await apiClient('/api/auth/tokens/' + encodeURIComponent(id), { method: 'DELETE' });
+        pendingRevokeId = btn.getAttribute('data-revoke-token');
+        pendingRevokeTrigger = btn;
+        if (revokeLabelEl) revokeLabelEl.textContent = btn.getAttribute('data-revoke-label') || 'Selected token';
+        if (revokeDlg) revokeDlg.removeAttribute('hidden');
+      });
+    }
+
+    if (revokeConfirmBtn) {
+      revokeConfirmBtn.addEventListener('click', async function() {
+        if (!pendingRevokeId) return;
+        revokeConfirmBtn.setAttribute('aria-busy', 'true');
+        var res = await apiClient('/api/auth/tokens/' + encodeURIComponent(pendingRevokeId), { method: 'DELETE' });
+        revokeConfirmBtn.removeAttribute('aria-busy');
+        closeRevokeDlg();
         if (res.ok) {
           showSectionStatus(tokensListNotice, 'Token revoked.');
           loadTokens();
         } else {
           showSectionError(tokensListNotice, 'Could not revoke token.');
-          btn.disabled = false;
         }
       });
     }
