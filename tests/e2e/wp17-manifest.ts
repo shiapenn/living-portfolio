@@ -1036,11 +1036,13 @@ export async function navigateToManifestEntry(
       await page.locator(sel).first().waitFor({ state: 'attached', timeout: 5000 });
     }
   }
-  // V30: Wait for any visible <video> to decode and paint its first frame
-  const videoCount = await page.locator('video').count();
+  // V30: Wait for any visible <video> with a real src to decode and paint its first frame
+  const videoCount = await page.locator('video[src]:not([src=""])').count();
   if (videoCount > 0) {
     await page.evaluate(async () => {
-      const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'));
+      const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video[src]:not([src=""])')).filter(
+        (v) => v.offsetParent !== null
+      );
       await Promise.all(
         videos.map(
           (v) =>
@@ -1052,7 +1054,7 @@ export async function navigateToManifestEntry(
               const done = () => requestAnimationFrame(() => resolve());
               v.addEventListener('loadeddata', done, { once: true });
               v.addEventListener('error', done, { once: true });
-              setTimeout(done, 2500);
+              setTimeout(done, 2000);
             })
         )
       );
