@@ -7,7 +7,7 @@
 | Version | `3.0.0` |
 | Primitive | 205 |
 | Semantic (per theme) | 66 |
-| Component | 135 |
+| Component | 136 |
 | Responsive | 2 |
 
 ## Breakpoints
@@ -188,6 +188,7 @@
 | `--lp-size-icon-sm` | `16px` |
 | `--lp-size-icon-md` | `20px` |
 | `--lp-size-icon-lg` | `24px` |
+| `--lp-indent-media-text` | `64px` |
 | `--lp-size-status-dot` | `8px` |
 | `--lp-size-indicator-md` | `8px` |
 | `--lp-size-checkbox-sm` | `16px` |

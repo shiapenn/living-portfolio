@@ -49,6 +49,17 @@ for (const es of vocabulary.entityStatusSets) {
   }
 }
 
+// Validate statusTones covers 100% of statusVocabulary and never uses info (V42)
+const ALLOWED_TONES = new Set(['success', 'warning', 'danger', 'neutral']);
+const statusTones = vocabulary.statusTones ?? {};
+for (const word of vocabulary.statusVocabulary) {
+  const tone = statusTones[word];
+  if (!ALLOWED_TONES.has(tone)) {
+    console.error(`[CONTRACT-VOCAB] Status "${word}" has invalid or missing tone "${tone}" (allowed: success, warning, danger, neutral).`);
+    process.exit(1);
+  }
+}
+
 const generatedVocabTs = `/* AUTO-GENERATED FROM docs/design/contract/vocabulary.json — DO NOT EDIT BY HAND */
 /* Regenerate with: node scripts/generate-design-contract.mjs */
 
@@ -59,6 +70,14 @@ export const STATUS_VOCABULARY = ${JSON.stringify(vocabulary.statusVocabulary, n
 export type StatusVocabularyWord = (typeof STATUS_VOCABULARY)[number];
 
 export const STATUS_VOCABULARY_SET: ReadonlySet<string> = new Set(STATUS_VOCABULARY);
+
+export type ContractStatusTone = 'success' | 'warning' | 'danger' | 'neutral';
+
+export const STATUS_TONES: Readonly<Record<string, ContractStatusTone>> = ${JSON.stringify(statusTones, null, 2)};
+
+export function getStatusTone(label: string): ContractStatusTone {
+  return STATUS_TONES[label] ?? 'neutral';
+}
 
 export const VERB_VOCABULARY = ${JSON.stringify(vocabulary.verbVocabulary.canonical, null, 2)} as const;
 

@@ -47,28 +47,28 @@ export async function renderAdminMediaPage(
 
   const pruneDialogHtml = renderDialog({
     id: 'media-prune-dialog',
-    title: 'Remove unused files?',
+    title: 'Delete unused files?',
     bodyHtml: `
       <div class="lp-stack lp-gap-related">
         <div id="media-prune-summary" data-c="Text" data-purpose="value" class="lp-type-body">No unused files selected.</div>
-        <div data-c="Text" data-purpose="helper" class="lp-type-meta">Files referenced by entries are never removed.</div>
+        <div data-c="Text" data-purpose="helper" class="lp-type-meta">Files referenced by entries are never deleted.</div>
       </div>
     `,
     footerHtml: renderActionBar({
       level: 'dialog',
-      primary: { id: 'btn-media-prune-confirm', label: 'Remove unused files', variant: 'danger', consequence: 'irreversible', type: 'button' },
+      primary: { id: 'btn-media-prune-confirm', label: 'Delete unused files', variant: 'danger', consequence: 'irreversible', type: 'button' },
       textAction: { id: 'btn-media-prune-cancel', label: 'Cancel', variant: 'text', type: 'button', dataAttrs: { 'lp-dialog-close': 'true' } },
     }),
   });
 
-  const unusedFooterHtml =
+  const unusedBulkHtml =
     activeStatus === 'unused'
-      ? `<div id="media-unused-footer" class="lp-list-footer">
+      ? `<div id="media-unused-bulk" class="lp-is-hidden" hidden>
           ${renderActionBar({
             level: 'item',
             textAction: {
               id: 'btn-media-remove-unused',
-              label: 'Remove unused files',
+              label: 'Delete unused files',
               variant: 'text-danger',
               consequence: 'irreversible',
               type: 'button',
@@ -79,12 +79,13 @@ export async function renderAdminMediaPage(
       : '';
 
   const bodyHtml = `
-    <div class="lp-stack lp-gap-group" data-media-filter="${escapeHtml(activeStatus)}">
+    <div class="lp-stack lp-gap-related" data-media-filter="${escapeHtml(activeStatus)}">
+      <div id="media-summary-line" data-c="Text" data-purpose="meta" class="lp-type-meta">Loading files…</div>
       ${tabsHtml}
+      ${unusedBulkHtml}
       <div id="media-list-container" data-c="List" data-variant="plain" class="lp-list lp-list-plain">
         <div class="lp-type-meta">Loading media files...</div>
       </div>
-      ${unusedFooterHtml}
     </div>
     ${deleteDialogHtml}
     ${pruneDialogHtml}
@@ -97,8 +98,9 @@ export async function renderAdminMediaPage(
 
         const activeFilter = '${activeStatus}';
         const listEl = document.getElementById('media-list-container');
+        const summaryLineEl = document.getElementById('media-summary-line');
         const removeUnusedBtn = document.getElementById('btn-media-remove-unused');
-        const unusedFooter = document.getElementById('media-unused-footer');
+        const unusedBulk = document.getElementById('media-unused-bulk');
         const delDialog = document.getElementById('media-delete-dialog');
         const delFilename = document.getElementById('media-delete-filename');
         const delError = document.getElementById('media-delete-error');
@@ -159,11 +161,18 @@ export async function renderAdminMediaPage(
             return true;
           });
           const unusedItems = allItems.filter(function(m) { return !isItemInUse(m); });
+          const totalBytes = filtered.reduce(function(acc, m) { return acc + Number(m.size_bytes || 0); }, 0);
+          if (summaryLineEl) {
+            summaryLineEl.textContent = lpPluralize(filtered.length, 'file', 'files') + ' · ' + lpFormatBytes(totalBytes);
+          }
 
-          if (removeUnusedBtn && unusedFooter) {
+          if (removeUnusedBtn && unusedBulk) {
             const labelSpan = removeUnusedBtn.querySelector('span') || removeUnusedBtn;
-            labelSpan.textContent = 'Remove ' + lpPluralize(unusedItems.length, 'unused file', 'unused files');
-            unusedFooter.classList.toggle('lp-is-hidden', unusedItems.length === 0);
+            labelSpan.textContent = 'Delete ' + lpPluralize(unusedItems.length, 'unused file', 'unused files');
+            const hideBulk = unusedItems.length < 2;
+            unusedBulk.classList.toggle('lp-is-hidden', hideBulk);
+            if (hideBulk) unusedBulk.setAttribute('hidden', '');
+            else unusedBulk.removeAttribute('hidden');
           }
 
           if (filtered.length === 0) {
@@ -184,10 +193,14 @@ export async function renderAdminMediaPage(
             const refCount = Math.max(Number(m.reference_count || 0), Number(m.public_reference_count || 0));
             const inUse = isItemInUse(m);
             const dateStr = lpFormatAdminDate(m.created_at) || 'Unknown date';
-            const usageHtml = inUse
-              ? '<a data-c="Text" href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a>'
-              : 'Not used in any entry';
-            const metaHtml = '<span class="lp-item-meta-field">' + esc(lpFormatBytes(m.size_bytes)) + ' · ' + esc(dateStr) + ' · ' + usageHtml + '</span>';
+            const segments = [
+              '<span class="lp-item-meta-field">' + esc(lpFormatBytes(m.size_bytes)) + '</span>',
+              '<span class="lp-item-meta-field">' + esc(dateStr) + '</span>',
+            ];
+            if (inUse && activeFilter !== 'unused') {
+              segments.push('<span class="lp-item-meta-field"><a data-c="Text" href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a></span>');
+            }
+            const metaHtml = segments.join('<span class="lp-item-meta-sep" aria-hidden="true">·</span>');
             const deleteBtnHtml = !inUse
               ? '<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-text-danger lp-btn-sm" data-destructive="true" data-consequence="irreversible" data-media-delete="' + esc(m.id) + '" data-media-name="' + esc(m.original_filename || m.id) + '"><span>Delete</span></button>'
               : '';
@@ -197,7 +210,7 @@ export async function renderAdminMediaPage(
               thumbHtml: renderThumb(m),
               title: m.original_filename || m.id,
               statusLabel: showStatus ? (inUse ? 'In use' : 'Unused') : '',
-              statusTone: inUse ? 'ok' : 'neutral',
+              statusTone: 'neutral',
               metaHtml: metaHtml,
               actionsHtml: deleteBtnHtml,
             });
@@ -260,8 +273,8 @@ export async function renderAdminMediaPage(
             const totalFreed = unused.reduce(function(acc, m) { return acc + Number(m.size_bytes || 0); }, 0);
             if (pruneSummary) {
               pruneSummary.textContent = unused.length > 0
-                ? ('Remove ' + lpPluralize(unused.length, 'unused file', 'unused files') + ' and free ' + lpFormatBytes(totalFreed) + '?')
-                : 'There are no unused files to remove.';
+                ? ('Delete ' + lpPluralize(unused.length, 'unused file', 'unused files') + '? Frees ' + lpFormatBytes(totalFreed) + '.')
+                : 'There are no unused files to delete.';
             }
             openModal(pruneDialog, removeUnusedBtn);
           });

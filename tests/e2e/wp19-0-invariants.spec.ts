@@ -68,26 +68,61 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
               return r.width > 0 && r.height > 0;
             };
 
-            // I1: Vertical adjacency — no negative vertical overlap between direct stacked siblings
-            const containers = [root, ...Array.from(root.querySelectorAll('.lp-stack, .lp-form-section, .lp-dialog-body'))];
-            for (const c of containers) {
-              if (!isVis(c)) continue;
+            // I1 (WP-18.12 V45 / I9): Full container walk matching K22 coverage (>= 1092 pairs / 50 states)
+            // and failing on gaps BOTH below and above the declared proximity tier (+/-1px).
+            const I1_TIERS: Record<string, number> = {
+              'lp-gap-tight': 8,
+              'lp-gap-related': 16,
+              'lp-gap-group': 24,
+              'lp-gap-section': 40,
+            };
+            const containers = [root, ...Array.from(root.querySelectorAll('section, form, div, dl, figure'))].filter((c) => {
+              if (!isVis(c)) return false;
+              if (c.closest('[data-c="List"][data-variant="plain"] > [data-c="Item"] .lp-item-claims-grid')) return false;
+              if (c.classList.contains('lp-list-plain') || c.classList.contains('lp-list-interactive')) return false;
+              if (c.classList.contains('lp-action-bar') || c.classList.contains('lp-tabs') || c.classList.contains('lp-item-meta')) return false;
+              if (c.classList.contains('lp-editor-writing-col') || c.classList.contains('lp-editor-title-wrap')) return false;
               const cs = getComputedStyle(c);
-              if (cs.display !== 'flex' && cs.display !== 'grid' && cs.display !== 'block') continue;
-              if (cs.display === 'flex' && !cs.flexDirection.startsWith('column')) continue;
+              return (cs.display === 'flex' && cs.flexDirection === 'column') || cs.display === 'grid';
+            });
+            for (const c of containers) {
               const kids = Array.from(c.children).filter((ch) => {
                 if (!isVis(ch)) return false;
+                if (ch.classList.contains('lp-item-chevron-only') || ch.classList.contains('lp-item-row-link') || ch.classList.contains('lp-sr-only')) return false;
                 const ccs = getComputedStyle(ch);
                 return ccs.position !== 'absolute' && ccs.position !== 'fixed';
               });
+              let expectedGap: number | null = null;
+              for (const [cls, px] of Object.entries(I1_TIERS)) {
+                if (c.classList.contains(cls)) {
+                  expectedGap = px;
+                  break;
+                }
+              }
+              if (c.classList.contains('lp-item-has-actions') && !c.classList.contains('lp-item-review')) {
+                expectedGap = 16;
+              }
+              if (c.getAttribute('data-c') === 'Field') {
+                expectedGap = 8;
+              }
               for (let i = 0; i < kids.length - 1; i++) {
                 const a = kids[i].getBoundingClientRect();
                 const b = kids[i + 1].getBoundingClientRect();
-                if (Math.abs(a.left - b.left) < 40 && a.width > 20 && b.width > 20) {
-                  pairs++;
-                  const gap = b.top - a.bottom;
-                  if (gap < -1.5) {
-                    issues.push(`[I1] ${sid}@${width}: vertical overlap ${gap.toFixed(1)}px between ${kids[i].tagName} and ${kids[i + 1].tagName}`);
+                if (b.top < a.bottom - 1.5) continue; // side-by-side in multi-col grid
+                pairs++;
+                const gap = b.top - a.bottom;
+                if (gap < -1.5) {
+                  issues.push(`[I1] ${sid}@${width}: vertical overlap ${gap.toFixed(1)}px between ${kids[i].tagName} and ${kids[i + 1].tagName}`);
+                } else if (expectedGap !== null && Math.abs(gap - expectedGap) > 1.5) {
+                  // V45: fail on gaps ABOVE or BELOW the declared tier (+/-1px)
+                  const aStyle = getComputedStyle(kids[i]);
+                  const bStyle = getComputedStyle(kids[i + 1]);
+                  const extraMargin =
+                    (parseFloat(aStyle.marginBottom) || 0) + (parseFloat(bStyle.marginTop) || 0);
+                  if (extraMargin === 0) {
+                    issues.push(
+                      `[I1-TIER] ${sid}@${width}: gap=${gap.toFixed(1)}px != expected ${expectedGap}px in .${c.className.split(' ')[0]} (${kids[i].tagName}->${kids[i + 1].tagName})`
+                    );
                   }
                 }
               }

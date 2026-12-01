@@ -53,6 +53,6 @@ export const INSPECTOR_STRINGS = {
     restoreError: 'Could not restore this revision. Please try again.',
     emptyTitle: 'No revisions recorded',
     emptyBody: 'Save edits in the entry editor to build a revision timeline.',
-    currentBadge: 'Latest',
+    currentBadge: 'Current',
   },
 } as const;

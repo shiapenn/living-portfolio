@@ -41,6 +41,8 @@ export interface ItemProps {
   showChevron?: boolean;
   actions?: ActionBarProps;
   actionsHtml?: string;
+  /** Optional expandable details rendered below the action bar (e.g. Import review details). */
+  afterActionsHtml?: string;
   selected?: boolean;
   className?: string;
   attributes?: string;
@@ -128,7 +130,7 @@ export function renderItem(props: ItemProps): string {
             (f) =>
               `<span class="lp-item-meta-field${f.breakable ? ' lp-item-meta-break' : ''}${f.strong ? ' lp-item-meta-strong' : ''}">${escapeHtml(f.text)}</span>`
           )
-          .join('')}</div>`
+          .join('<span class="lp-item-meta-sep" aria-hidden="true">·</span>')}</div>`
       : props.metaHtml
         ? `<div data-purpose="meta" class="lp-item-meta">${props.metaHtml}</div>`
         : props.meta
@@ -142,14 +144,18 @@ export function renderItem(props: ItemProps): string {
         : ''
     : '';
   const thumbSlot = props.thumbHtml ? `<div class="lp-item-thumb">${props.thumbHtml}</div>` : '';
+  const afterActions = props.afterActionsHtml ?? '';
 
-  const contentInner = `${titleHtml}${statusHtml}${subtitleHtml}${bodyHtml}${metaHtml}`;
+  const contentInner =
+    props.variant === 'review'
+      ? `<div class="lp-item-review-head">${titleHtml}${statusHtml}${subtitleHtml}${metaHtml}</div>${bodyHtml}`
+      : `${titleHtml}${statusHtml}${subtitleHtml}${bodyHtml}${metaHtml}`;
   const contentWrap = thumbSlot
     ? `<div class="lp-item-media-row">${thumbSlot}<div class="lp-item-content">${contentInner}</div></div>`
     : `<div class="lp-item-content">${contentInner}</div>`;
   const inner = hasActions || thumbSlot
-    ? `${contentWrap}${actionsHtml}`
-    : `${contentInner}${actionsHtml}`;
+    ? `${contentWrap}${actionsHtml}${afterActions}`
+    : `${contentInner}${actionsHtml}${afterActions}`;
 
   if (props.href && !hasActions) {
     return `<a href="${escapeHtml(props.href)}"${idAttr} data-c="Item" data-rel="item" class="${escapeHtml(classes)}"${extra}>${inner}</a>`;

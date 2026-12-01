@@ -1,7 +1,7 @@
 import { loadConfig } from '@living-portfolio/config';
 import { escapeHtml } from '../../../lib/html.js';
 import { renderActionBar, renderButton, renderChoiceGroup, renderField } from '../../../primitives/index.js';
-import { renderDialog } from '../../../components/index.js';
+import { renderDialog, renderStatusLine } from '../../../components/index.js';
 
 /**
  * Unified Overlay dialog for inserting and editing images and videos (WP-18.4 / WP-18.11 V17–V20).
@@ -106,7 +106,7 @@ export function renderEditorMediaDialog(): string {
     textAction: { id: 'ref-media-cancel', label: 'Cancel', variant: 'text', dataAttrs: { 'lp-dialog-close': 'true' } },
   })}
 </div>
-<div id="ref-media-status" class="lp-status-line lp-status-line-info lp-is-hidden" data-empty="true" hidden></div>`;
+${renderStatusLine({ id: 'ref-media-status', className: 'lp-sr-only', message: '' })}`;
 
   return renderDialog({
     id: 'ref-media-dialog',

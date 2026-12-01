@@ -100,7 +100,7 @@
   color: var(--text-3);
 }
 
-/* Busy button (WP-18.11 V20): full contrast, 16px SVG spinner, static "..." under reduced motion */
+/* Busy button (WP-18.12 V37): full contrast, 16px SVG spinner, hidden under reduced motion */
 .lp-btn[aria-busy="true"] {
   pointer-events: none;
   opacity: 1;
@@ -113,15 +113,9 @@
   height: var(--lp-size-icon-sm);
   flex-shrink: 0;
 }
-.lp-btn-spinner-static {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .lp-btn-spinner-ring {
+  .lp-btn-spinner {
     display: none;
-  }
-  .lp-btn-spinner-static {
-    display: inline;
   }
 }
 

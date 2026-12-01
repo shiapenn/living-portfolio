@@ -147,7 +147,35 @@ test.describe('WP-18.10 Manifest-Driven Contact Sheets Capture (1x + 2x close-up
           );
         }
         const file = `${entry.id}-${s.width}px-${s.theme}.png`;
-        await page.screenshot({ path: join(OUT_DIR, file), fullPage: !isDialog });
+        // V47: wait for video canplay (readyState >= 3), pause, then capture; reject width mismatch
+        await page.evaluate(async () => {
+          const videos = Array.from(document.querySelectorAll<HTMLVideoElement>('video'));
+          await Promise.all(
+            videos.map(
+              (v) =>
+                new Promise<void>((resolve) => {
+                  if (v.readyState >= 3) {
+                    v.pause();
+                    resolve();
+                    return;
+                  }
+                  const done = () => {
+                    v.pause();
+                    resolve();
+                  };
+                  v.addEventListener('canplay', done, { once: true });
+                  v.addEventListener('error', () => resolve(), { once: true });
+                  v.load();
+                  setTimeout(done, 4000);
+                })
+            )
+          );
+        });
+        const buf = await page.screenshot({ path: join(OUT_DIR, file), fullPage: !isDialog });
+        const pngWidth = buf.readUInt32BE(16);
+        if (pngWidth !== s.width) {
+          throw new Error(`[V47] ${file}: captured width ${pngWidth}px != requested viewport ${s.width}px`);
+        }
         indexRows.push({
           file,
           state: `${entry.id} (${entry.stateLabel}, ${s.width}px ${s.theme})`,

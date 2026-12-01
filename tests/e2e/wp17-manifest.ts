@@ -966,7 +966,7 @@ export async function navigateToManifestEntry(
     await page.setInputFiles('#ref-media-file', { name: 'slow.png', mimeType: 'image/png', buffer: SYNTHETIC_PNG_BYTES });
     await page.fill('#ref-media-alt', 'Slow upload test');
     await page.click('#ref-media-submit');
-    await page.locator('#ref-media-status:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+    await page.locator('#ref-media-submit[aria-busy="true"]').waitFor({ state: 'visible', timeout: 3000 });
   } else if (entry.action === 'editor-media-error-oversize') {
     await page.route('**/api/media', async (route) => {
       if (route.request().method() === 'POST') {

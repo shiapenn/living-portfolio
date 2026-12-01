@@ -1,10 +1,11 @@
 import { escapeHtml } from '../lib/html.js';
-import { STATUS_VOCABULARY } from './generated-vocab.js';
+import { STATUS_VOCABULARY, STATUS_TONES, getStatusTone, type ContractStatusTone } from './generated-vocab.js';
 
 export type ChipState = 'confirmed' | 'suggested';
 export type StatusTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info' | 'action';
 
-export { STATUS_VOCABULARY };
+export { STATUS_VOCABULARY, STATUS_TONES, getStatusTone };
+export type { ContractStatusTone };
 
 export interface ChipProps {
   label: string;
@@ -73,12 +74,27 @@ export function renderBadge(props: BadgeProps): string {
   return `<span class="${escapeHtml(classes)}"${idAttr}>${escapeHtml(props.label)}</span>`;
 }
 
+function resolveStatusDotTone(label: string, fallback?: StatusTone): 'ok' | 'warn' | 'danger' | 'neutral' {
+  const contractTone = STATUS_TONES[label];
+  if (contractTone === 'success') return 'ok';
+  if (contractTone === 'warning') return 'warn';
+  if (contractTone === 'danger') return 'danger';
+  if (contractTone === 'neutral') return 'neutral';
+  if (fallback === 'ok' || fallback === 'warn' || fallback === 'danger') return fallback;
+  return 'neutral';
+}
+
 /**
- * Renders a StatusDot paired with visible accessible text (never colour-only).
+ * Renders a StatusLabel paired with visible accessible text (never colour-only).
+ * V42: tone read from contract/vocabulary.json; dot renders ONLY for non-neutral tones.
  */
 export function renderStatusDot(props: StatusDotProps): string {
-  const tone = props.tone ?? 'neutral';
+  const tone = resolveStatusDotTone(props.label, props.tone);
   const classes = ['lp-status-indicator', props.className].filter(Boolean).join(' ');
   const idAttr = props.id ? ` id="${escapeHtml(props.id)}"` : '';
-  return `<span data-c="StatusLabel" data-purpose="status" class="${escapeHtml(classes)}"${idAttr}><span class="lp-status-dot lp-status-dot-${escapeHtml(tone)}" aria-hidden="true"></span><span class="lp-status-label">${escapeHtml(props.label)}</span></span>`;
+  const dotHtml =
+    tone === 'neutral'
+      ? ''
+      : `<span class="lp-status-dot lp-status-dot-${escapeHtml(tone)}" aria-hidden="true"></span>`;
+  return `<span data-c="StatusLabel" data-purpose="status" data-tone="${escapeHtml(tone)}" class="${escapeHtml(classes)}"${idAttr}>${dotHtml}<span class="lp-status-label">${escapeHtml(props.label)}</span></span>`;
 }

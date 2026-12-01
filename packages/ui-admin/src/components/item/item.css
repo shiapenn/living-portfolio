@@ -294,12 +294,18 @@ a.lp-item:active::after,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: var(--lp-space-proximity-3);
+  column-gap: var(--lp-space-proximity-1);
   row-gap: var(--lp-space-proximity-1);
   font-size: var(--lp-font-size-13);
   line-height: var(--lp-font-line-20);
   color: var(--text-2);
   min-width: 0;
+  max-width: 100%;
+}
+
+.lp-item-meta-sep {
+  color: var(--text-3);
+  user-select: none;
 }
 
 .lp-item-meta-inline {
@@ -308,6 +314,7 @@ a.lp-item:active::after,
 
 .lp-item-meta-field {
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .lp-item-meta-field.lp-item-meta-break {
@@ -486,12 +493,43 @@ a.lp-item:active::after,
   display: block;
 }
 
+.lp-item-media .lp-item-actions {
+  padding-inline-start: var(--lp-indent-media-text);
+}
+
 .lp-list-footer {
   padding-top: var(--lp-space-proximity-5);
 }
 
-/* Item[review] vertical rhythm: title->excerpt S1 (4px), excerpt->fields/actions S3 (16px) (WP-18.11 V27) */
-.lp-item-review .lp-item-segments,
+/* Item[review] vertical rhythm (WP-18.12 V41): title->status S1 (4px), status->meta S1 (4px), meta->excerpt S2 (8px), excerpt->ActionBar S3 (16px), padding S3 (16px) */
+.lp-item-review {
+  padding: var(--lp-space-proximity-3) 0;
+  gap: var(--lp-space-proximity-3);
+}
+
+.lp-item-review .lp-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-2);
+}
+
+.lp-item-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lp-space-proximity-1);
+  min-width: 0;
+}
+
+.lp-item-review .lp-item-status {
+  width: auto;
+  justify-self: start;
+  justify-content: flex-start;
+}
+
 .lp-item-review .lp-item-actions {
-  padding-top: var(--lp-space-proximity-4);
+  padding-top: 0;
+}
+
+.lp-item-review .lp-item-segments {
+  padding-top: 0;
 }

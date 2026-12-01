@@ -134,6 +134,20 @@ export const CONTRACT_TYPE_ROLES = {
     "lineHeightToken": "--lp-font-line-20",
     "weightToken": "--lp-font-weight-400",
     "familyToken": "--lp-font-family-code"
+  },
+  "field-value": {
+    "sizeToken": "--lp-font-size-16",
+    "lineHeightToken": "--lp-font-line-24",
+    "weightToken": "--lp-font-weight-400",
+    "familyToken": "--lp-font-family-ui",
+    "colorToken": "--lp-color-text-1"
+  },
+  "field-placeholder": {
+    "sizeToken": "--lp-font-size-16",
+    "lineHeightToken": "--lp-font-line-24",
+    "weightToken": "--lp-font-weight-400",
+    "familyToken": "--lp-font-family-ui",
+    "colorToken": "--lp-color-text-3"
   }
 } as const;
 
