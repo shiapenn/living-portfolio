@@ -510,6 +510,54 @@
         "lp-prose"
       ],
       "variantOf": null
+    },
+    {
+      "name": "ThemeToggle",
+      "variants": [
+        "default"
+      ],
+      "gallerySampleId": "gallery-theme-toggle",
+      "parent": [
+        "Header"
+      ],
+      "children": [],
+      "classFamilies": [
+        "lp-core-theme-toggle"
+      ],
+      "variantOf": null
+    },
+    {
+      "name": "Panel",
+      "variants": [
+        "timeline",
+        "ask"
+      ],
+      "gallerySampleId": "gallery-pub-panel",
+      "parent": [
+        "PublicFrame"
+      ],
+      "children": [],
+      "classFamilies": [
+        "pub-side-panel",
+        "pub-time-rail",
+        "pub-ask-panel"
+      ],
+      "variantOf": null
+    },
+    {
+      "name": "MenuSheet",
+      "variants": [
+        "default"
+      ],
+      "gallerySampleId": "gallery-pub-menu-sheet",
+      "parent": [
+        "PublicShell"
+      ],
+      "children": [],
+      "classFamilies": [
+        "pub-menu-sheet"
+      ],
+      "variantOf": null
     }
   ],
   "allowedClassFamilies": [
@@ -628,8 +676,11 @@
   "generatedFrom": [
     "packages/ui-core/src/primitives/accessibility/accessibility.gallery.ts",
     "packages/ui-core/src/primitives/layout/layout.gallery.ts",
+    "packages/ui-core/src/primitives/theme-toggle/theme-toggle.gallery.ts",
     "packages/ui-admin/src/components/credential/credential.gallery.ts",
     "packages/ui-admin/src/primitives/button/button.gallery.ts",
+    "packages/ui-public/src/components/shell/menu-sheet.gallery.ts",
+    "packages/ui-public/src/components/shell/panel.gallery.ts",
     "packages/ui-public/src/components/shell/shell.gallery.ts"
   ]
 }

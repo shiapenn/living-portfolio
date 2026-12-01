@@ -28,7 +28,12 @@ test.describe('WP-16.N Public Census (Core + Public-Only Checks + Real Fonts + C
       await page.setViewportSize(vp);
       for (const theme of THEMES) {
         for (const state of PUBLIC_STATES) {
+          if (state.viewportsOnly && !state.viewportsOnly.includes(vp.width)) continue;
           await page.goto(state.route, { waitUntil: 'load' });
+          if (state.shellAction === 'open-menu') {
+            await page.click('#pub-menu-btn');
+            await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
+          }
           await page.evaluate(async (t) => {
             document.documentElement.setAttribute('data-theme', t);
             if (document.fonts && document.fonts.ready) {

@@ -5,9 +5,9 @@
 | Source | `packages/design-tokens/packs/public.json` |
 | Naming | `--pub-<category>-<role>[-<variant>]` |
 | Version | `1.0.0` |
-| Primitive | 94 |
+| Primitive | 95 |
 | Semantic (per theme) | 19 |
-| Component | 32 |
+| Component | 40 |
 
 ## Semantic Tokens (Theme-Switched)
 
@@ -38,14 +38,21 @@
 | Token | Value |
 | --- | --- |
 | `--pub-space-page-gutter` | `16px` |
+| `--pub-space-page-margin-compact` | `16px` |
+| `--pub-space-page-margin-desktop` | `40px` |
 | `--pub-space-section` | `48px` |
 | `--pub-space-atmosphere` | `64px` |
 | `--pub-space-card-pad` | `24px` |
+| `--pub-space-grid-gutter` | `24px` |
 | `--pub-space-stack-sm` | `8px` |
 | `--pub-space-stack-md` | `16px` |
 | `--pub-space-stack-lg` | `32px` |
 | `--pub-size-layout-max` | `1200px` |
 | `--pub-size-reading-measure` | `68ch` |
+| `--pub-size-rail-open` | `280px` |
+| `--pub-size-panel-open` | `380px` |
+| `--pub-size-story-min` | `640px` |
+| `--pub-size-icon-btn` | `44px` |
 | `--pub-radius-card` | `8px` |
 | `--pub-radius-pill` | `999px` |
 | `--pub-border-hairline` | `1px` |
@@ -64,6 +71,7 @@
 | `--pub-font-line-ui` | `1.45` |
 | `--pub-font-line-prose` | `1.65` |
 | `--pub-motion-duration-fast` | `120ms` |
+| `--pub-motion-duration-panel` | `160ms` |
 | `--pub-motion-duration-base` | `200ms` |
 | `--pub-motion-duration-slow` | `320ms` |
 | `--pub-motion-easing-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
@@ -75,4 +83,6 @@
 | Token | Alias Of | Reason |
 | --- | --- | --- |
 | `space.stack-md` | `space.page-gutter` | Medium vertical stack rhythm distinct from horizontal page gutter |
+| `space.page-margin-compact` | `space.page-gutter` | Compact viewport outer page margin (S3) |
+| `space.grid-gutter` | `space.card-pad` | Public 12/8/4-column grid gutter (S4) |
 | `font.family-prose` | `font.family-display` | Reading body uses editorial serif stack matching display headings |

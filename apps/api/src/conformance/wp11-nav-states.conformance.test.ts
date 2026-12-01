@@ -21,24 +21,26 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     // 1. Verify Primary Navigation nav bar
     expect(html).toContain('aria-label="Primary navigation"');
     // Primary links in Spec order: Work, Writing, Build, Timeline, Ask
-    const navRegex = /<nav class="site-nav"[^>]*>[\s\S]*?<div class="nav-links">([\s\S]*?)<\/div>/;
+    const navRegex = /<nav class="site-nav[^"]*"[^>]*>[\s\S]*?<div class="nav-links[^"]*">([\s\S]*?)<\/div>/;
     const match = html.match(navRegex);
     expect(match).toBeTruthy();
     const navContent = match![1];
 
+    expect(navContent).toContain('href="/about"');
     expect(navContent).toContain('href="/work"');
     expect(navContent).toContain('href="/writing"');
     expect(navContent).toContain('href="/build"');
-    expect(navContent).toContain('href="/timeline"');
-    expect(navContent).toContain('href="/ask"');
-    expect(navContent).toContain('id="theme-toggle"');
+    expect(navContent).toContain('href="/book"');
+    expect(html).toContain('id="pub-timeline-trigger" href="/timeline"');
+    expect(html).toContain('id="pub-ask-trigger" href="/ask"');
+    expect(html).toContain('id="theme-toggle"');
 
     // Admin link must NOT appear in primary navigation for anonymous visitors
     expect(navContent).not.toContain('href="/admin"');
 
-    // Exactly 5 <a> links in nav-links
+    // 5 primary nav links + RSS icon link in nav-links
     const anchorMatches = navContent.match(/<a [^>]+>/g) || [];
-    expect(anchorMatches.length).toBe(5);
+    expect(anchorMatches.length).toBe(6);
 
     // 2. Secondary links are in the footer
     expect(html).toContain('aria-label="Secondary navigation"');
@@ -74,15 +76,15 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     const buildHtml = await buildRes.text();
     expect(buildHtml).toContain('<a href="/build" aria-current="page">Build</a>');
 
-    // /timeline sets aria-current="page" on Timeline link
+    // /timeline sets aria-current="page" on leading Timeline trigger
     const timelineRes = await app.request('/timeline');
     const timelineHtml = await timelineRes.text();
-    expect(timelineHtml).toContain('<a href="/timeline" aria-current="page">Timeline</a>');
+    expect(timelineHtml).toContain('id="pub-timeline-trigger" href="/timeline" class="pub-icon-btn" aria-current="page"');
 
-    // /ask sets aria-current="page" on Ask link
+    // /ask sets aria-current="page" on trailing Ask trigger
     const askRes = await app.request('/ask');
     const askHtml = await askRes.text();
-    expect(askHtml).toContain('<a href="/ask" aria-current="page">Ask</a>');
+    expect(askHtml).toContain('id="pub-ask-trigger" href="/ask" class="pub-icon-btn" aria-current="page"');
   });
 
   it('[UX-13] /build/:slug resolves venture overview and attached dev-logs without 404', async () => {

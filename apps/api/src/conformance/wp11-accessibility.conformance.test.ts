@@ -154,7 +154,7 @@ Use Redis distributed locks when you already run Redis at scale, but always pair
       const homeHtml = await renderHomePage(repo as any);
       expect(homeHtml).toContain('id="theme-toggle"');
       expect(homeHtml).toContain('aria-pressed="false"');
-      expect(homeHtml).toContain('class="theme-toggle-btn"');
+      expect(homeHtml).toContain('data-c="ThemeToggle"');
       // Script includes window.matchMedia check for prefers-color-scheme: dark
       expect(homeHtml).toContain("prefers-color-scheme: dark");
       // Script guards localStorage in try/catch

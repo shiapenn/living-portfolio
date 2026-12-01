@@ -132,6 +132,32 @@
       "dont": "Never add a drop zone inside dialogs or route file errors to a page-top Notice.",
       "exampleStateId": "editor-media-error-oversize",
       "useSites": ["/admin/entries/:id (Media dialog File field)", "/admin/import (Upload files field)"]
+    },
+    {
+      "id": "public-panel",
+      "component": "Panel",
+      "variant": "timeline | ask",
+      "purpose": "Retractable public side panel (Time rail on left, Conversation panel on right) that pushes Story at >= 1024px (both open >= 1280px, one at a time 1024-1279px) and overlays with scrim, focus trap, and Esc close below 1024px.",
+      "anatomy": "aside[data-c='Panel'][data-panel='timeline|ask'].pub-side-panel > .pub-side-panel-header(h2 + button.pub-icon-btn) + .pub-side-panel-body",
+      "tokens": ["--pub-size-rail-open", "--pub-size-panel-open", "--pub-motion-duration-panel", "--pub-color-surface-paper", "--pub-color-border-rule"],
+      "relations": ["push transition 160ms (0ms under reduced motion)", "Conversation panel z-index above Time rail and Story in overlay mode"],
+      "do": "Progressively enhance real <a href='/timeline'> / <a href='/ask'> header triggers; keep both collapsed by default on initial load.",
+      "dont": "Never shift layout on initial load or invent new Timeline/Ask features beyond the existing routes.",
+      "exampleStateId": "public-timeline-open",
+      "useSites": ["Public shell (all public pages)"]
+    },
+    {
+      "id": "public-menu-sheet",
+      "component": "MenuSheet",
+      "variant": "default",
+      "purpose": "Compact (< 768px) public destination sheet listing About, Work, Writing, Build, Book, and RSS with focus trap, Esc dismissal, and focus return.",
+      "anatomy": "div[data-c='MenuSheet'].pub-menu-sheet > .pub-menu-sheet-scrim + nav.pub-menu-sheet-panel",
+      "tokens": ["--pub-color-surface-canvas", "--pub-color-border-rule", "--pub-space-page-margin-compact", "--pub-size-icon-btn"],
+      "relations": ["opens from compact header menu icon button", "returns focus to menu trigger on Esc or backdrop close"],
+      "do": "Use standard destination links (never tabs) inside the sheet.",
+      "dont": "Never include Timeline or Ask inside the compact menu sheet (they have dedicated leading/trailing icon triggers).",
+      "exampleStateId": "public-menu-open",
+      "useSites": ["Public shell (< 768px compact viewports)"]
     }
   ]
 }

@@ -50,6 +50,7 @@
     "motionDurationsMs": [
       0,
       120,
+      160,
       200,
       320,
       480
@@ -159,6 +160,7 @@
     "motion": {
       "duration-0": "0ms",
       "duration-fast": "120ms",
+      "duration-panel": "160ms",
       "duration-base": "200ms",
       "duration-slow": "320ms",
       "duration-editorial": "480ms",
@@ -219,14 +221,21 @@
   },
   "component": {
     "space.page-gutter": "{primitive.space.4}",
+    "space.page-margin-compact": "{primitive.space.4}",
+    "space.page-margin-desktop": "{primitive.space.10}",
     "space.section": "{primitive.space.12}",
     "space.atmosphere": "{primitive.space.16}",
     "space.card-pad": "{primitive.space.6}",
+    "space.grid-gutter": "{primitive.space.6}",
     "space.stack-sm": "{primitive.space.2}",
     "space.stack-md": "{primitive.space.4}",
     "space.stack-lg": "{primitive.space.8}",
     "size.layout-max": "1200px",
     "size.reading-measure": "68ch",
+    "size.rail-open": "280px",
+    "size.panel-open": "380px",
+    "size.story-min": "640px",
+    "size.icon-btn": "44px",
     "radius.card": "{primitive.radius.8}",
     "radius.pill": "{primitive.radius.full}",
     "border.hairline": "{primitive.border.1}",
@@ -245,6 +254,7 @@
     "font.line-ui": "{primitive.font.line-ui}",
     "font.line-prose": "{primitive.font.line-prose}",
     "motion.duration-fast": "{primitive.motion.duration-fast}",
+    "motion.duration-panel": "{primitive.motion.duration-panel}",
     "motion.duration-base": "{primitive.motion.duration-base}",
     "motion.duration-slow": "{primitive.motion.duration-slow}",
     "motion.easing-standard": "{primitive.motion.easing-standard}",
@@ -261,6 +271,14 @@
       "space.stack-md": {
         "aliasOf": "space.page-gutter",
         "reason": "Medium vertical stack rhythm distinct from horizontal page gutter"
+      },
+      "space.page-margin-compact": {
+        "aliasOf": "space.page-gutter",
+        "reason": "Compact viewport outer page margin (S3)"
+      },
+      "space.grid-gutter": {
+        "aliasOf": "space.card-pad",
+        "reason": "Public 12/8/4-column grid gutter (S4)"
       },
       "font.family-prose": {
         "aliasOf": "font.family-display",

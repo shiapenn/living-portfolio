@@ -3,9 +3,21 @@ import {
   CORE_CSS_FILENAME,
   DEFAULT_ACCENT_CSS_FILENAME,
   PUBLIC_FONT_PRELOAD_HTML,
+  renderThemeToggle,
+  THEME_TOGGLE_CLIENT_SCRIPT,
 } from "@living-portfolio/ui-core";
 import { PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
 import { escapeHtml, sanitizeHttpUrl } from "../lib/html.js";
+import {
+  ICON_ASK,
+  ICON_CLOCK,
+  ICON_MENU,
+  ICON_RSS,
+  PUBLIC_SHELL_INTERACTION_SCRIPT,
+  renderAskPanelHtml,
+  renderMenuSheetHtml,
+  renderTimeRailPanelHtml,
+} from "./public-panels.js";
 
 export interface RenderLayoutOptions {
   nonce?: string;
@@ -22,12 +34,13 @@ export function renderLayout(
   options?: RenderLayoutOptions
 ): string {
   const cfg = loadConfig();
+  // V50: Primary nav links (NOT tabs); Timeline & Ask leave the nav and become leading/trailing icon triggers
   const navItems = [
+    { href: '/about', label: 'About' },
     { href: '/work', label: 'Work' },
     { href: '/writing', label: 'Writing' },
     { href: '/build', label: 'Build' },
-    { href: '/timeline', label: 'Timeline' },
-    { href: '/ask', label: 'Ask' },
+    { href: '/book', label: 'Book' },
   ];
 
   const navHtml = navItems
@@ -69,7 +82,6 @@ export function renderLayout(
   const headSlotHtml = options?.headSlot ? `  ${options.headSlot}\n` : '';
   const headerSlotHtml = options?.headerSlot ? `    ${options.headerSlot}\n` : '';
   const footerSlotHtml = options?.footerSlot ? `    ${options.footerSlot}\n` : '';
-
   const isAdmin = activePath.startsWith('/admin') && activePath !== '/admin/login' && activePath !== '/admin/setup';
 
   return `<!DOCTYPE html>
@@ -86,32 +98,48 @@ ${options?.nonce ? `  <style${nonceAttr}>/* public-pack-csp-nonce */</style>\n` 
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   ${stagingBannerHtml}
-  <header class="site-header">
-${headerSlotHtml}    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="/" class="site-brand"${activePath === '/' ? ' aria-current="page"' : ''}>${brandHtml}</a>
-      <div class="nav-links">
+  <header class="site-header pub-header">
+${headerSlotHtml}    <nav class="site-nav pub-nav" aria-label="Primary navigation">
+      <div class="pub-header-leading">
+        <a id="pub-timeline-trigger" href="/timeline" class="pub-icon-btn"${activePath.startsWith('/timeline') ? ' aria-current="page"' : ''} aria-label="Open time rail" aria-expanded="false" aria-controls="pub-time-rail" title="Time rail">${ICON_CLOCK}</a>
+        <a href="/" class="site-brand"${activePath === '/' ? ' aria-current="page"' : ''}>${brandHtml}</a>
+      </div>
+      <div class="nav-links pub-nav-links">
         ${navHtml}
+        <a href="/rss.xml" class="pub-icon-btn pub-rss-link" aria-label="RSS feed" title="RSS feed">${ICON_RSS}</a>
         ${isAdmin ? `<button type="button" class="btn btn-secondary" id="btn-admin-logout">Sign out</button>` : ''}
-        <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-pressed="false"><span aria-hidden="true">◐</span> <span class="theme-label">Dark theme</span></button>
+      </div>
+      <div class="pub-header-trailing">
+        <button type="button" id="pub-menu-btn" class="pub-icon-btn pub-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="pub-menu-sheet" title="Menu">${ICON_MENU}</button>
+        ${renderThemeToggle({ id: 'theme-toggle', className: 'pub-icon-btn' })}
+        <a id="pub-ask-trigger" href="/ask" class="pub-icon-btn"${activePath.startsWith('/ask') ? ' aria-current="page"' : ''} aria-label="Open conversation panel" aria-expanded="false" aria-controls="pub-ask-panel" title="Ask">${ICON_ASK}</a>
       </div>
     </nav>
   </header>
-  <main class="site-main pub-main" id="main-content">
-    ${safeMainContent}
-  </main>
-  <footer class="site-footer pub-footer">
-${footerSlotHtml}    <div class="pub-footer-row">
-      <nav aria-label="Secondary navigation" class="pub-footer-nav">
-        <a href="/about">About</a>
-        <a href="/now">Now</a>
-        <a href="/uses">Uses</a>
-        <a href="/book">Book</a>
-        <a href="/rss.xml">RSS</a>
-      </nav>
-      <div>${escapeHtml(cfg.PUBLIC_SITE_FOOTER_TEXT)}</div>
+  ${renderMenuSheetHtml(activePath)}
+  <div class="pub-frame" id="pub-frame" data-timeline-open="false" data-ask-open="false">
+    ${renderTimeRailPanelHtml()}
+    <div class="pub-frame-story">
+      <main class="site-main pub-main" id="main-content">
+        ${safeMainContent}
+      </main>
+      <footer class="site-footer pub-footer">
+${footerSlotHtml}        <div class="pub-footer-row">
+          <nav aria-label="Secondary navigation" class="pub-footer-nav">
+            <a href="/about">About</a>
+            <a href="/now">Now</a>
+            <a href="/uses">Uses</a>
+            <a href="/book">Book</a>
+            <a href="/rss.xml">RSS</a>
+          </nav>
+          <div>${escapeHtml(cfg.PUBLIC_SITE_FOOTER_TEXT)}</div>
+        </div>
+        ${unofficialForkSlotHtml}
+      </footer>
     </div>
-    ${unofficialForkSlotHtml}
-  </footer>
+    ${renderAskPanelHtml(activePath)}
+    <div id="pub-panel-scrim" class="pub-panel-scrim" hidden></div>
+  </div>
   <script${nonceAttr}>
     (function() {
       const logoutBtn = document.getElementById('btn-admin-logout');
@@ -130,41 +158,8 @@ ${footerSlotHtml}    <div class="pub-footer-row">
         });
       }
 
-      const btn = document.getElementById('theme-toggle');
-      function getStoredTheme() {
-        try {
-          const saved = localStorage.getItem('strata-theme');
-          if (saved === 'dark' || saved === 'light') return saved;
-        } catch (_) {}
-        return null;
-      }
-      function getSystemTheme() {
-        try {
-          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            return 'dark';
-          }
-        } catch (_) {}
-        return 'light';
-      }
-      function updateThemeUI(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        if (btn) {
-          const isDark = theme === 'dark';
-          btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-          btn.innerHTML = isDark
-            ? '<span aria-hidden="true">☀</span> <span class="theme-label">Light theme</span>'
-            : '<span aria-hidden="true">◐</span> <span class="theme-label">Dark theme</span>';
-        }
-      }
-      let currentTheme = getStoredTheme() || getSystemTheme();
-      updateThemeUI(currentTheme);
-      if (btn) {
-        btn.addEventListener('click', function() {
-          currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-          updateThemeUI(currentTheme);
-          try { localStorage.setItem('strata-theme', currentTheme); } catch (_) {}
-        });
-      }
+      ${THEME_TOGGLE_CLIENT_SCRIPT}
+      ${PUBLIC_SHELL_INTERACTION_SCRIPT}
 
       document.addEventListener('click', function(ev) {
         const target = ev.target && ev.target.closest ? ev.target.closest('.pub-embed-load-btn') : null;
