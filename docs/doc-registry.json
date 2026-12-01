@@ -2321,5 +2321,13 @@
     "path": "docs/design/components.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "A197",
+    "title": "WP-18.11 Corrective Slice",
+    "class": "A",
+    "path": "docs/execution-reports/A197-wp-1811-corrective-slice.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
