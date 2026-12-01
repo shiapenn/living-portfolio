@@ -24,7 +24,8 @@ export function extractEntryScopeSlug(activePath: string): string | null {
 
 export function renderTimeRailPanelHtml(): string {
   const todayIso = new Date().toISOString().slice(0, 10);
-  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" class="pub-side-panel pub-time-rail" aria-label="Time rail" hidden>
+  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" class="pub-side-panel pub-time-rail" aria-label="Time rail" hidden></aside>
+  <template id="pub-time-rail-tpl">
     <div class="pub-side-panel-header">
       <h2 class="pub-side-panel-title">Time rail</h2>
       <button type="button" class="pub-icon-btn" data-panel-close="timeline" aria-label="Close time rail" title="Close time rail">${ICON_CLOSE}</button>
@@ -43,14 +44,15 @@ export function renderTimeRailPanelHtml(): string {
         <a href="/timeline" class="pub-panel-link">Open full timeline &amp; strata list view</a>
       </div>
     </div>
-  </aside>`;
+  </template>`;
 }
 
 export function renderAskPanelHtml(activePath: string): string {
   const scopeSlug = extractEntryScopeSlug(activePath);
   const scopeLabel = scopeSlug ? 'About this entry' : 'About everything';
   const scopeAttr = scopeSlug ? ` data-scope-slug="${escapeHtml(scopeSlug)}"` : '';
-  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} hidden>
+  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} hidden></aside>
+  <template id="pub-ask-panel-tpl">
     <div class="pub-side-panel-header">
       <h2 class="pub-side-panel-title">Ask</h2>
       <button type="button" class="pub-icon-btn" data-panel-close="ask" aria-label="Close conversation panel" title="Close conversation panel">${ICON_CLOSE}</button>
@@ -71,7 +73,7 @@ export function renderAskPanelHtml(activePath: string): string {
         <a href="/ask${scopeSlug ? `?scope=${encodeURIComponent(scopeSlug)}` : ''}" class="pub-panel-link">Open full Ask page</a>
       </div>
     </div>
-  </aside>`;
+  </template>`;
 }
 
 export function renderMenuSheetHtml(activePath: string): string {
@@ -118,7 +120,66 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   var state = { timeline: false, ask: false, menu: false };
+  var hydrated = { timeline: false, ask: false };
   var lastTrigger = null;
+
+  function hydratePanel(which) {
+    if (hydrated[which]) return;
+    var el = which === 'timeline' ? timeRail : askPanel;
+    var tpl = document.getElementById(which === 'timeline' ? 'pub-time-rail-tpl' : 'pub-ask-panel-tpl');
+    if (!el || !tpl || !('content' in tpl)) return;
+    el.appendChild(tpl.content.cloneNode(true));
+    hydrated[which] = true;
+    el.querySelectorAll('[data-panel-close]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var w = btn.getAttribute('data-panel-close');
+        if (w === 'timeline' || w === 'ask') closePanel(w, true);
+      });
+    });
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var asOfParam = params.get('as_of');
+      if (which === 'timeline' && asOfParam) {
+        var asOfInput = document.getElementById('pub-as-of-input');
+        if (asOfInput) asOfInput.value = asOfParam.slice(0, 10);
+      }
+      if (which === 'ask') {
+        var pathMatch = new RegExp('^/(?:work|writing|build)/([^/?#]+)').exec(window.location.pathname);
+        var scopeBadge = document.getElementById('pub-ask-scope-badge');
+        if (pathMatch && askPanel) {
+          var slug = decodeURIComponent(pathMatch[1]);
+          askPanel.setAttribute('data-scope-slug', slug);
+          if (scopeBadge) scopeBadge.textContent = 'About this entry';
+        }
+        var askDateBadge = document.getElementById('pub-ask-date-badge');
+        if (asOfParam && askDateBadge) askDateBadge.textContent = 'As of ' + asOfParam.slice(0, 10);
+        var askForm = document.getElementById('pub-ask-panel-form');
+        var askInput = document.getElementById('pub-ask-panel-q');
+        var askLive = document.getElementById('pub-ask-panel-live');
+        if (askForm && askInput && askLive) {
+          askForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var q = askInput.value.trim();
+            if (!q) return;
+            askLive.textContent = 'Searching records...';
+            try {
+              var scopeSlug = askPanel ? askPanel.getAttribute('data-scope-slug') : null;
+              var asOfVal = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
+              var res = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: q, scope_slug: scopeSlug || undefined, as_of: asOfVal }),
+              });
+              var data = await res.json().catch(function() { return {}; });
+              askLive.textContent = data.answer || data.message || (res.ok ? 'Answer ready.' : 'Could not answer right now.');
+            } catch (_) {
+              askLive.textContent = 'Network error. Try the full Ask page.';
+            }
+          });
+        }
+      }
+    } catch (_) {}
+  }
 
   function isOverlayViewport() { return window.innerWidth < 1024; }
   function isSinglePushViewport() { return window.innerWidth >= 1024 && window.innerWidth < 1280; }
@@ -136,11 +197,11 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       frame.setAttribute('data-ask-open', state.ask ? 'true' : 'false');
     }
     if (timeRail) {
-      if (state.timeline) timeRail.removeAttribute('hidden');
+      if (state.timeline) { hydratePanel('timeline'); timeRail.removeAttribute('hidden'); }
       else timeRail.setAttribute('hidden', '');
     }
     if (askPanel) {
-      if (state.ask) askPanel.removeAttribute('hidden');
+      if (state.ask) { hydratePanel('ask'); askPanel.removeAttribute('hidden'); }
       else askPanel.setAttribute('hidden', '');
     }
     if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');
@@ -259,21 +320,9 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 
   window.addEventListener('resize', syncUI);
 
-  // Sync URL params (?timeline=1, ?ask=1, ?as_of=YYYY-MM-DD) and entry scope without initial transition flash
+  // Sync URL params (?timeline=1, ?ask=1) without initial transition flash
   try {
-    var pathMatch = new RegExp('^/(?:work|writing|build)/([^/?#]+)').exec(window.location.pathname);
-    var scopeBadge = document.getElementById('pub-ask-scope-badge');
-    if (pathMatch && askPanel) {
-      var slug = decodeURIComponent(pathMatch[1]);
-      askPanel.setAttribute('data-scope-slug', slug);
-      if (scopeBadge) scopeBadge.textContent = 'About this entry';
-    }
     var params = new URLSearchParams(window.location.search);
-    var asOfParam = params.get('as_of');
-    var asOfInput = document.getElementById('pub-as-of-input');
-    var askDateBadge = document.getElementById('pub-ask-date-badge');
-    if (asOfParam && asOfInput) asOfInput.value = asOfParam.slice(0, 10);
-    if (asOfParam && askDateBadge) askDateBadge.textContent = 'As of ' + asOfParam.slice(0, 10);
     if (params.get('timeline') === '1') state.timeline = true;
     if (params.get('ask') === '1') {
       if (isSinglePushViewport() || isOverlayViewport()) state.timeline = false;
@@ -285,31 +334,5 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   window.requestAnimationFrame(function() {
     if (frame) frame.setAttribute('data-frame-ready', 'true');
   });
-
-  // Wire Conversation panel form to existing /api/ask endpoint
-  var askForm = document.getElementById('pub-ask-panel-form');
-  var askInput = document.getElementById('pub-ask-panel-q');
-  var askLive = document.getElementById('pub-ask-panel-live');
-  if (askForm && askInput && askLive) {
-    askForm.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      var q = askInput.value.trim();
-      if (!q) return;
-      askLive.textContent = 'Searching records...';
-      try {
-        var scopeSlug = askPanel ? askPanel.getAttribute('data-scope-slug') : null;
-        var asOfVal = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
-        var res = await fetch('/api/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: q, scope_slug: scopeSlug || undefined, as_of: asOfVal }),
-        });
-        var data = await res.json().catch(function() { return {}; });
-        askLive.textContent = data.answer || data.message || (res.ok ? 'Answer ready.' : 'Could not answer right now.');
-      } catch (_) {
-        askLive.textContent = 'Network error. Try the full Ask page.';
-      }
-    });
-  }
 })();
 `;
