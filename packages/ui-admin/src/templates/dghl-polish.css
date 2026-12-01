@@ -58,20 +58,28 @@
 /* Text button & Disabled button weight (D-G #3, #11, D-H H8, D-L, WP-18.11 V28) */
 .lp-btn.lp-btn-text,
 .lp-btn-text {
+  position: relative;
+  isolation: isolate;
   background: transparent;
   background-color: transparent;
   border: 0;
   color: var(--accent);
-  padding: 0 var(--lp-space-inset-item-x);
-  margin-inline-start: calc(-1 * var(--lp-space-inset-item-x));
+  padding: 0;
   white-space: normal;
   text-align: left;
   height: auto;
   min-height: var(--lp-size-control-height);
   font-weight: var(--lp-font-weight-600);
 }
-.lp-action-bar-dialog .lp-btn-text {
-  margin-inline-start: 0;
+.lp-btn.lp-btn-text::before,
+.lp-btn-text::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--lp-space-inset-item-x));
+  border-radius: var(--lp-radius-control);
+  background: transparent;
+  pointer-events: none;
+  z-index: -1;
 }
 .lp-btn.lp-btn-text.lp-btn-text-danger,
 .lp-btn-text.lp-btn-text-danger,
@@ -81,6 +89,10 @@
 }
 .lp-btn.lp-btn-text:hover:not(:disabled),
 .lp-btn-text:hover:not(:disabled) {
+  background: transparent;
+}
+.lp-btn.lp-btn-text:hover:not(:disabled)::before,
+.lp-btn-text:hover:not(:disabled)::before {
   background: var(--surface-l2);
 }
 .lp-btn:disabled {
@@ -88,7 +100,7 @@
   color: var(--text-3);
 }
 
-/* Busy button (WP-18.11 V20): full contrast, 16px spinner, static "..." under reduced motion */
+/* Busy button (WP-18.11 V20): full contrast, 16px SVG spinner, static "..." under reduced motion */
 .lp-btn[aria-busy="true"] {
   pointer-events: none;
   opacity: 1;
@@ -100,14 +112,6 @@
   width: var(--lp-size-icon-sm);
   height: var(--lp-size-icon-sm);
   flex-shrink: 0;
-}
-.lp-btn-spinner-ring {
-  width: var(--lp-size-icon-sm);
-  height: var(--lp-size-icon-sm);
-  border: var(--lp-border-focus) solid currentColor;
-  border-right-color: transparent;
-  border-radius: var(--lp-radius-full);
-  animation: lp-spin var(--lp-motion-duration-slow) linear infinite;
 }
 .lp-btn-spinner-static {
   display: none;

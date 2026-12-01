@@ -75,7 +75,7 @@ export function renderFormSection(props: FormSectionProps): string {
       : `<h2 data-rel="section-title" data-purpose="title" class="lp-form-section-title">${escapeHtml(props.title)}</h2>`;
 
   const headerWithDesc = props.description
-    ? `<div class="lp-stack lp-gap-related">${titleOrSectionHeader}<p data-c="Text" data-purpose="intro" class="lp-description">${escapeHtml(props.description)}</p></div>`
+    ? `<div class="lp-form-section-head">${titleOrSectionHeader}<p data-c="Text" data-rel="section-intro" data-purpose="intro" class="lp-description">${escapeHtml(props.description)}</p></div>`
     : titleOrSectionHeader;
 
   const topBlock = hasFields

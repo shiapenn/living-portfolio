@@ -16,7 +16,7 @@ export interface MediaEditTarget {
 }
 
 const SPINNER_HTML =
-  '<span class="lp-btn-spinner" data-busy-spinner="true" aria-hidden="true"><span class="lp-btn-spinner-ring"></span><span class="lp-btn-spinner-static">...</span></span>';
+  '<span class="lp-btn-spinner" data-busy-spinner="true" aria-hidden="true"><svg class="lp-icon lp-icon-16 lp-icon-spin lp-btn-spinner-ring" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg><span class="lp-btn-spinner-static">...</span></span>';
 
 export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
   openAddDialog: (kind: 'image' | 'video', triggerEl?: HTMLElement | null) => void;
@@ -345,8 +345,15 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
     if (fileNameEl) fileNameEl.textContent = f ? f.name : 'No file chosen';
     if (f && editTarget) {
       if (previewName) previewName.textContent = f.name;
-      if (previewImg && activeKind === 'image') {
-        previewImg.src = URL.createObjectURL(f);
+      if (previewImg && activeKind === 'image' && /^image\/(png|jpeg|webp|gif)$/i.test(f.type)) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (typeof dataUrl === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl)) {
+            previewImg.setAttribute('src', dataUrl);
+          }
+        };
+        reader.readAsDataURL(f);
       }
     }
     setMediaFieldError(fileInput, null, 'file-validation');

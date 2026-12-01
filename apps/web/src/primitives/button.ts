@@ -100,7 +100,7 @@ export function renderButton(props: ButtonProps): string {
   const consequenceAttr = props.consequence ? ` data-consequence="${escapeHtml(props.consequence)}"` : '';
   const data = formatDataAttrs(props.dataAttrs);
   const spinner = props.loading
-    ? '<span class="lp-btn-spinner" data-busy-spinner="true" aria-hidden="true"><span class="lp-btn-spinner-ring"></span><span class="lp-btn-spinner-static">...</span></span>'
+    ? `<span class="lp-btn-spinner" data-busy-spinner="true" aria-hidden="true">${renderIcon({ name: 'loader', size: 16, className: 'lp-icon-spin lp-btn-spinner-ring' })}<span class="lp-btn-spinner-static">...</span></span>`
     : '';
   if (props.href && !isDisabled) {
     return `<a href="${escapeHtml(props.href)}" data-c="Button" class="${escapeHtml(classes)}"${idAttr}${ariaLabelAttr}${titleAttr}${destructiveAttr}${consequenceAttr}${data}>${spinner}<span>${escapeHtml(props.label)}</span></a>`;

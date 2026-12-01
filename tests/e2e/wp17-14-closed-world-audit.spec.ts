@@ -167,6 +167,9 @@ test.describe('WP-17.14 Generic Closed-World Audit (K22–K27)', () => {
             }
             if (parent.classList.contains('lp-item-segments')) return 'item-segments';
             if (parent.classList.contains('lp-credential-surface')) return 'credential-inner';
+            if (b.getAttribute('data-rel') === 'section-intro' || b.getAttribute('data-purpose') === 'intro') {
+              return 'page-title->description';
+            }
             if (aIsHeading) return 'heading->first';
             if (aIsActionGroup && (bc === 'Notice' || bc === 'Credential' || bc === 'StatusLine' || b.classList.contains('lp-status-line') || b.classList.contains('lp-notice'))) {
               return 'action-bar->feedback';
