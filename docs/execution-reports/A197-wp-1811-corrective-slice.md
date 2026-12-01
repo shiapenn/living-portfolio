@@ -6,7 +6,7 @@
 | Date | 2026-12-01 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.11` |
-| Evidence SHA | `42614783e6fe163fda24b8ea0e9b52811961a7b1` |
+| Evidence SHA | `a3f845a54bb628478af48394b6bf9206b5d112af` |
 | CI run | Pending PR creation (local design:audit L0-L7 0 violations, verify-ui-guards 0 violations, 23/23 unit/conformance tasks green, K22 1102 pairs / 0 unclassified / 0 drift, HA1-HA5 0 violations, K55-K67 0 violations) |
 
 ---
@@ -107,10 +107,15 @@ Delivered `WP-18.11` — WP-18 corrective UI-bearing slice implementing closed d
 - `tests/e2e/fixtures/synthetic-clip.webm`
 - `tests/e2e/wp17-14-closed-world-audit.spec.ts`
 - `tests/e2e/wp17-16-alignment-actions-audit.spec.ts`
+- `tests/e2e/wp17-4-account.spec.ts`
+- `tests/e2e/wp17-5-audit-calibration-structure.spec.ts`
+- `tests/e2e/wp17-9-self-test-journeys.spec.ts`
 - `tests/e2e/wp17-manifest.ts`
 - `tests/e2e/wp18-10-corrective-audit.spec.ts`
 - `tests/e2e/wp18-11-corrective-audit.spec.ts`
+- `tests/e2e/wp18-4-editor-media.spec.ts`
 - `tests/e2e/wp18-6-import-polish.spec.ts`
+- `tests/e2e/wp18-7-real-file-import.spec.ts`
 - `tests/e2e/wp18-9-storage.spec.ts`
 
 ## 5. Register and Backlog Changes
@@ -133,8 +138,8 @@ $ pnpm receipt:check A197
 === Validating Receipt A197-wp-1811-corrective-slice.md ===
 
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '42614783e6fe163fda24b8ea0e9b52811961a7b1' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..42614783e6fe163fda24b8ea0e9b52811961a7b1 (66 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA 'a3f845a54bb628478af48394b6bf9206b5d112af' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff 48a23cd18a29e6b4c59b6b1c2903a98927578fbb..a3f845a54bb628478af48394b6bf9206b5d112af (71 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A197-wp-1811-corrective-slice.md.
 Found 0 section(s) marked verbatim.
 
