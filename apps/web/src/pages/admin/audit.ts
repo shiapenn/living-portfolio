@@ -100,10 +100,10 @@ export async function renderAdminAuditRulesPage(
             const hrefB = c.entry_b_id ? `/admin/entries/${encodeURIComponent(String(c.entry_b_id))}` : '';
             const pct = Math.round((Number(c.confidence) || 0.8) * 100);
             const titleLinkA = hrefA
-              ? `<a href="${escapeHtml(hrefA)}" class="lp-item-claim-link">${escapeHtml(titleA)}</a>`
+              ? `<a data-c="Text" href="${escapeHtml(hrefA)}" class="lp-item-claim-link">${escapeHtml(titleA)}</a>`
               : `<span>${escapeHtml(titleA)}</span>`;
             const titleLinkB = hrefB
-              ? `<a href="${escapeHtml(hrefB)}" class="lp-item-claim-link">${escapeHtml(titleB)}</a>`
+              ? `<a data-c="Text" href="${escapeHtml(hrefB)}" class="lp-item-claim-link">${escapeHtml(titleB)}</a>`
               : `<span>${escapeHtml(titleB)}</span>`;
             const sameDateNoteHtml = !hasDistinctOrder
               ? `<p data-c="Text" data-variant="description" data-purpose="helper" class="lp-description">Same date. Edit an entry to resolve.</p>`

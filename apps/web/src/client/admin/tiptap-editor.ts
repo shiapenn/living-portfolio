@@ -216,7 +216,7 @@ export function mountTiptapEditor(opts: {
   if (opts.slashMenuEl) {
     opts.slashMenuEl.innerHTML = SLASH_COMMANDS.map(
       (cmd, idx) =>
-        `<button type="button" role="menuitem" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item" data-slash-cmd="${cmd.id}" tabindex="${idx === 0 ? '0' : '-1'}">${cmd.label}</button>`
+        `<button data-c="Button" type="button" role="menuitem" class="lp-btn lp-btn-quiet lp-btn-sm lp-menu-item" data-slash-cmd="${cmd.id}" tabindex="${idx === 0 ? '0' : '-1'}">${cmd.label}</button>`
     ).join('');
 
     opts.slashMenuEl.addEventListener('mousedown', (e) => e.preventDefault());

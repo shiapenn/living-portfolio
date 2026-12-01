@@ -1,0 +1,25 @@
+{
+  "$schema": "living-portfolio.design-contract.breakpoints.v1",
+  "version": "1.0.0",
+  "container": {
+    "compact": 360,
+    "regular": 480
+  },
+  "viewport": {
+    "xs": 320,
+    "sm": 640,
+    "md": 768,
+    "lg": 1024,
+    "xl": 1280,
+    "2xl": 1920
+  },
+  "auditViewports": [
+    { "name": "mobile", "width": 320, "height": 640 },
+    { "name": "desktop", "width": 1280, "height": 800 },
+    { "name": "wide", "width": 1920, "height": 900 }
+  ],
+  "pixelBaselineViewports": [
+    { "name": "mobile", "width": 320, "height": 640, "theme": "light" },
+    { "name": "desktop", "width": 1280, "height": 800, "theme": "light" }
+  ]
+}

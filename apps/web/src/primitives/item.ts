@@ -28,6 +28,7 @@ export interface ItemProps {
   titleClamp2?: boolean;
   subtitle?: string;
   body?: string;
+  bodyClamp2?: boolean;
   segments?: ItemBodySegment[];
   /** Optional custom raw HTML body (e.g. Contradiction side-by-side claim blocks). */
   customBodyHtml?: string;
@@ -39,6 +40,7 @@ export interface ItemProps {
   trailingValue?: string;
   showChevron?: boolean;
   actions?: ActionBarProps;
+  actionsHtml?: string;
   selected?: boolean;
   className?: string;
   attributes?: string;
@@ -55,7 +57,9 @@ export interface ItemProps {
  */
 export function renderItem(props: ItemProps): string {
   const idAttr = props.id ? ` id="${escapeHtml(props.id)}"` : '';
-  const hasActions = Boolean(props.actions && (props.actions.primary || props.actions.secondary || props.actions.textAction));
+  const hasActions = Boolean(
+    props.actionsHtml || (props.actions && (props.actions.primary || props.actions.secondary || props.actions.textAction))
+  );
   const variantCls = props.variant && props.variant !== 'default' ? `lp-item-${props.variant}` : '';
   const variantAttr = props.variant && props.variant !== 'default' ? ` data-variant="${escapeHtml(props.variant)}"` : '';
   const classes = ['lp-item', variantCls, props.selected ? 'is-selected' : '', hasActions ? 'lp-item-has-actions' : '', props.className]
@@ -78,9 +82,7 @@ export function renderItem(props: ItemProps): string {
   const subtitleHtml = props.subtitle ? `<div data-purpose="meta" class="lp-item-subtitle">${escapeHtml(props.subtitle)}</div>` : '';
 
   let bodyHtml = '';
-  if (props.customBodyHtml) {
-    bodyHtml = `<div data-rel="itembody" class="lp-item-segments">${props.customBodyHtml}</div>`;
-  } else if (props.segments && props.segments.length > 0) {
+  if (props.segments && props.segments.length > 0) {
     bodyHtml = `<div data-rel="itembody" class="lp-item-segments">${props.segments
       .map((seg) => {
         const headingInner = seg.heading
@@ -97,8 +99,13 @@ export function renderItem(props: ItemProps): string {
         return `<div data-rel="segment" class="lp-item-segment">${headingHtml}${textHtml}</div>`;
       })
       .join('')}</div>`;
-  } else if (props.body) {
-    bodyHtml = `<div data-rel="itembody" data-purpose="value" class="lp-item-body">${escapeHtml(props.body)}</div>`;
+  } else {
+    if (props.body) {
+      bodyHtml += `<div data-rel="itembody" data-purpose="value" class="lp-item-body${props.bodyClamp2 ? ' lp-item-body-clamp-2' : ''}">${escapeHtml(props.body)}</div>`;
+    }
+    if (props.customBodyHtml) {
+      bodyHtml += `<div data-rel="itembody" class="lp-item-segments">${props.customBodyHtml}</div>`;
+    }
   }
 
   const statusHtml = props.statusLabel
@@ -127,7 +134,13 @@ export function renderItem(props: ItemProps): string {
         : props.meta
           ? `<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">${escapeHtml(props.meta)}</span></div>`
           : '';
-  const actionsHtml = hasActions && props.actions ? `<div data-rel="actions" class="lp-item-actions">${renderActionBar(props.actions)}</div>` : '';
+  const actionsHtml = hasActions
+    ? props.actionsHtml
+      ? `<div data-rel="actions" class="lp-item-actions"><div data-c="ActionBar" data-level="item" data-rel="actions" class="lp-action-bar lp-action-bar-item">${props.actionsHtml}</div></div>`
+      : props.actions
+        ? `<div data-rel="actions" class="lp-item-actions">${renderActionBar(props.actions)}</div>`
+        : ''
+    : '';
   const thumbSlot = props.thumbHtml ? `<div class="lp-item-thumb">${props.thumbHtml}</div>` : '';
 
   const contentInner = `${titleHtml}${statusHtml}${subtitleHtml}${bodyHtml}${metaHtml}`;
@@ -190,61 +203,3 @@ export function renderList(props: ListProps): string {
   }
   return `<div${idAttr} data-c="List" data-variant="${props.variant}" class="${escapeHtml(classes)}"${extra}>${props.itemsHtml ?? ''}</div>`;
 }
-
-/**
- * Browser-safe Item renderer matching renderItem() anatomy (WP-18.10 V10/V11/K46).
- * Keeps all .lp-item-* markup strictly inside the Item primitive.
- */
-export const ITEM_CLIENT_SCRIPT = `
-var lpRenderItem = function (opts) {
-  var esc = function (s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  };
-  var hasActions = Boolean(opts.actionsHtml);
-  var variantCls = opts.variant === 'review' ? 'lp-item-review' : opts.variant === 'media' ? 'lp-item-media' : '';
-  var variantAttr = opts.variant ? ' data-variant="' + esc(opts.variant) + '"' : '';
-  var cls = ['lp-item', variantCls, opts.selected ? 'is-selected' : '', hasActions ? 'lp-item-has-actions' : '', opts.className || '']
-    .filter(Boolean)
-    .join(' ');
-  var idAttr = opts.id ? ' id="' + esc(opts.id) + '"' : '';
-  var extra = variantAttr + (opts.attributes ? ' ' + opts.attributes : '');
-  var titleHtml = '<div data-rel="title" data-purpose="title" class="lp-item-title"><span>' + esc(opts.title || '') + '</span></div>';
-  var statusHtml = '';
-  var chevronHtml = opts.showChevron ? '<span class="lp-item-chevron" aria-hidden="true"><svg class="lp-icon lp-icon-16" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>' : '';
-  if (opts.statusLabel) {
-    var tone = opts.statusTone || 'neutral';
-    statusHtml = '<div class="lp-item-status"><span data-c="StatusLabel" data-purpose="status" class="lp-status-indicator"><span class="lp-status-dot lp-status-dot-' + esc(tone) + '" aria-hidden="true"></span><span class="lp-status-label">' + esc(opts.statusLabel) + '</span></span>' + chevronHtml + '</div>';
-  } else if (opts.showChevron) {
-    statusHtml = '<div class="lp-item-status lp-item-chevron-only">' + chevronHtml + '</div>';
-  }
-  var subtitleHtml = opts.subtitle ? '<div data-purpose="meta" class="lp-item-subtitle">' + esc(opts.subtitle) + '</div>' : '';
-  var bodyHtml = '';
-  if (opts.body) {
-    bodyHtml += '<div data-rel="itembody" data-purpose="value" class="lp-item-body' + (opts.bodyClamp2 ? ' lp-item-body-clamp-2' : '') + '">' + esc(opts.body) + '</div>';
-  }
-  if (opts.customBodyHtml) {
-    bodyHtml += '<div data-rel="itembody" class="lp-item-segments">' + opts.customBodyHtml + '</div>';
-  }
-  var metaHtml = opts.metaHtml
-    ? '<div data-purpose="meta" class="lp-item-meta">' + opts.metaHtml + '</div>'
-    : opts.meta
-      ? '<div data-purpose="meta" class="lp-item-meta"><span class="lp-item-meta-field">' + esc(opts.meta) + '</span></div>'
-      : '';
-  var actionsBlock = hasActions
-    ? '<div data-rel="actions" class="lp-item-actions"><div data-c="ActionBar" data-level="item" data-rel="actions" class="lp-action-bar lp-action-bar-item">' + opts.actionsHtml + '</div></div>'
-    : '';
-  var thumbSlot = opts.thumbHtml ? '<div class="lp-item-thumb">' + opts.thumbHtml + '</div>' : '';
-  var contentInner = titleHtml + statusHtml + subtitleHtml + bodyHtml + metaHtml;
-  var contentWrap = thumbSlot
-    ? '<div class="lp-item-media-row">' + thumbSlot + '<div class="lp-item-content">' + contentInner + '</div></div>'
-    : '<div class="lp-item-content">' + contentInner + '</div>';
-  var inner = (hasActions || thumbSlot) ? contentWrap + actionsBlock : contentInner;
-  if (opts.href && !hasActions) {
-    return '<a href="' + esc(opts.href) + '"' + idAttr + ' data-c="Item" data-rel="item" class="' + esc(cls) + '"' + extra + '>' + inner + '</a>';
-  }
-  return '<div' + idAttr + ' data-c="Item" data-rel="item" class="' + esc(cls) + '"' + extra + '>' + inner + '</div>';
-};`;

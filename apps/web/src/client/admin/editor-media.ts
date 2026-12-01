@@ -434,7 +434,7 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
         .run();
       if (editorStatusLine) {
         const msg = wasImage ? 'Image removed.' : 'Video removed.';
-        editorStatusLine.innerHTML = `<span>${msg}</span> <button type="button" class="lp-btn lp-btn-text lp-btn-sm" id="ref-media-undo-btn"><span>Undo</span></button>`;
+        editorStatusLine.innerHTML = `<span>${msg}</span> <button data-c="Button" type="button" class="lp-btn lp-btn-text lp-btn-sm" id="ref-media-undo-btn"><span>Undo</span></button>`;
         editorStatusLine.classList.remove('lp-is-hidden');
         editorStatusLine.removeAttribute('hidden');
         document.getElementById('ref-media-undo-btn')?.addEventListener('click', () => {

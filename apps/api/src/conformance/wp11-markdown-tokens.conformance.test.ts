@@ -253,8 +253,8 @@ Safe text before
     });
 
     it('responsive layout media queries handle mobile, tablet (2 panes), and desktop (3 panes)', () => {
-      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('@media (min-width: 768px) and (max-width: 1279px)');
-      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('@media (min-width: 1280px)');
+      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('@media (min-width: 768px)');
+      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('@media (min-width: 1024px)');
       expect(STRATA_DESIGN_SYSTEM_CSS).toContain('@media (pointer: coarse)');
       expect(STRATA_DESIGN_SYSTEM_CSS).toContain('min-height: var(--lp-size-hit-area)');
     });

@@ -2337,5 +2337,13 @@
     "path": "docs/design/public-frame-brief.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L068",
+    "title": "Design Invariants & K-Check Mapping",
+    "class": "L",
+    "path": "docs/design/invariants-mapping.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

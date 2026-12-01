@@ -366,6 +366,7 @@ export function renderAdminShell(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)} — ${escapeHtml(siteName)}</title>
   ${headThemeScript}
+  <script src="/assets/client/item-renderer.js"${nonceAttr}></script>
   ${routeCssLinks}
 </head>
 <body class="lp-admin-body">

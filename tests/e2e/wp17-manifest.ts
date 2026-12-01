@@ -608,44 +608,56 @@ export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures
     await page.request.post('/api/auth/tokens', { headers, data: { label: 'ci-deploy-token' } });
   }
 
-  // Seed 3 bookings (pending with snake_case facets, confirmed, declined)
-  const bPend = await (
-    await page.request.post('/api/book', {
-      data: {
-        topic: 'Distributed Locking Architecture Review',
-        visitor_name: 'Maya Chen',
-        visitor_contact: 'maya@acme.dev',
-        facets: { scale: 'high_volume', stack: 'postgres' },
-        preferred_time: '2026-12-03T10:00:00Z',
-        notes: 'Comparing Redis vs Postgres advisory locks.',
-      },
-    })
-  ).json();
-  const bConf = await (
-    await page.request.post('/api/book', {
-      data: {
-        topic: 'API Gateway Migration Strategy',
-        visitor_name: 'David Park',
-        visitor_contact: 'david@northstar.io',
-        facets: { cloud: 'aws' },
-        preferred_time: '2026-12-05T14:00:00Z',
-        notes: 'Planning phased rollout.',
-      },
-    })
-  ).json();
-  const bDecl = await (
-    await page.request.post('/api/book', {
-      data: {
-        topic: 'Frontend Framework Selection',
-        visitor_name: 'Sam Patel',
-        visitor_contact: 'sam@startup.co',
-        preferred_time: '2026-12-06T09:00:00Z',
-        notes: 'General advisory chat.',
-      },
-    })
-  ).json();
-  await page.request.patch(`/api/book/${bConf.booking.id}`, { headers, data: { status: 'confirmed' } });
-  await page.request.patch(`/api/book/${bDecl.booking.id}`, { headers, data: { status: 'declined' } });
+  // Seed 3 bookings (pending with snake_case facets, confirmed, declined) idempotently
+  const existingBookingsRes = await page.request.get('/api/book', { headers });
+  const existingBookingsData = await existingBookingsRes.json().catch(() => ({ bookings: [] }));
+  const existingBookings: Array<{ id: string; topic?: string; status?: string }> = existingBookingsData.bookings || [];
+  let bPend = { booking: existingBookings.find((b) => b.topic === 'Distributed Locking Architecture Review') };
+  if (!bPend.booking) {
+    bPend = await (
+      await page.request.post('/api/book', {
+        data: {
+          topic: 'Distributed Locking Architecture Review',
+          visitor_name: 'Maya Chen',
+          visitor_contact: 'maya@acme.dev',
+          facets: { scale: 'high_volume', stack: 'postgres' },
+          preferred_time: '2026-12-03T10:00:00Z',
+          notes: 'Comparing Redis vs Postgres advisory locks.',
+        },
+      })
+    ).json();
+  }
+  let bConf = { booking: existingBookings.find((b) => b.topic === 'API Gateway Migration Strategy') };
+  if (!bConf.booking) {
+    bConf = await (
+      await page.request.post('/api/book', {
+        data: {
+          topic: 'API Gateway Migration Strategy',
+          visitor_name: 'David Park',
+          visitor_contact: 'david@northstar.io',
+          facets: { cloud: 'aws' },
+          preferred_time: '2026-12-05T14:00:00Z',
+          notes: 'Planning phased rollout.',
+        },
+      })
+    ).json();
+    await page.request.patch(`/api/book/${bConf.booking!.id}`, { headers, data: { status: 'confirmed' } });
+  }
+  let bDecl = { booking: existingBookings.find((b) => b.topic === 'Frontend Framework Selection') };
+  if (!bDecl.booking) {
+    bDecl = await (
+      await page.request.post('/api/book', {
+        data: {
+          topic: 'Frontend Framework Selection',
+          visitor_name: 'Sam Patel',
+          visitor_contact: 'sam@startup.co',
+          preferred_time: '2026-12-06T09:00:00Z',
+          notes: 'General advisory chat.',
+        },
+      })
+    ).json();
+    await page.request.patch(`/api/book/${bDecl.booking!.id}`, { headers, data: { status: 'declined' } });
+  }
 
   // Ensure at least 25 entries exist so pagination has >= 3 pages (first, middle, last) for H5/K41
   const entriesRes = await page.request.get('/api/entries?visibility=all&limit=50', { headers });
@@ -671,8 +683,11 @@ export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures
   }
   const entryId = String(list[0]?.id || '');
 
-  const existingConflicts = await (await page.request.get('/api/audit/topology-conflicts', { headers })).json().catch(() => ({ conflicts: [] }));
-  if (!Array.isArray(existingConflicts.conflicts) || existingConflicts.conflicts.length === 0) {
+  const existingConflicts = await (await page.request.get('/api/audit/contradictions', { headers })).json().catch(() => ({ contradictions: [] }));
+  const hasConflicts =
+    (Array.isArray(existingConflicts.contradictions) && existingConflicts.contradictions.length > 0) ||
+    (Array.isArray(existingConflicts.conflicts) && existingConflicts.conflicts.length > 0);
+  if (!hasConflicts) {
     if (list.length >= 2) {
       const e1 = await (await page.request.get(`/api/entries/${encodeURIComponent(list[0].id)}`, { headers })).json();
       const e2 = await (await page.request.get(`/api/entries/${encodeURIComponent(list[1].id)}`, { headers })).json();

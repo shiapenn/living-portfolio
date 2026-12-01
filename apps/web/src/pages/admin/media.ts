@@ -7,7 +7,7 @@ import {
 import { escapeHtml } from '../../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
-import { ITEM_CLIENT_SCRIPT, renderActionBar, renderButton } from '../../primitives/index.js';
+import { renderActionBar, renderButton } from '../../primitives/index.js';
 import { renderDialog, renderPageNotice } from '../../components/index.js';
 
 export type MediaFilterStatus = 'all' | 'in-use' | 'unused';
@@ -94,7 +94,6 @@ export async function renderAdminMediaPage(
         ${ADMIN_DATETIME_FORMATTER_SCRIPT}
         ${ADMIN_FORMAT_BYTES_SCRIPT}
         ${ADMIN_PLURAL_HELPER_SCRIPT}
-        ${ITEM_CLIENT_SCRIPT}
 
         const activeFilter = '${activeStatus}';
         const listEl = document.getElementById('media-list-container');
@@ -186,7 +185,7 @@ export async function renderAdminMediaPage(
             const inUse = isItemInUse(m);
             const dateStr = lpFormatAdminDate(m.created_at) || 'Unknown date';
             const usageHtml = inUse
-              ? '<a href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a>'
+              ? '<a data-c="Text" href="/admin/entries" class="lp-item-link">Used in ' + lpPluralize(refCount, 'entry', 'entries') + '</a>'
               : 'Not used in any entry';
             const metaHtml = '<span class="lp-item-meta-field">' + esc(lpFormatBytes(m.size_bytes)) + ' · ' + esc(dateStr) + ' · ' + usageHtml + '</span>';
             const deleteBtnHtml = !inUse

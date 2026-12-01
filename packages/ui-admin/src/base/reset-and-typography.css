@@ -687,3 +687,86 @@ button.chip {
   padding: var(--lp-space-inset-track) var(--lp-space-inset-section);
   font-size: var(--lp-font-size-14);
 }
+
+/* Accessibility Skip Link & Visually Hidden Utilities */
+.skip-link {
+  position: absolute;
+  top: calc(-1 * var(--lp-size-bar-top-height));
+  left: var(--lp-space-inline-icon-text);
+  background: var(--surface-raised);
+  color: var(--accent);
+  padding: var(--lp-space-inset-item-x) var(--lp-space-inset-section);
+  z-index: var(--lp-z-skip);
+  text-decoration: none;
+  font-weight: var(--lp-font-weight-700);
+  border: var(--lp-border-focus) solid var(--accent);
+  border-radius: var(--lp-radius-control);
+  transition: top var(--lp-motion-duration-fast) var(--lp-motion-easing-standard);
+}
+
+.skip-link:focus {
+  top: var(--lp-space-stack-label-to-control);
+  outline: var(--lp-border-focus) solid var(--focus-ring);
+}
+
+.visually-hidden,
+.sr-only {
+  position: absolute !important;
+  width: var(--lp-border-hairline) !important;
+  height: var(--lp-border-hairline) !important;
+  padding: 0 !important;
+  margin: 0;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Import Triage Keyboard Legend */
+.triage-keys-legend {
+  display: none;
+}
+
+@media (min-width: __LP_BP_REGULAR__) {
+  .triage-keys-legend {
+    display: block;
+    font-size: var(--lp-font-size-13);
+    line-height: var(--lp-font-line-20);
+    color: var(--text-2);
+    margin: 0;
+  }
+}
+
+.key-badge {
+  display: inline-block;
+  padding: var(--lp-border-hairline) var(--lp-space-proximity-2);
+  font-size: var(--lp-font-size-13);
+  font-family: var(--lp-font-family-code);
+  font-weight: var(--lp-font-weight-700);
+  background: var(--surface-raised);
+  border: var(--lp-border-hairline) solid var(--rule);
+  border-radius: var(--lp-radius-chip);
+  box-shadow: 0 var(--lp-border-hairline) 0 var(--lp-color-border-subtle-ring);
+  color: var(--text);
+}
+
+@media (pointer: coarse) {
+  button,
+  input,
+  select,
+  textarea {
+    min-height: var(--lp-size-hit-area);
+    min-width: var(--lp-size-hit-area);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: var(--lp-motion-duration-0) !important;
+    transition-duration: var(--lp-motion-duration-0) !important;
+    transform: none !important;
+  }
+  .lp-icon-spin {
+    animation: none;
+  }
+}

@@ -17,6 +17,7 @@
  *    - packages/design-tokens/src/generated.ts, src/tokens.css, docs/design/tokens.md equal generated output.
  *    - docs/design/components.json equals generated registry output.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -139,6 +140,40 @@ if (existsSync(designDocsDir)) {
         errors.push(`[DOC-PROSE-VALUE] ${rel}:${i + 1}: prose may not state px, ms, or hex token values (use generated tables).`);
       }
     }
+  }
+}
+
+// WP-19.0 V32: Verify design contract single-source artifacts have zero drift
+try {
+  execFileSync(process.execPath, [resolve(ROOT, 'scripts/generate-design-contract.mjs'), '--check'], {
+    cwd: ROOT,
+    stdio: 'pipe',
+  });
+} catch (err) {
+  errors.push(`[CONTRACT-DRIFT] ${(err?.stderr || err?.message || '').toString().trim()}`);
+}
+
+// WP-19.0 V35: Modifying committed pixel baselines in a PR requires the 'update-baselines' label (plus L-review)
+if (process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.GITHUB_EVENT_PATH && existsSync(process.env.GITHUB_EVENT_PATH)) {
+  try {
+    const ev = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+    const baseSha = ev?.pull_request?.base?.sha;
+    const headSha = ev?.pull_request?.head?.sha;
+    const labels = (ev?.pull_request?.labels ?? []).map((l) => l.name);
+    if (baseSha && headSha) {
+      const modified = execFileSync(
+        'git',
+        ['diff', '--name-only', '--diff-filter=M', baseSha, headSha, '--', 'tests/e2e/baselines/'],
+        { cwd: ROOT, encoding: 'utf8' }
+      ).trim();
+      if (modified && !labels.includes('update-baselines')) {
+        errors.push(
+          `[V35-BASELINE-GATE] Modifying committed pixel baselines requires the 'update-baselines' PR label and L-review: ${modified.split('\n').join(', ')}`
+        );
+      }
+    }
+  } catch {
+    // ignore if git range unavailable
   }
 }
 

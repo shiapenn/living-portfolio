@@ -1,0 +1,27 @@
+{
+  "$schema": "living-portfolio.design-contract.buttons.v1",
+  "version": "1.0.0",
+  "variants": {
+    "primary": { "class": "lp-btn-primary", "maxPerContext": 1, "description": "Single primary commitment per screen or dialog" },
+    "secondary": { "class": "lp-btn-secondary", "description": "Standard non-primary action with visible border" },
+    "text": { "class": "lp-btn-text", "inkEdgeAligned": true, "outwardBleedToken": "--lp-space-inset-item-x", "description": "Low-emphasis inline or row action; ink flush on contentLeft" },
+    "text-danger": { "class": "lp-btn-text-danger", "inkEdgeAligned": true, "requiresIrreversible": true, "description": "Destructive text action; requires data-consequence='irreversible' and confirmation dialog (V29)" },
+    "quiet": { "class": "lp-btn-quiet", "description": "Subtle chrome/menu trigger" },
+    "icon": { "class": "lp-icon-btn", "requiresAriaLabel": true, "description": "Icon-only toolbar/chrome button with aria-label and tooltip" }
+  },
+  "consequenceRules": {
+    "reversible": {
+      "dataConsequence": "reversible",
+      "requiresConfirmDialog": false,
+      "allowedVariants": ["primary", "secondary", "text", "quiet", "icon"],
+      "feedback": "Inline StatusLine with Undo where applicable"
+    },
+    "irreversible": {
+      "dataConsequence": "irreversible",
+      "requiresConfirmDialog": true,
+      "allowedTriggerVariants": ["text-danger"],
+      "confirmButtonVariant": "primary",
+      "examples": ["Delete media file", "Remove unused files", "Delete entry", "Revoke API token", "Discard draft buffer"]
+    }
+  }
+}

@@ -252,7 +252,7 @@ export function renderReferenceEditorPage(options: ReferenceEditorOptions): stri
           <h2 data-rel="section-title" class="lp-section-header-title">${escapeHtml(EDITOR_STRINGS.sidebar.heading)}</h2>
         </div>
         ${entries.length > 0 ? renderButton({ id: 'ref-btn-new-entry', label: EDITOR_STRINGS.sidebar.newEntry, variant: 'primary', size: 'sm', className: 'lp-btn-full' }) : ''}
-        <input type="search" id="ref-entries-search" class="lp-input" placeholder="Search entries…" aria-label="Search entries" />
+        <input data-c="Field" type="search" id="ref-entries-search" class="lp-input" placeholder="Search entries…" aria-label="Search entries" />
       </div>
       ${renderList({ id: 'ref-entry-list', variant: 'interactive', itemsHtml: sidebarItems })}
     </aside>

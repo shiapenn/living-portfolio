@@ -316,4 +316,5 @@
 | `L065` | Public Media and Consent-Gated Embed Briefs | `active` | [public-media-brief.md](design/public-media-brief.md) | — |
 | `L066` | Admin Component and Variant Ledger (Generated) | `active` | [components.md](design/components.md) | — |
 | `L067` | Public Frame Brief (Deliverable G — Docs Only) | `active` | [public-frame-brief.md](design/public-frame-brief.md) | — |
+| `L068` | Design Invariants & K-Check Mapping | `active` | [invariants-mapping.md](design/invariants-mapping.md) | — |
 

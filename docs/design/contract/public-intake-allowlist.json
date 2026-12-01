@@ -1,0 +1,49 @@
+{
+  "$schema": "living-portfolio.design-contract.public-intake-allowlist.v1",
+  "version": "1.0.0",
+  "maxEntries": 10,
+  "owner": "WP-19.1",
+  "policy": "Measured public I1/I2 failures from WP-18.10 A.10 / WP-19.0 V36. Do NOT fix in WP-19.0; resolve in WP-19.1.",
+  "entries": [
+    {
+      "id": "pub-i1-heading-to-content-tight",
+      "invariant": "I1",
+      "scope": "public",
+      "selector": "h1, h2 -> next sibling",
+      "measured": "heading->content gap 0-2px (below S1/S2 floor)",
+      "reason": "Public expressive headings currently collapse margins with following prose/meta; scheduled for WP-19.1 public rhythm pass."
+    },
+    {
+      "id": "pub-i2-meta-indent-offset",
+      "invariant": "I2",
+      "scope": "public",
+      "selector": ".pub-entry-meta, .pub-card-meta",
+      "measured": "meta inkLeft offset +8px vs container content edge",
+      "reason": "Public entry/card metadata currently carries extra left inset relative to container content edge; scheduled for WP-19.1."
+    },
+    {
+      "id": "pub-i2-right-rail-short",
+      "invariant": "I2",
+      "scope": "public",
+      "selector": ".pub-rail, aside",
+      "measured": "right rail ends at x=1163px vs container right x=1216px (53px short)",
+      "reason": "Public right rail width/alignment does not reach container right edge at 1280px; scheduled for WP-19.1 public frame work."
+    },
+    {
+      "id": "pub-i2-nav-edge-inset",
+      "invariant": "I2",
+      "scope": "public",
+      "selector": "header nav, .pub-nav",
+      "measured": "public topbar/nav controls sit outside admin contentLeft grid",
+      "reason": "Public header uses independent expressive container padding; scheduled for WP-19.1 public frame alignment."
+    },
+    {
+      "id": "pub-i1-media-caption-rhythm",
+      "invariant": "I1",
+      "scope": "public",
+      "selector": ".pub-media, .pub-embed-gate",
+      "measured": "public figure/embed spacing uses expressive --pub-space-* tokens rather than admin S1-S5",
+      "reason": "Public expressive tokens will be unified into the public relations table in WP-19.1."
+    }
+  ]
+}

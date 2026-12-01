@@ -1,0 +1,48 @@
+{
+  "$schema": "living-portfolio.design-contract.feedback.v1",
+  "version": "1.0.0",
+  "adr": "ADR-025",
+  "scenarios": {
+    "field-validation": {
+      "channel": "inline-field-helper",
+      "placement": "Directly beneath the invalid control inside .lp-field",
+      "aria": ["aria-invalid='true'", "aria-describedby"],
+      "forbidNotice": true
+    },
+    "file-upload-error": {
+      "channel": "inline-field-helper",
+      "placement": "File field helper slot (.lp-field-help.lp-field-help-error), replacing 'No file chosen'",
+      "aria": ["aria-invalid='true'", "aria-describedby"],
+      "forbidNotice": true
+    },
+    "action-failure": {
+      "channel": "notice-below-action-bar",
+      "placement": "S3 below ActionBar",
+      "aria": ["role='alert'"]
+    },
+    "page-failure": {
+      "channel": "page-top-notice",
+      "placement": "Top of page content area (page-level failure only)",
+      "aria": ["role='alert'"]
+    },
+    "save-success": {
+      "channel": "status-line",
+      "placement": "S3 below ActionBar or editor status slot",
+      "aria": ["role='status'", "aria-live='polite'"]
+    },
+    "undoable-remove": {
+      "channel": "status-line-with-undo",
+      "placement": "Editor or page StatusLine with inline Undo trigger",
+      "aria": ["role='status'", "aria-live='polite'"]
+    },
+    "async-busy": {
+      "channel": "busy-button",
+      "placement": "aria-busy='true' on active primary button with 16px spinner (static '...' under reduced motion)",
+      "forbidDisabledAttr": true
+    },
+    "irreversible-confirm": {
+      "channel": "overlay-dialog",
+      "placement": "Centred Overlay dialog with Primary confirm button + Text Cancel button"
+    }
+  }
+}

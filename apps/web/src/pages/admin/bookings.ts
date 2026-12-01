@@ -84,7 +84,7 @@ export async function renderAdminBookingsPage(
                   secondary: { label: 'Cancel', variant: 'secondary' as const, size: 'sm' as const, dataAttrs: { 'booking-id': id, 'booking-status': 'cancelled' } },
                 }
               : undefined;
-          const statusHtml = `<div class="lp-item-status">${renderStatusDot({ label: statusLabel, tone: statusTone })}<a href="${escapeHtml(detailHref)}" class="lp-item-row-link" aria-label="View booking details"><span class="lp-item-chevron" aria-hidden="true">${renderIcon('chevron-right', 16)}</span></a></div>`;
+          const statusHtml = `<div class="lp-item-status">${renderStatusDot({ label: statusLabel, tone: statusTone })}<a data-c="Text" href="${escapeHtml(detailHref)}" class="lp-item-row-link" aria-label="View booking details"><span class="lp-item-chevron" aria-hidden="true">${renderIcon('chevron-right', 16)}</span></a></div>`;
           const actionsHtml = actions ? `<div data-rel="actions" class="lp-item-actions">${renderActionBar(actions)}</div>` : '';
           return `<div data-c="Item" data-rel="item" class="lp-item${actions ? ' lp-item-has-actions' : ''}" data-booking-row="${escapeHtml(id)}">
             <div class="lp-item-content">
@@ -201,7 +201,7 @@ export async function renderAdminBookingDetailPage(
       {
         label: 'Contact',
         valueHtml: isEmail
-          ? `<a href="${escapeHtml(mailtoHref)}" class="lp-item-link">${escapeHtml(contact)}</a>`
+          ? `<a data-c="Text" href="${escapeHtml(mailtoHref)}" class="lp-item-link">${escapeHtml(contact)}</a>`
           : escapeHtml(contact || 'Not provided'),
       },
       { label: 'Context', value: facetsText },

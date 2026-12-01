@@ -58,7 +58,7 @@ export async function renderAdminEntriesListPage(
     bodyHtml: `<p>${escapeHtml(ENTRIES_LIST_STRINGS.deleteDialog.warning)}</p>
 <div class="lp-field">
   <label class="lp-field-label" for="entries-delete-confirm-input">${escapeHtml(ENTRIES_LIST_STRINGS.deleteDialog.inputLabel)}</label>
-  <input type="text" id="entries-delete-confirm-input" class="lp-input" autocomplete="off" />
+  <input data-c="Field" type="text" id="entries-delete-confirm-input" class="lp-input" autocomplete="off" />
 </div>`,
     footerHtml: `${renderButton({ id: 'entries-delete-cancel', label: ENTRIES_LIST_STRINGS.deleteDialog.cancelLabel, variant: 'secondary', size: 'sm' })}
 ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.deleteDialog.confirmLabel, variant: 'danger', size: 'sm', disabled: true })}`,
@@ -69,7 +69,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     headingTag: 'h2',
     title: ENTRIES_LIST_STRINGS.states.emptyTitle,
     body: ENTRIES_LIST_STRINGS.states.emptyBody,
-    actionHtml: `<a href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
+    actionHtml: `<a data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
     hidden: Boolean(paged.length),
   });
 
@@ -139,7 +139,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     title: ENTRIES_LIST_STRINGS.heading,
     description: ENTRIES_LIST_STRINGS.lead,
     archetype: 'list',
-    actionsHtml: `<a href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
+    actionsHtml: `<a data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
     bodyHtml,
   });
 

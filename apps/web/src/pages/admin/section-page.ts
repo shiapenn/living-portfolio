@@ -97,7 +97,7 @@ export function renderAdminSectionPage(
   <h1 class="lp-type-title">${escapeHtml(title)}</h1>
   <p class="lp-field-help">${escapeHtml(purpose)}</p>
   <div class="lp-admin-section-actions">
-    <a href="${escapeHtml(desc.actionHref)}" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(desc.actionLabel)}</a>
+    <a data-c="Button" href="${escapeHtml(desc.actionHref)}" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(desc.actionLabel)}</a>
   </div>
 </section>`;
 

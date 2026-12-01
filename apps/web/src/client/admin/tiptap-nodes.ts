@@ -76,7 +76,7 @@ export const MediaImageNode = Node.create({
         'figcaption',
         { class: 'lp-editor-media-meta' },
         ['span', { class: 'lp-editor-media-caption' }, labelText],
-        ['button', { type: 'button', class: 'lp-btn lp-btn-secondary lp-btn-sm', 'data-media-edit': 'true', 'aria-label': 'Edit image' }, 'Edit'],
+        ['button', { type: 'button', 'data-c': 'Button', class: 'lp-btn lp-btn-secondary lp-btn-sm', 'data-media-edit': 'true', 'aria-label': 'Edit image' }, 'Edit'],
       ],
     ];
   },
@@ -160,7 +160,7 @@ export const MediaVideoNode = Node.create({
         'figcaption',
         { class: 'lp-editor-media-meta' },
         ['span', { class: 'lp-editor-media-caption' }, caption || description],
-        ['button', { type: 'button', class: 'lp-btn lp-btn-secondary lp-btn-sm', 'data-media-edit': 'true', 'aria-label': 'Edit video' }, 'Edit'],
+        ['button', { type: 'button', 'data-c': 'Button', class: 'lp-btn lp-btn-secondary lp-btn-sm', 'data-media-edit': 'true', 'aria-label': 'Edit video' }, 'Edit'],
       ],
     ];
   },

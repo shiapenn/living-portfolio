@@ -1,39 +1,10 @@
 import { escapeHtml } from '../lib/html.js';
+import { STATUS_VOCABULARY } from './generated-vocab.js';
 
 export type ChipState = 'confirmed' | 'suggested';
 export type StatusTone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info' | 'action';
 
-export const STATUS_VOCABULARY = [
-  'Active',
-  'Idle',
-  'Pending',
-  'Connected',
-  'Error',
-  'Not set up',
-  'Accepted',
-  'Ignored',
-  'Suggested',
-  'Latest',
-  'Paused',
-  'Draft',
-  'Public',
-  'Unlisted',
-  'Key invalid',
-  'Unreachable',
-  'Confirmed',
-  'Declined',
-  'Cancelled',
-  'Discarded',
-  'Revoked',
-  'Current',
-  'In use',
-  'Unused',
-  'High',
-  'Medium',
-  'Low',
-  'Included',
-  'Left out',
-] as const;
+export { STATUS_VOCABULARY };
 
 export interface ChipProps {
   label: string;

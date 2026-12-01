@@ -1,6 +1,5 @@
 import { ADMIN_DATETIME_FORMATTER_SCRIPT, ADMIN_PLURAL_HELPER_SCRIPT } from '@living-portfolio/ui-core';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
-import { ITEM_CLIENT_SCRIPT } from '../../primitives/item.js';
 
 export const IMPORT_SCRIPT = `
     <script>
@@ -8,7 +7,6 @@ export const IMPORT_SCRIPT = `
         ${ADMIN_API_CLIENT_SCRIPT}
         ${ADMIN_DATETIME_FORMATTER_SCRIPT}
         ${ADMIN_PLURAL_HELPER_SCRIPT}
-        ${ITEM_CLIENT_SCRIPT}
 
         const banner = document.getElementById('import-status-banner');
         function setBanner(text) {
@@ -222,7 +220,7 @@ export const IMPORT_SCRIPT = `
                 '</div>' +
                 '<div data-c="Field" data-rel="field" class="lp-field">' +
                   '<label class="lp-field-label" data-rel="label" data-purpose="label" for="triage-date-' + idx + '">Set date</label>' +
-                  '<input id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" />' +
+                  '<input data-c="Field" id="triage-date-' + idx + '" type="date" data-rel="control" class="lp-input triage-date" data-index="' + idx + '" value="' + escapeClientHtml(item.valid_from) + '" />' +
                 '</div>' +
               '</div>';
             const actionsHtml = item.status === 'pending'
