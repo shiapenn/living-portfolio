@@ -37,7 +37,7 @@ test.describe('WP-18.4 Editor Media & Public Rendering Journeys', () => {
     // 2. Edit mode -> Save updates alt & caption
     await page.locator('.lp-editor-media-block [data-media-edit="true"]').first().click();
     await expect(page.locator('#ref-media-dialog[data-media-mode="edit"]')).toBeVisible();
-    await expect(page.locator('#ref-media-remove')).toBeVisible();
+    await expect(page.locator('#ref-media-remove-inline')).toBeVisible();
     await page.click('label[for="ref-media-decorative"]');
     await page.fill('#ref-media-alt', 'Updated topology diagram');
     await page.fill('#ref-media-caption', 'Updated caption');
@@ -49,7 +49,7 @@ test.describe('WP-18.4 Editor Media & Public Rendering Journeys', () => {
 
     // 3. Remove (no confirmation dialog) + Editor undo restores it!
     await page.locator('.lp-editor-media-block [data-media-edit="true"]').first().click();
-    await page.click('#ref-media-remove');
+    await page.click('#ref-media-remove-inline');
     await expect(page.locator('#ref-media-dialog')).toBeHidden();
     await expect(page.locator('.lp-editor-media-block[data-media-node="image"]')).toHaveCount(0);
 

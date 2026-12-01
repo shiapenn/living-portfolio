@@ -20,7 +20,7 @@ export type VisibilityConfig = z.infer<typeof VisibilityConfigSchema>;
 export const visibilityModule: SettingsModuleManifest<VisibilityConfig> = {
   id: 'visibility',
   title: 'Visibility',
-  summary: 'Search indexing, crawler policy, and private detail exclusions',
+  summary: 'Search indexing and crawler rules',
   icon: 'external-link',
   order: 6,
   route: '/admin/settings/visibility',
@@ -54,8 +54,8 @@ export const visibilityModule: SettingsModuleManifest<VisibilityConfig> = {
       id: 'visibility-feeds-list',
       variant: 'definition',
       definitionRows: [
-        { label: 'RSS feed', value: '/rss.xml (published entries)' },
-        { label: 'Sitemap', value: '/sitemap.xml (public index)' },
+        { label: 'RSS feed', value: 'Published entries syndication feed' },
+        { label: 'Sitemap', value: 'Public search index' },
         {
           label: 'Crawler policy',
           value: allowSearch
@@ -80,14 +80,14 @@ export const visibilityModule: SettingsModuleManifest<VisibilityConfig> = {
                   id: 'setting-vis-search',
                   value: 'allowSearchIndexing',
                   label: 'Allow search engines to index public pages',
-                  description: 'Emits standard allow directives in robots.txt for public routes.',
+                  description: 'Allows search engines to crawl and list public pages.',
                   checked: allowSearch,
                 },
                 {
                   id: 'setting-vis-ai-crawlers',
                   value: 'blockAiCrawlers',
                   label: 'Block AI training crawlers',
-                  description: 'Adds Disallow rules for known AI scraping user-agents in robots.txt.',
+                  description: 'Blocks known AI training crawlers from scraping public pages.',
                   checked: blockAi,
                 },
                 {

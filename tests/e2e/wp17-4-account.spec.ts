@@ -21,6 +21,8 @@ test.describe.serial('WP-17.4: Account settings (/admin/settings/account, /admin
     const revokeBtn = page.locator('[data-c="Item"]:has-text("wp17-ci-token") button[data-revoke-token]').first();
     await expect(revokeBtn).toBeVisible();
     await revokeBtn.click();
+    await expect(page.locator('#account-revoke-token-dialog')).toBeVisible();
+    await page.click('#btn-account-revoke-token-confirm');
     await expect(page.locator('#account-tokens-list-notice')).toContainText('Token revoked.');
 
     // 3. Re-enrol authenticator shows QR + manual key in Credential

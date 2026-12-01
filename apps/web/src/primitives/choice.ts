@@ -73,7 +73,7 @@ export function renderChoiceGroup(props: ChoiceGroupProps): string {
       return `<label class="${escapeHtml(stateClasses)}" for="${escapeHtml(optId)}">
         <input type="${inputType}" id="${escapeHtml(optId)}" name="${escapeHtml(props.name)}" value="${escapeHtml(opt.value)}" class="lp-choice-input"${checkedAttr}${disabledAttr} />
         <span class="lp-choice-btn-label">${escapeHtml(opt.label)}</span>
-        ${props.mode === 'multiple' ? checkSpan : '<span class="lp-choice-radio-dot" aria-hidden="true"></span>'}
+        ${props.mode === 'multiple' ? checkSpan : ''}
       </label>`;
     })
     .join('');

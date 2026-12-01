@@ -110,6 +110,8 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await expect(tokenItem.locator('[data-c="StatusLabel"]')).toHaveCount(0);
     await expect(tokenItem).toContainText('Created ');
     await tokenItem.locator('button[data-revoke-token]').click();
+    await expect(page.locator('#account-revoke-token-dialog')).toBeVisible();
+    await page.click('#btn-account-revoke-token-confirm');
     await expect(page.locator('#account-tokens-list-notice.lp-status-line-ok')).toContainText('Token revoked.');
   });
 
