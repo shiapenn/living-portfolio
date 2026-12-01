@@ -1,5 +1,5 @@
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
-import { renderFormSection, renderIconButton, renderItem, renderList, renderText, ITEM_CLIENT_SCRIPT } from '../../primitives/index.js';
+import { renderFormSection, renderIconButton, renderItem, renderList, renderText } from '../../primitives/index.js';
 import { adaptDataSource, type WebDataClient } from '../../lib/data-source.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 import { escapeHtml } from '../../lib/html.js';
@@ -180,7 +180,6 @@ export async function renderAdminDashboardPage(
 <script>
 (function() {
   ${ADMIN_API_CLIENT_SCRIPT}
-  ${ITEM_CLIENT_SCRIPT}
   const dismissBtn = document.getElementById('btn-dismiss-today-checklist');
   const card = document.getElementById('today-checklist-card');
   if (dismissBtn && card) {

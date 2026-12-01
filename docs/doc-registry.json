@@ -2337,5 +2337,21 @@
     "path": "docs/design/public-frame-brief.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L068",
+    "title": "Design Invariants & K-Check Mapping",
+    "class": "L",
+    "path": "docs/design/invariants-mapping.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "A198",
+    "title": "WP-19.0 Contract-as-Data, Single Renderer, Invariants I1-I6 & Pixel Baselines",
+    "class": "A",
+    "path": "docs/execution-reports/A198-wp-19-0-contract-invariants-baselines.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

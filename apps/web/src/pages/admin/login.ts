@@ -18,15 +18,15 @@ export function renderAdminLoginPage(): string {
         <div class="lp-stack lp-gap-related">
         <div data-c="Field" data-rel="field" class="lp-field">
           <label class="lp-field-label" for="login-username">Username</label>
-          <input id="login-username" type="text" class="lp-input" autocomplete="username" required />
+          <input data-c="Field" id="login-username" type="text" class="lp-input" autocomplete="username" required />
         </div>
         <div data-c="Field" data-rel="field" class="lp-field">
           <label class="lp-field-label" for="login-password">Password</label>
-          <input id="login-password" type="password" class="lp-input" autocomplete="current-password" required />
+          <input data-c="Field" id="login-password" type="password" class="lp-input" autocomplete="current-password" required />
         </div>
         <div data-c="Field" data-rel="field" class="lp-field">
           <label id="login-code-label" class="lp-field-label" for="login-totp">6-Digit Authenticator Code</label>
-          <input id="login-totp" type="text" class="lp-input lp-input-code" placeholder="000000" autocomplete="one-time-code" required />
+          <input data-c="Field" id="login-totp" type="text" class="lp-input lp-input-code" placeholder="000000" autocomplete="one-time-code" required />
           <p id="login-code-help" class="lp-field-help">
             Enter the 6-digit verification code from your authenticator app (Google Authenticator, 1Password, etc.).
           </p>

@@ -34,7 +34,7 @@ export function renderDraftAndOfflineBanners(): string {
   <div class="lp-notice-main">
     <div class="lp-notice-content">
       <span class="lp-notice-text">${escapeHtml(EDITOR_STRINGS.safety.draftRestored)}</span>
-      <button type="button" id="btn-discard-draft-buffer" class="lp-notice-action-link lp-btn-text-danger" data-destructive="true" data-consequence="irreversible">${escapeHtml(EDITOR_STRINGS.safety.draftDiscard)}</button>
+      <button data-c="Button" type="button" id="btn-discard-draft-buffer" class="lp-notice-action-link lp-btn-text-danger" data-destructive="true" data-consequence="irreversible">${escapeHtml(EDITOR_STRINGS.safety.draftDiscard)}</button>
     </div>
   </div>
 </div>`;
@@ -63,8 +63,8 @@ export function renderWorkspaceSafetyControls(options: {
       (esc) => `<li class="lp-escalation-item" data-escalation-id="${escapeHtml(esc.id)}">
   <p class="lp-escalation-question">${escapeHtml(esc.question)}</p>
   <div class="lp-escalation-actions">
-    <button type="button" class="lp-btn lp-btn-primary lp-btn-sm" data-esc-approve="${escapeHtml(esc.id)}">${escapeHtml(EDITOR_STRINGS.safety.approveBtn)}</button>
-    <button type="button" class="lp-btn lp-btn-secondary lp-btn-sm" data-esc-reject="${escapeHtml(esc.id)}">${escapeHtml(EDITOR_STRINGS.safety.rejectBtn)}</button>
+    <button data-c="Button" type="button" class="lp-btn lp-btn-primary lp-btn-sm" data-esc-approve="${escapeHtml(esc.id)}">${escapeHtml(EDITOR_STRINGS.safety.approveBtn)}</button>
+    <button data-c="Button" type="button" class="lp-btn lp-btn-secondary lp-btn-sm" data-esc-reject="${escapeHtml(esc.id)}">${escapeHtml(EDITOR_STRINGS.safety.rejectBtn)}</button>
   </div>
 </li>`
     )
@@ -80,7 +80,7 @@ export function renderWorkspaceSafetyControls(options: {
         tone: enabled ? 'ok' : 'warn',
       })}
     </div>
-    <button type="button" id="btn-killswitch" class="lp-btn lp-btn-secondary lp-btn-sm" aria-pressed="${enabled ? 'true' : 'false'}">${escapeHtml(killLabel)}</button>
+    <button data-c="Button" type="button" id="btn-killswitch" class="lp-btn lp-btn-secondary lp-btn-sm" aria-pressed="${enabled ? 'true' : 'false'}">${escapeHtml(killLabel)}</button>
   </div>
   <div id="ref-escalations-card" class="lp-escalations-card">
     <div class="lp-escalations-header">

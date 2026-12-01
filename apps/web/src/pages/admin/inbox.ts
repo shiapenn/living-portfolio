@@ -82,7 +82,7 @@ export async function renderAdminInboxPage(
         </div>
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="inbox-decline-reason" class="lp-field-label">${escapeHtml(INBOX_STRINGS.inbox.declineLabel)}</label>
-          <input id="inbox-decline-reason" type="text" class="lp-input" placeholder="${escapeHtml(INBOX_STRINGS.inbox.declinePlaceholder)}" />
+          <input data-c="Field" id="inbox-decline-reason" type="text" class="lp-input" placeholder="${escapeHtml(INBOX_STRINGS.inbox.declinePlaceholder)}" />
         </div>
         ${renderActionBar({
           level: 'page',
@@ -92,7 +92,7 @@ export async function renderAdminInboxPage(
         <div id="inbox-make-rule-card" class="lp-stack lp-gap-related" hidden>
           ${renderSectionHeader({ title: INBOX_STRINGS.inbox.makeRuleTitle, headingTag: 'h3' })}
           ${renderText({ variant: 'caption', className: 'lp-help-text', text: INBOX_STRINGS.inbox.makeRuleBody })}
-          <input id="inbox-rule-text" type="text" class="lp-input" placeholder="${escapeHtml(INBOX_STRINGS.inbox.makeRulePlaceholder)}" value="${escapeHtml(String(selectedItem.question || ''))}" />
+          <input data-c="Field" id="inbox-rule-text" type="text" class="lp-input" placeholder="${escapeHtml(INBOX_STRINGS.inbox.makeRulePlaceholder)}" value="${escapeHtml(String(selectedItem.question || ''))}" />
           ${renderActionBar({
             level: 'page',
             primary: { id: 'inbox-btn-make-rule', label: INBOX_STRINGS.inbox.makeRuleConfirm, variant: 'primary', size: 'sm' },

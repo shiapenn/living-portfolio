@@ -1,0 +1,25 @@
+{
+  "$schema": "living-portfolio.design-contract.relations.v1",
+  "version": "1.0.0",
+  "proximityTiers": {
+    "S1": { "px": 4, "token": "--lp-space-proximity-1", "meaning": "Same unit (label->control, title->subtitle, title->excerpt)" },
+    "S2": { "px": 8, "token": "--lp-space-proximity-2", "meaning": "Close pair (button->button, control->helper, consequence->ActionBar)" },
+    "S3": { "px": 16, "token": "--lp-space-proximity-3", "meaning": "Sibling items (field->field, excerpt->actions, ActionBar->feedback, subsection->content)" },
+    "S4": { "px": 32, "token": "--lp-space-proximity-4", "meaning": "Distinct groups (section header->content, fields->ActionBar, standalone trigger below list)" },
+    "S5": { "px": 48, "token": "--lp-space-proximity-5", "meaning": "Major sections (section->section, page header->first section)" }
+  },
+  "relations": {
+    "label-to-control": { "tier": "S1", "px": 4, "token": "--lp-space-stack-label-to-control" },
+    "section-heading-to-intro": { "tier": "S1", "px": 4, "token": "--lp-space-proximity-1" },
+    "title-to-excerpt": { "tier": "S1", "px": 4, "token": "--lp-space-proximity-1" },
+    "control-to-helper": { "tier": "S2", "px": 8, "token": "--lp-space-proximity-2" },
+    "consequence-to-action-bar": { "tier": "S2", "px": 8, "token": "--lp-space-proximity-2" },
+    "button-to-button": { "tier": "S2", "px": 8, "token": "--lp-space-inline-button-button" },
+    "field-to-field": { "tier": "S3", "px": 16, "token": "--lp-space-stack-field-to-field" },
+    "excerpt-to-actions": { "tier": "S3", "px": 16, "token": "--lp-space-proximity-3" },
+    "action-bar-to-feedback": { "tier": "S3", "px": 16, "token": "--lp-space-stack-action-bar-to-feedback" },
+    "header-to-content": { "tier": "S4", "px": 32, "token": "--lp-space-stack-header-to-content" },
+    "sibling-to-action-group": { "tier": "S4", "px": 32, "token": "--lp-space-stack-sibling-to-action-group" },
+    "section-to-section": { "tier": "S5", "px": 48, "token": "--lp-space-stack-section-to-section" }
+  }
+}

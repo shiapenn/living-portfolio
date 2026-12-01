@@ -39,7 +39,6 @@ function readCss(rel: string): string {
  */
 const BASE_CSS_PARTS: Array<[string, string]> = [
   ['components', 'base/reset-and-typography.css'],
-  ['components', 'shell/admin-shell-legacy.css'],
   ['components', 'primitives/controls/controls.css'],
   ['components', 'primitives/field/field.css'],
   ['components', 'components/feedback/feedback.css'],

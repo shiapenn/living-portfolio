@@ -30,17 +30,17 @@ export function renderAdminSetupPage(): string {
           <div class="lp-stack lp-gap-related">
             <div data-c="Field" data-rel="field" class="lp-field">
               <label for="setup-username" class="lp-field-label">${WIZARD_STRINGS.step1.fields.username.label}</label>
-              <input id="setup-username" type="text" class="lp-input" required />
+              <input data-c="Field" id="setup-username" type="text" class="lp-input" required />
               <div class="lp-help-text">${WIZARD_STRINGS.step1.fields.username.help}</div>
             </div>
             <div data-c="Field" data-rel="field" class="lp-field">
               <label for="setup-password" class="lp-field-label">${WIZARD_STRINGS.step1.fields.password.label}</label>
-              <input id="setup-password" type="password" minlength="12" class="lp-input" required />
+              <input data-c="Field" id="setup-password" type="password" minlength="12" class="lp-input" required />
               <div class="lp-help-text">${WIZARD_STRINGS.step1.fields.password.help}</div>
             </div>
             <div data-c="Field" data-rel="field" class="lp-field">
               <label for="setup-totp-secret" class="lp-field-label">${WIZARD_STRINGS.step1.fields.totpSecret.label}</label>
-              <input id="setup-totp-secret" type="text" class="lp-input" placeholder="Generated if blank" />
+              <input data-c="Field" id="setup-totp-secret" type="text" class="lp-input" placeholder="Generated if blank" />
               <div class="lp-help-text">${WIZARD_STRINGS.step1.fields.totpSecret.help}</div>
             </div>
           </div>
@@ -63,7 +63,7 @@ export function renderAdminSetupPage(): string {
           <form id="totp-confirm-form" class="lp-stack-md">
             <div data-c="Field" data-rel="field" class="lp-field">
               <label for="confirm-totp-code" class="lp-field-label">${WIZARD_STRINGS.step1.enrolment.codeLabel}</label>
-              <input id="confirm-totp-code" type="text" maxlength="6" pattern="[0-9]{6}" class="lp-input lp-input-code" placeholder="000000" required />
+              <input data-c="Field" id="confirm-totp-code" type="text" maxlength="6" pattern="[0-9]{6}" class="lp-input lp-input-code" placeholder="000000" required />
             </div>
             <div id="totp-confirm-error" role="alert" class="lp-notice lp-notice-danger lp-is-hidden"></div>
             ${renderButton({ label: WIZARD_STRINGS.step1.enrolment.verifyButton, id: 'btn-confirm-totp', type: 'submit', variant: 'secondary', className: 'lp-btn-full' })}
@@ -133,7 +133,7 @@ export function renderAdminSetupPage(): string {
 
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="setup-origin-url" class="lp-field-label">${WIZARD_STRINGS.step2.originUrl.label}</label>
-          <input type="text" id="setup-origin-url" class="lp-input" placeholder="${WIZARD_STRINGS.step2.originUrl.placeholder}" />
+          <input data-c="Field" type="text" id="setup-origin-url" class="lp-input" placeholder="${WIZARD_STRINGS.step2.originUrl.placeholder}" />
           <div class="lp-help-text">${WIZARD_STRINGS.step2.originUrl.help}</div>
         </div>
 
@@ -184,7 +184,7 @@ export function renderAdminSetupPage(): string {
 
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="setup-notification-target" class="lp-field-label">${WIZARD_STRINGS.step4.target.label}</label>
-          <input type="text" id="setup-notification-target" class="lp-input" placeholder="${WIZARD_STRINGS.step4.target.placeholder}" />
+          <input data-c="Field" type="text" id="setup-notification-target" class="lp-input" placeholder="${WIZARD_STRINGS.step4.target.placeholder}" />
           <div class="lp-help-text">${WIZARD_STRINGS.step4.target.help}</div>
         </div>
 
@@ -220,13 +220,13 @@ export function renderAdminSetupPage(): string {
 
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="setup-backup-dir" class="lp-field-label">${WIZARD_STRINGS.step5.folder.label}</label>
-          <input type="text" id="setup-backup-dir" class="lp-input" value="./data/backups" placeholder="${WIZARD_STRINGS.step5.folder.placeholder}" />
+          <input data-c="Field" type="text" id="setup-backup-dir" class="lp-input" value="./data/backups" placeholder="${WIZARD_STRINGS.step5.folder.placeholder}" />
           <div class="lp-help-text">${WIZARD_STRINGS.step5.folder.help}</div>
         </div>
 
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="setup-age-key" class="lp-field-label">${WIZARD_STRINGS.step5.ageKey.label}</label>
-          <input type="text" id="setup-age-key" class="lp-input lp-input-code" placeholder="${WIZARD_STRINGS.step5.ageKey.placeholder}" />
+          <input data-c="Field" type="text" id="setup-age-key" class="lp-input lp-input-code" placeholder="${WIZARD_STRINGS.step5.ageKey.placeholder}" />
           <div class="lp-help-text">${WIZARD_STRINGS.step5.ageKey.help}</div>
         </div>
 

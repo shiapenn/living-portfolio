@@ -1,0 +1,60 @@
+---
+doc_id: L068
+doc_class: L
+title: Design Invariants & K-Check Mapping
+status: active
+owner: Engineering
+created: 2026-12-01
+updated: 2026-12-01
+---
+
+# Design Invariants & K-Check Mapping
+
+## Purpose
+
+WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants (`I1`–`I6`) enforced across every manifest state (admin and public) from the machine-readable design contract in `docs/design/contract/*.json`. No historical K-check is retired without an explicit mapping below.
+
+## Generic Invariants (`tests/e2e/wp19-0-invariants.spec.ts`)
+
+| Invariant | Scope | Contract Source | What It Enforces |
+| --- | --- | --- | --- |
+| **I1** | Admin + Public | `contract/relations.json` | Closed-world vertical adjacency (`S1`–`S5`), zero negative overlaps, public intake allowlist (`<= 10`) |
+| **I2** | Admin + Public | `contract/buttons.json`, `contract/breakpoints.json` | Horizontal ink edges (including `.lp-btn-text`, `.lp-btn-text-danger`, and `.lp-icon-btn`), public intake allowlist (`<= 10`) |
+| **I3** | Admin | `contract/components.json`, `docs/design/components.json` | Registered `data-c` primitives only; valid variants, levels, and slots; no raw `lp-*` controls |
+| **I4** | Admin | `contract/vocabulary.json` | Closed `StatusLabel` vocabulary from one source; zero static identical statuses across `>= 3` sibling items |
+| **I5** | Admin | `contract/feedback.json` | ADR-025 feedback placement: inline field/file errors, no tall Notice inside media dialog, `aria-busy` without `disabled` |
+| **I6** | Admin | `contract/vocabulary.json`, `contract/components.json` | Content census: canonical action verbs, forbidden generic verb rejection (`Submit`, `OK`, `Proceed`, `Erase`) |
+
+## Complete K-Check to Invariant Mapping
+
+| Historical Checks | Origin WP | Mapped To | Disposition |
+| --- | --- | --- | --- |
+| `K1`–`K12` | WP-17.9 / WP-17.12 | `I3`, `I4`, `I6` + `scripts/verify-ui-guards` | Superseded by `I3`/`I4`/`I6` + static guards; kept active until WP-19.1 cleanup |
+| `K13`–`K21` | WP-17.13 / WP-17.14 | `I1`, `I3`, `scripts/design-audit` (`L0`–`L7`) | Covered by `I1` + `design:audit` |
+| `K22`–`K27` | WP-17.14 / WP-17.15 | `I1` (closed-world vertical relations) | Covered by `I1` (`wp17-14-closed-world-audit.spec.ts` remains as detailed pair-table verifier) |
+| `K28`–`K36` | WP-17.15 / WP-17.16 | `I2`, `I3`, `HA1`–`HA5` | Covered by `I2` + `I3` |
+| `K37`–`K43` | WP-18.4–WP-18.9 | Journey specs (`wp18-4`..`wp18-9`) + `I5` | Behavioural journeys kept; layout/feedback covered by `I1`/`I5` |
+| `K44`–`K54` | WP-18.10 | `I1`, `I2`, `I3`, `I5`, `V35` baselines | Covered by `I1`/`I2`/`I3`/`I5` + pixel baselines |
+| `K55` (Centred dialog, inline file error, height delta) | WP-18.11 (V17) | `I1`, `I5`, `V35` baselines | Covered by `I1`/`I5` + `wp18-11-corrective-audit.spec.ts` |
+| `K56` (Media edit preview, Replace, Remove from entry) | WP-18.11 (V18) | `I3`, `I5`, `V35` baselines | Covered by `I3`/`I5` + journey |
+| `K57` (Decorative Choice trailing indicator, disabled Alt) | WP-18.11 (V19) | `I2`, `I3`, `V35` baselines | Covered by `I2`/`I3` |
+| `K58` (Busy button `aria-busy`, no `disabled`, spinner) | WP-18.11 (V20) | `I5` | Covered by `I5` |
+| `K59` (Toolbar Columns button, distinct source glyph, tooltips) | WP-18.11 (V21) | `I2`, `I3` | Covered by `I2`/`I3` |
+| `K60` (BackLink top-only, import-done StatusLine) | WP-18.11 (V22) | `I1`, `I5` | Covered by `I1`/`I5` |
+| `K61` (Text-button ink-edge alignment `HA5`) | WP-18.11 (V28) | `I2` | Covered by `I2` |
+| `K62` (No static identical statuses, derived Visibility/Structure) | WP-18.11 (V25–V27) | `I4` | Covered by `I4` |
+| `K63` (Storage/Media split, `formatBytes`, Unused Delete only) | WP-18.11 (V24) | `I3`, `I4`, `V35` baselines | Covered by `I3`/`I4` + `wp18-9-storage.spec.ts` |
+| `K64` (Import review confidence, collapsible Edit details, spacing) | WP-18.11 (V27) | `I1`, `I4`, `V35` baselines | Covered by `I1`/`I4` |
+| `K65` (V29 irreversible `text-danger` + `data-consequence`) | WP-18.11 (V29) | `I3`, `contract/buttons.json` | Covered by `I3` |
+| `K66` (Feedback placement: quick-log-error & import-file-errors) | WP-18.11 (V23) | `I5` | Covered by `I5` |
+| `K67` (Public video decoded frame, no spinner) | WP-18.11 (V30) | `V35` baselines + `wp18-4-editor-media.spec.ts` | Covered by `V35` pixel baseline |
+
+## Public Intake Allowlist (`docs/design/contract/public-intake-allowlist.json`)
+
+Five measured public `I1`/`I2` items from WP-18.10 A.10 are explicitly allowlisted (cap: `<= 10`) as the WP-19.1 intake and intentionally untouched in WP-19.0:
+
+1. `pub-i1-heading-to-content-tight`: heading-to-content gap below `S1` floor on public pages.
+2. `pub-i2-meta-indent-offset`: public metadata ink left offset relative to container content edge.
+3. `pub-i2-right-rail-short`: public right rail ends short of container right edge at desktop width.
+4. `pub-i2-nav-edge-inset`: public top navigation uses expressive container inset outside admin grid.
+5. `pub-i1-media-caption-rhythm`: public media/embed blocks use expressive spacing tokens pending WP-19.1 public relations table.

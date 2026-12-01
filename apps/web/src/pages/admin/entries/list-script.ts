@@ -1,10 +1,8 @@
 import { ADMIN_API_CLIENT_SCRIPT } from '../../../lib/admin-api-client.js';
-import { ITEM_CLIENT_SCRIPT } from '../../../primitives/item.js';
 
 export const ENTRIES_LIST_SCRIPT = `<script>
 (function() {
   ${ADMIN_API_CLIENT_SCRIPT}
-  ${ITEM_CLIENT_SCRIPT}
   const stateEl = document.getElementById('entries-filter-state');
   const typeEl = document.getElementById('entries-filter-type');
   const searchEl = document.getElementById('entries-search');

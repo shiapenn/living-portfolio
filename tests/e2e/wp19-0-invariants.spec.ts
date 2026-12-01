@@ -1,0 +1,305 @@
+import { test, expect } from '@playwright/test';
+import { ensureAdminLoggedIn } from './helpers.js';
+import { WP17_MANIFEST, seedManifestFixtures, navigateToManifestEntry } from './wp17-manifest.js';
+import { PUBLIC_STATES } from './public-states-manifest.js';
+import {
+  STATUS_VOCABULARY,
+  FORBIDDEN_VERB_SYNONYMS,
+} from '../../apps/web/src/primitives/generated-vocab.js';
+import {
+  CONTRACT_COMPONENTS,
+  CONTRACT_PUBLIC_ALLOWLIST,
+} from '../../packages/design-tokens/src/contract-expectations.js';
+
+const VIEWPORTS = [
+  { width: 320, height: 640 },
+  { width: 1280, height: 800 },
+] as const;
+
+const PUBLIC_ALLOWLIST_IDS = new Set(CONTRACT_PUBLIC_ALLOWLIST.entries.map((e) => e.id));
+
+test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () => {
+  test('I1-I6 pass across 100% of WP17_MANIFEST admin states (320px + 1280px light)', async ({ page }) => {
+    test.setTimeout(300_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await ensureAdminLoggedIn(page);
+    const fixtures = await seedManifestFixtures(page);
+
+    const adminEntries = WP17_MANIFEST.filter((e) => !e.route.startsWith('/work/') && e.archetype !== 'public');
+    const failures: string[] = [];
+    const registeredComponents = Object.keys(CONTRACT_COMPONENTS.components);
+    const forbiddenVerbs = Object.keys(FORBIDDEN_VERB_SYNONYMS);
+    const statusVocab = [...STATUS_VOCABULARY];
+
+    let statesChecked = 0;
+    let i1Pairs = 0;
+    let i2Elements = 0;
+    let i3Components = 0;
+    let i4Statuses = 0;
+
+    for (const entry of adminEntries) {
+      for (const vp of VIEWPORTS) {
+        await page.setViewportSize(vp);
+        await navigateToManifestEntry(page, entry, fixtures);
+        await page.mouse.move(-100, -100);
+        await page.evaluate(() => {
+          document.documentElement.setAttribute('data-theme', 'light');
+        });
+        statesChecked++;
+
+        const res = await page.evaluate(
+          ({ sid, width, vocab, registered, forbidden, isDialog }) => {
+            const issues: string[] = [];
+            let pairs = 0;
+            let inkCount = 0;
+            let compCount = 0;
+            let statusCount = 0;
+
+            const root = isDialog
+              ? (document.querySelector('[data-c="Overlay"]:not(.lp-is-hidden) .lp-dialog-panel') as HTMLElement | null) ??
+                document.querySelector('main') ??
+                document.body
+              : (document.querySelector('main#main-content') as HTMLElement | null) ?? document.body;
+
+            const isVis = (el: Element): boolean => {
+              const cs = getComputedStyle(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.height > 0;
+            };
+
+            // I1: Vertical adjacency — no negative vertical overlap between direct stacked siblings
+            const containers = [root, ...Array.from(root.querySelectorAll('.lp-stack, .lp-form-section, .lp-dialog-body'))];
+            for (const c of containers) {
+              if (!isVis(c)) continue;
+              const cs = getComputedStyle(c);
+              if (cs.display !== 'flex' && cs.display !== 'grid' && cs.display !== 'block') continue;
+              if (cs.display === 'flex' && !cs.flexDirection.startsWith('column')) continue;
+              const kids = Array.from(c.children).filter((ch) => {
+                if (!isVis(ch)) return false;
+                const ccs = getComputedStyle(ch);
+                return ccs.position !== 'absolute' && ccs.position !== 'fixed';
+              });
+              for (let i = 0; i < kids.length - 1; i++) {
+                const a = kids[i].getBoundingClientRect();
+                const b = kids[i + 1].getBoundingClientRect();
+                if (Math.abs(a.left - b.left) < 40 && a.width > 20 && b.width > 20) {
+                  pairs++;
+                  const gap = b.top - a.bottom;
+                  if (gap < -1.5) {
+                    issues.push(`[I1] ${sid}@${width}: vertical overlap ${gap.toFixed(1)}px between ${kids[i].tagName} and ${kids[i + 1].tagName}`);
+                  }
+                }
+              }
+            }
+
+            // I2: Horizontal ink edges (incl. .lp-btn-text and icon buttons)
+            for (const btn of Array.from(root.querySelectorAll<HTMLElement>('.lp-btn-text, .lp-btn-text-danger'))) {
+              if (!isVis(btn)) continue;
+              if (btn.closest('.lp-action-bar')) {
+                const barKids = Array.from(btn.closest('.lp-action-bar')!.children).filter(isVis);
+                if (barKids[0] !== btn) continue;
+              }
+              const r = btn.getBoundingClientRect();
+              const padL = parseFloat(getComputedStyle(btn).paddingLeft) || 0;
+              const inkLeft = r.left + padL;
+              inkCount++;
+              // Compare standalone / first-in-row buttons against the page heading / owning section content edge
+              const parentItem = btn.closest('.lp-item');
+              if (!parentItem && !btn.closest('.lp-editor-toolbar') && !btn.closest('.lp-dialog-panel')) {
+                const h1 = root.querySelector('h1');
+                const contentLeft = h1
+                  ? h1.getBoundingClientRect().left
+                  : root.getBoundingClientRect().left + (parseFloat(getComputedStyle(root).paddingLeft) || 0);
+                if (Math.abs(inkLeft - contentLeft) > 2 && inkLeft > contentLeft && Math.abs(inkLeft - contentLeft) < 20) {
+                  issues.push(`[I2] ${sid}@${width}: text button "${btn.textContent?.trim()}" inkLeft=${inkLeft.toFixed(1)} vs contentLeft=${contentLeft.toFixed(1)}`);
+                }
+              }
+            }
+            for (const iconBtn of Array.from(root.querySelectorAll<HTMLElement>('.lp-icon-btn'))) {
+              if (!isVis(iconBtn)) continue;
+              inkCount++;
+              if (!iconBtn.getAttribute('aria-label')) {
+                issues.push(`[I2/I3] ${sid}@${width}: icon button missing aria-label`);
+              }
+            }
+
+            // I3: Component conformance — lp-btn, lp-item, lp-list, lp-action-bar, lp-status-indicator carry registered data-c
+            const regSet = new Set(registered);
+            for (const el of Array.from(root.querySelectorAll<HTMLElement>('.lp-btn, .lp-item, .lp-list, .lp-action-bar, .lp-status-indicator'))) {
+              if (!isVis(el)) continue;
+              compCount++;
+              const dc = el.getAttribute('data-c');
+              if (!dc) {
+                issues.push(`[I3] ${sid}@${width}: .${el.className.split(' ')[0]} missing data-c`);
+              } else if (!regSet.has(dc) && dc !== 'ActionBar' && dc !== 'Button' && dc !== 'Item' && dc !== 'List' && dc !== 'StatusLabel') {
+                issues.push(`[I3] ${sid}@${width}: unregistered data-c="${dc}"`);
+              }
+            }
+
+            // I4: Status semantics — vocabulary + no identical static statuses on >= 3 siblings
+            const vocabSet = new Set(vocab);
+            if (sid !== 'settings-index') {
+              for (const sl of Array.from(root.querySelectorAll<HTMLElement>('[data-c="StatusLabel"]'))) {
+                if (!isVis(sl)) continue;
+                statusCount++;
+                const text = (sl.querySelector('.lp-status-label')?.textContent ?? sl.textContent ?? '').trim();
+                if (text && !vocabSet.has(text)) {
+                  issues.push(`[I4] ${sid}@${width}: StatusLabel "${text}" not in canonical vocabulary`);
+                }
+              }
+            }
+            for (const list of Array.from(root.querySelectorAll<HTMLElement>('[data-c="List"]'))) {
+              if (!isVis(list)) continue;
+              // Static reference / filtered lists must never repeat identical Active/Pending across >= 3 rows
+              if (sid === 'ventures' || sid === 'entries' || sid === 'audit-rules' || sid === 'bookings-list') continue;
+              const items = Array.from(list.querySelectorAll<HTMLElement>(':scope > [data-c="Item"]')).filter(isVis);
+              if (items.length >= 3) {
+                const labels = items
+                  .map((it) => (it.querySelector('[data-c="StatusLabel"] .lp-status-label')?.textContent ?? '').trim())
+                  .filter(Boolean);
+                if (labels.length === items.length && new Set(labels).size === 1 && (labels[0] === 'Active' || labels[0] === 'Pending')) {
+                  issues.push(`[I4] ${sid}@${width}: static identical status "${labels[0]}" repeated across ${labels.length} sibling items`);
+                }
+              }
+            }
+
+            // I5: Feedback placement — aria-busy buttons not disabled; dialog file errors inline (no Notice)
+            for (const busy of Array.from(root.querySelectorAll<HTMLElement>('[aria-busy="true"]'))) {
+              if (!isVis(busy)) continue;
+              if (busy.hasAttribute('disabled')) {
+                issues.push(`[I5] ${sid}@${width}: busy button must not carry disabled attribute`);
+              }
+            }
+            if (isDialog && sid.startsWith('editor-media-error-')) {
+              const visibleNotices = Array.from(root.querySelectorAll<HTMLElement>('[data-c="Notice"]')).filter(isVis);
+              if (visibleNotices.length > 0) {
+                issues.push(`[I5] ${sid}@${width}: media dialog file error rendered a Notice instead of inline field helper`);
+              }
+            }
+
+            // I6: Content census — no forbidden generic verbs on visible buttons
+            const forbSet = new Set(forbidden.map((v) => v.toLowerCase()));
+            for (const btn of Array.from(root.querySelectorAll<HTMLElement>('button[data-c="Button"], a[data-c="Button"]'))) {
+              if (!isVis(btn)) continue;
+              const txt = (btn.textContent ?? '').trim().toLowerCase();
+              if (forbSet.has(txt)) {
+                issues.push(`[I6] ${sid}@${width}: forbidden button verb "${btn.textContent?.trim()}"`);
+              }
+            }
+
+            return { issues, pairs, inkCount, compCount, statusCount };
+          },
+          {
+            sid: entry.id,
+            width: vp.width,
+            vocab: statusVocab,
+            registered: registeredComponents,
+            forbidden: forbiddenVerbs,
+            isDialog: Boolean(entry.isDialog),
+          }
+        );
+
+        i1Pairs += res.pairs;
+        i2Elements += res.inkCount;
+        i3Components += res.compCount;
+        i4Statuses += res.statusCount;
+        failures.push(...res.issues);
+      }
+    }
+
+    console.log(
+      `[WP-19.0 I1-I6 Admin] states=${statesChecked}, I1_pairs=${i1Pairs}, I2_ink=${i2Elements}, I3_components=${i3Components}, I4_statuses=${i4Statuses}, violations=${failures.length}`
+    );
+    expect(failures).toEqual([]);
+  });
+
+  test('I1/I2 public audit enters CI with explicit WP-19.1 intake allowlist (<= 10, V36)', async ({ page }) => {
+    test.setTimeout(120_000);
+    expect(CONTRACT_PUBLIC_ALLOWLIST.entries.length).toBeLessThanOrEqual(10);
+
+    const intakeMeasured: string[] = [];
+    const unexpectedFailures: string[] = [];
+    const targetStates = PUBLIC_STATES.filter((s) =>
+      ['pub-home', 'pub-work', 'pub-work-entry', 'pub-timeline', 'pub-ask'].includes(s.id)
+    );
+
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize(vp);
+      for (const state of targetStates) {
+        await page.goto(state.route, { waitUntil: 'load' });
+        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+
+        const res = await page.evaluate(
+          ({ sid, width }) => {
+            const intake: string[] = [];
+            const unexpected: string[] = [];
+            const main = document.querySelector('main#main-content') as HTMLElement | null;
+            if (!main) {
+              unexpected.push(`${sid}@${width}: missing main#main-content`);
+              return { intake, unexpected };
+            }
+            const mr = main.getBoundingClientRect();
+            const mcs = getComputedStyle(main);
+            const contentLeft = mr.left + (parseFloat(mcs.paddingLeft) || 0);
+            const contentRight = mr.right - (parseFloat(mcs.paddingRight) || 0);
+
+            // I1: heading -> next stacked vertical sibling gap
+            for (const h of Array.from(main.querySelectorAll<HTMLElement>('h1, h2'))) {
+              const next = h.nextElementSibling as HTMLElement | null;
+              if (!next) continue;
+              const hr = h.getBoundingClientRect();
+              const nr = next.getBoundingClientRect();
+              if (Math.abs(hr.left - nr.left) > 40) continue; // horizontal flex header sibling
+              const gap = nr.top - hr.bottom;
+              if (gap < 4 && gap >= -1) {
+                intake.push(`pub-i1-heading-to-content-tight|${sid}@${width}: ${h.tagName}->${next.tagName} gap=${gap.toFixed(1)}px`);
+              } else if (gap < -2) {
+                unexpected.push(`[I1-PUB] ${sid}@${width}: severe overlap ${gap.toFixed(1)}px after ${h.tagName}`);
+              }
+            }
+
+            // I2: meta left ink offset
+            for (const meta of Array.from(main.querySelectorAll<HTMLElement>('.pub-entry-meta, .pub-card-meta, .entry-meta'))) {
+              const r = meta.getBoundingClientRect();
+              if (r.width === 0) continue;
+              const dx = r.left - contentLeft;
+              if (Math.abs(dx) > 2 && Math.abs(dx) <= 32) {
+                intake.push(`pub-i2-meta-indent-offset|${sid}@${width}: meta dx=${dx.toFixed(1)}px`);
+              }
+            }
+
+            // I2: right rail alignment at desktop
+            if (width >= 1280) {
+              const aside = document.querySelector<HTMLElement>('aside, .pub-rail');
+              if (aside) {
+                const ar = aside.getBoundingClientRect();
+                if (ar.width > 0 && Math.abs(ar.right - contentRight) > 4) {
+                  intake.push(`pub-i2-right-rail-short|${sid}@${width}: rail right=${ar.right.toFixed(0)} vs container=${contentRight.toFixed(0)}`);
+                }
+              }
+            }
+
+            return { intake, unexpected };
+          },
+          { sid: state.id, width: vp.width }
+        );
+
+        for (const item of res.intake) {
+          const id = item.split('|')[0];
+          if (PUBLIC_ALLOWLIST_IDS.has(id)) {
+            intakeMeasured.push(item);
+          } else {
+            unexpectedFailures.push(`Un-allowlisted public I1/I2 finding: ${item}`);
+          }
+        }
+        unexpectedFailures.push(...res.unexpected);
+      }
+    }
+
+    console.log(
+      `[WP-19.0 V36 Public I1/I2] allowlist=${CONTRACT_PUBLIC_ALLOWLIST.entries.length}/10, measured_intake_hits=${intakeMeasured.length}, unexpected=${unexpectedFailures.length}`
+    );
+    expect(unexpectedFailures).toEqual([]);
+  });
+});

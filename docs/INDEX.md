@@ -203,6 +203,7 @@
 | `A195` | WP-18.9 Settings Storage Module | `active` | [A195-wp-189-settings-storage-module.md](execution-reports/A195-wp-189-settings-storage-module.md) | — |
 | `A196` | WP-18.10 Corrective Slice | `active` | [A196-wp-1810-corrective-slice.md](execution-reports/A196-wp-1810-corrective-slice.md) | — |
 | `A197` | WP-18.11 Corrective Slice | `active` | [A197-wp-1811-corrective-slice.md](execution-reports/A197-wp-1811-corrective-slice.md) | — |
+| `A198` | WP-19.0 Contract-as-Data, Single Renderer, Invariants I1-I6 & Pixel Baselines | `active` | [A198-wp-19-0-contract-invariants-baselines.md](execution-reports/A198-wp-19-0-contract-invariants-baselines.md) | — |
 
 ## Handover Snapshots (Class H)
 
@@ -316,4 +317,5 @@
 | `L065` | Public Media and Consent-Gated Embed Briefs | `active` | [public-media-brief.md](design/public-media-brief.md) | — |
 | `L066` | Admin Component and Variant Ledger (Generated) | `active` | [components.md](design/components.md) | — |
 | `L067` | Public Frame Brief (Deliverable G — Docs Only) | `active` | [public-frame-brief.md](design/public-frame-brief.md) | — |
+| `L068` | Design Invariants & K-Check Mapping | `active` | [invariants-mapping.md](design/invariants-mapping.md) | — |
 

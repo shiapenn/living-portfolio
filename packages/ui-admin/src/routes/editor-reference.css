@@ -350,3 +350,12 @@ a.lp-admin-header-brand {
   flex-wrap: wrap;
   gap: var(--lp-space-stack-label-to-control);
 }
+
+/* Canonical passage role accents & editor fallback tokens (WP-19.0 V33, migrated from retired legacy sheet) */
+.lp-passage-role[data-passage-role="approach"] { border-left-color: var(--lp-color-passage-approach); }
+.lp-passage-role[data-passage-role="friction"] { border-left-color: var(--lp-color-passage-friction); }
+.lp-passage-role[data-passage-role="lesson"] { border-left-color: var(--lp-color-passage-lesson); }
+.lp-passage-role[data-passage-role="neutral"] { border-left-color: var(--lp-color-passage-neutral); }
+.lp-editor-source-fallback { min-height: var(--lp-editor-min-h); }
+.lp-checkbox-indicator { width: var(--lp-size-checkbox-sm); height: var(--lp-size-checkbox-sm); }
+.lp-header-stack { gap: var(--lp-space-stack-header-to-content); }

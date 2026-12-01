@@ -35,14 +35,18 @@ A numeric or consequential control **must** retain its recommended value or oper
 
 Every `StatusLabel` (`data-c="StatusLabel"`) on an entity must come from that entity's closed vocabulary (enforced by census):
 
+<!-- CONTRACT-VOCAB:START -->
 | Entity | Allowed Status Labels |
 | --- | --- |
 | **Booking** (`/admin/bookings`) | `Pending`, `Confirmed`, `Declined`, `Cancelled` |
 | **API Token** (`/admin/settings/account`) | `Active`, `Revoked` |
 | **Answer Rule** (`/admin/audit`) | `Pending`, `Active`, `Discarded` |
-| **Page Revision** (`/admin/pages`) | Newest revision labelled `Current`; older revisions show **no** status |
+| **Page Revision** (`/admin/pages`) | Newest revision labelled `Current`; older revisions show no status |
 | **Media Asset** (`/admin/media`) | `In use`, `Unused` |
 | **Import Triage Item** (`/admin/import`) | `High`, `Medium`, `Low`, `Included`, `Left out` |
+
+Canonical closed status vocabulary (30 terms, source: `docs/design/contract/vocabulary.json`): `Active`, `Idle`, `Pending`, `Connected`, `Error`, `Not set up`, `Accepted`, `Ignored`, `Suggested`, `Latest`, `Paused`, `Draft`, `Public`, `Unlisted`, `Key invalid`, `Unreachable`, `Confirmed`, `Declined`, `Cancelled`, `Discarded`, `Revoked`, `Current`, `In use`, `Unused`, `High`, `Medium`, `Low`, `Included`, `Left out`, `Archived`.
+<!-- CONTRACT-VOCAB:END -->
 
 ## Date & Time Format
 

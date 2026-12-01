@@ -204,6 +204,25 @@ export function evaluateUiGuards({ rootDir = DEFAULT_ROOT, allowlist } = {}) {
         }
       }
     }
+
+    // 8b. V33 Raw control lint: admin pages must emit data-c elements only (no raw button/input/a with lp-* classes outside primitives)
+    if (
+      relPath.startsWith('apps/web/src/pages/admin/') &&
+      relPath !== 'apps/web/src/pages/admin/gallery-canary.ts'
+    ) {
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const rawMatches = line.matchAll(/<(button|input|a)\b([^>]*)>/g);
+        for (const m of rawMatches) {
+          const attrs = m[2];
+          if (/class=["'][^"']*\blp-(?:btn|input|select|textarea|item)\b/.test(attrs) && !/\bdata-c=/.test(attrs)) {
+            errors.push(
+              `[RAW-LP-CONTROL] ${relPath}:${i + 1}: raw <${m[1]}> with lp-* class must emit a registered data-c primitive.`
+            );
+          }
+        }
+      }
+    }
   }
 
   // 9. K4 Design Tokenization Guards (literal values, primitive-tier isolation, token usage)

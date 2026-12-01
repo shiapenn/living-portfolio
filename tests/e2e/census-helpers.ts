@@ -7,6 +7,8 @@ import {
   TYPE_ROLES,
 } from '../../packages/design-tokens/src/index.js';
 import { type StateDefinition, type ThemeMode } from './states-manifest.js';
+import { STATUS_VOCABULARY } from '../../apps/web/src/primitives/generated-vocab.js';
+export { STATUS_VOCABULARY };
 
 export const TOKEN_SPEC = {
   breakpoints: BREAKPOINTS,
@@ -1101,37 +1103,7 @@ export async function checkActionBarI1(page: Page, stateId = ''): Promise<Action
   }, stateId);
 }
 
-export const STATUS_VOCABULARY = [
-  'Active',
-  'Idle',
-  'Pending',
-  'Connected',
-  'Error',
-  'Not set up',
-  'Accepted',
-  'Ignored',
-  'Suggested',
-  'Latest',
-  'Paused',
-  'Draft',
-  'Public',
-  'Unlisted',
-  'Key invalid',
-  'Unreachable',
-  'Confirmed',
-  'Declined',
-  'Cancelled',
-  'Discarded',
-  'Revoked',
-  'Current',
-  'In use',
-  'Unused',
-  'High',
-  'Medium',
-  'Low',
-  'Included',
-  'Left out',
-] as const;
+// STATUS_VOCABULARY re-exported from apps/web/src/primitives/generated-vocab.ts (single source: docs/design/contract/vocabulary.json)
 
 export async function checkStatusVocabularyI5(page: Page, stateId = ''): Promise<string[]> {
   return page.evaluate(
