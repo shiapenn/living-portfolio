@@ -48,7 +48,7 @@
   align-self: center;
   position: sticky;
   bottom: var(--lp-space-stack-field-to-field);
-  z-index: var(--lp-z-sticky);
+  z-index: var(--lp-z-popover);
   display: inline-flex;
   align-items: center;
   gap: var(--lp-space-proximity-1);
@@ -63,6 +63,11 @@
 .lp-format-bar .lp-icon-btn:active {
   transform: scale(0.96);
   transition-duration: var(--lp-motion-duration-fast);
+}
+
+[data-modal-open="true"] .lp-format-bar {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .lp-editor-writing-view,
@@ -119,7 +124,7 @@
   position: absolute;
   top: calc(100% + var(--lp-space-proximity-1));
   left: 0;
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-popover);
   width: min(var(--lp-size-dialog-max-w), calc(100vw - var(--lp-size-control-xs)));
   padding: var(--lp-space-inset-section);
 }
@@ -179,7 +184,7 @@
   top: var(--lp-size-bar-top-height);
   bottom: 0;
   left: 0;
-  z-index: var(--lp-z-popover);
+  z-index: var(--lp-z-drawer);
   width: var(--lp-size-layout-list-col);
   background: var(--surface-overlay);
   padding: var(--lp-space-inset-section) var(--lp-space-inset-panel);
@@ -223,7 +228,7 @@
   position: absolute;
   top: var(--lp-space-stack-section-to-section);
   left: 0;
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-popover);
   --_popover-min-w: calc(var(--lp-space-proximity-5) * 5);
   min-width: var(--_popover-min-w);
   padding: var(--lp-space-inset-item-x);

@@ -56,14 +56,12 @@
   outline-offset: var(--lp-border-focus);
 }
 
-.lp-choice.is-selected,
 .lp-choice:has(.lp-choice-input:checked) {
   border-color: var(--accent);
   background: var(--lp-color-fill-accent-tint-1);
 }
 
-.lp-choice.is-selected:hover:not(.is-disabled),
-.lp-choice:has(.lp-choice-input:checked):hover:not(.is-disabled) {
+.lp-choice:has(.lp-choice-input:checked):hover:not(:has(.lp-choice-input:disabled)) {
   background: var(--lp-color-fill-accent-tint-2);
 }
 
@@ -106,7 +104,6 @@
   flex-shrink: 0;
 }
 
-.lp-choice.is-selected .lp-choice-check,
 .lp-choice:has(.lp-choice-input:checked) .lp-choice-check {
   opacity: 1;
   transform: scale(1);
@@ -123,7 +120,6 @@
   transition: border-color var(--lp-motion-duration-base) var(--lp-motion-easing-out), background-color var(--lp-motion-duration-base) var(--lp-motion-easing-out);
 }
 
-.lp-choice.is-selected .lp-choice-radio-dot,
 .lp-choice:has(.lp-choice-input:checked) .lp-choice-radio-dot {
   border-color: var(--accent);
   background: var(--accent);

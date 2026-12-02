@@ -184,7 +184,8 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     // Shared ProviderFlow with Local only default and 4 provider choice cards
     const step3Flow = sharedPage.locator('#setup-provider-flow-root');
     await expect(step3Flow).toBeVisible();
-    await expect(step3Flow.locator('input[name="provider"][value="local"]')).toBeChecked();
+    // WP-18.13d V70/K91: Step 3 Providers preselects nothing on initial load
+    await expect(step3Flow.locator('input[name="provider"]:checked')).toHaveCount(0);
     await expect(step3Flow.locator('input[name="provider"]')).toHaveCount(4);
 
     // Start a local stub provider HTTP server so real adapter verification (WP-18.13b V68) succeeds without external internet
@@ -516,6 +517,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     await page.goto('/admin/entries/new');
 
     const statusLine = page.locator('#ref-status-line');
+    const dangerToast = page.locator('[data-c="toast"][data-tone="danger"]');
     const titleInput = page.locator('#ref-field-title');
     const saveBtn = page.locator('#ref-btn-save');
     await expect(saveBtn).toBeVisible();
@@ -523,7 +525,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     // Mark entry dirty so clicking Save triggers a network call
     await titleInput.fill('Error Recovery Probe Entry');
 
-    // 1. Forced 401: session expired recovery message shown, success message suppressed
+    // 1. Forced 401: session expired recovery message shown in danger Toast (V65/V88), success message suppressed
     await page.route(/\/api\/entries/, (route) =>
       route.fulfill({
         status: 401,
@@ -532,12 +534,12 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
       })
     );
     await saveBtn.click();
-    await expect(statusLine).toContainText('Your session has expired');
+    await expect(dangerToast.last()).toContainText('Your session has expired');
     await expect(statusLine).not.toContainText('Saved');
 
     await page.unroute(/\/api\/entries/);
 
-    // 2. Forced 403: CSRF security check failure recovery message shown (V69/K78), success message suppressed
+    // 2. Forced 403: CSRF security check failure recovery message shown in danger Toast (V69/K78, V65/V88), success message suppressed
     await page.route(/\/api\/entries/, (route) =>
       route.fulfill({
         status: 403,
@@ -546,7 +548,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
       })
     );
     await saveBtn.click();
-    await expect(statusLine).toContainText('Your security token expired');
+    await expect(dangerToast.last()).toContainText('Your security token expired');
     await expect(statusLine).not.toContainText('Saved');
 
     await page.unroute(/\/api\/entries/);
@@ -560,7 +562,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
       })
     );
     await saveBtn.click();
-    await expect(statusLine).toContainText('Wait a moment and try again.');
+    await expect(dangerToast.last()).toContainText('Wait a moment and try again.');
     await expect(statusLine).not.toContainText('Saved');
 
     await page.unroute(/\/api\/entries/);

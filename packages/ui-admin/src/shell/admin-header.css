@@ -107,7 +107,7 @@
 .lp-staging-banner {
   position:sticky;
   top: 0;
-  z-index: var(--lp-z-toast);
+  z-index: var(--lp-z-sticky);
   display: flex;
   justify-content: center;
   padding: var(--lp-space-inset-item-x) var(--lp-space-inset-section);

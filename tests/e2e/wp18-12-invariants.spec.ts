@@ -146,10 +146,13 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
         const focusables = Array.from(
           body.querySelectorAll<HTMLElement>('input:not([type="hidden"]):not(.lp-sr-only), textarea, select, button, a[href]')
         );
+        const footerRect = footer ? footer.getBoundingClientRect() : null;
         for (const el of focusables) {
           const cs = getComputedStyle(el);
           if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-          const r = el.getBoundingClientRect();
+          // V81: Measure visible Choice label instead of visually hidden 16px input
+          const measureEl = el.classList.contains('lp-choice-input') ? (el.closest<HTMLElement>('.lp-choice') ?? el) : el;
+          const r = measureEl.getBoundingClientRect();
           if (r.width === 0 || r.height === 0) continue;
           const clippedBottom = r.bottom > bodyRect.bottom + 1 || r.bottom > window.innerHeight + 1;
           const clippedTop = r.top < bodyRect.top - 1;
@@ -157,6 +160,19 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
             errs.push(
               `[I8] ${sid}@320x568: focusable #${el.id || el.tagName} clipped (top=${r.top.toFixed(0)}, bottom=${r.bottom.toFixed(0)}, bodyBottom=${bodyRect.bottom.toFixed(0)}, vh=${window.innerHeight}) without scroll affordance`
             );
+          }
+          // V81: If scrolled to bottom, control must not be occluded by sticky footer
+          if (isScrollable && footerRect) {
+            const origScroll = body.scrollTop;
+            body.scrollTop = body.scrollHeight;
+            const afterRect = measureEl.getBoundingClientRect();
+            const afterFooter = footer!.getBoundingClientRect();
+            body.scrollTop = origScroll;
+            if (afterRect.bottom > afterFooter.top + 1 && afterRect.top < afterFooter.bottom) {
+              errs.push(
+                `[I8-OCCLUDED] ${sid}@320x568: control #${el.id || el.tagName} bottom=${afterRect.bottom.toFixed(0)} occluded by sticky footer top=${afterFooter.top.toFixed(0)} after scroll`
+              );
+            }
           }
         }
         // Also check footer itself is fully within viewport (never pushed off-screen)
@@ -316,6 +332,10 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
       if (Math.abs(gStatusMeta - 4) > 1) errs.push(`[K71] status->meta=${gStatusMeta}px (expected 4px S1)`);
       if (Math.abs(gMetaExcerpt - 8) > 1) errs.push(`[K71] meta->excerpt=${gMetaExcerpt}px (expected 8px S2)`);
       if (Math.abs(gExcerptActions - 16) > 1) errs.push(`[K71] excerpt->ActionBar=${gExcerptActions}px (expected 16px S3)`);
+      // V81 / K98 / I13: Horizontal relation — stacked status left edge == title/content edge (+/-1px)
+      if (Math.abs(rs.left - rt.left) > 1) {
+        errs.push(`[K71-H] stacked status left=${rs.left.toFixed(1)}px != title left=${rt.left.toFixed(1)}px`);
+      }
 
       const actionLabels = Array.from(actionBar.querySelectorAll('button')).map((b) => (b.textContent ?? '').trim());
       if (actionLabels.join('|') !== 'Include|Leave out|Edit details') {

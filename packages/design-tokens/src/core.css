@@ -4,8 +4,9 @@
   --lp-core-z-raised: 100;
   --lp-core-z-sticky: 200;
   --lp-core-z-overlay: 300;
-  --lp-core-z-popover: 400;
-  --lp-core-z-modal: 500;
-  --lp-core-z-toast: 600;
+  --lp-core-z-drawer: 400;
+  --lp-core-z-popover: 500;
+  --lp-core-z-modal: 600;
+  --lp-core-z-toast: 700;
   --lp-core-z-skip: 1000;
 }

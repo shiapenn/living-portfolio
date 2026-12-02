@@ -25,6 +25,13 @@ export const SETUP_SCRIPT_PART_1 = `
                 method: 'PATCH',
                 body: JSON.stringify({ preset: preset, publicAddress: publicAddress })
               });
+            } else if (stepNum === 3) {
+              const provEl = document.querySelector('input[name="provider"]:checked');
+              const statusEl = document.getElementById('setup-provider-status');
+              if (!provEl && statusEl) {
+                statusEl.textContent = 'Not set';
+                statusEl.hidden = false;
+              }
             } else if (stepNum === 4) {
               const channel = (document.getElementById('setup-notification-channel') || {}).value || 'ntfy';
               const target = (document.getElementById('setup-notification-target') || {}).value || '';
@@ -43,7 +50,7 @@ export const SETUP_SCRIPT_PART_1 = `
               });
             } else if (stepNum === 6) {
               const themeEl = document.querySelector('input[name="theme-preset"]:checked');
-              const preset = themeEl ? themeEl.value : 'editorial-classic';
+              const preset = themeEl ? themeEl.value : 'Not set';
               await apiClient('/api/settings/theme', {
                 method: 'PATCH',
                 body: JSON.stringify({ preset: preset })
@@ -107,17 +114,10 @@ export const SETUP_SCRIPT_PART_1 = `
                 if (ageInput) ageInput.value = data.backups.agePublicKey;
               }
             }
-            if (data.themePreset) {
+            if (data.themePreset && data.themePreset !== 'Not set') {
               const tr = document.querySelector('input[name="theme-preset"][value="' + data.themePreset + '"]');
               if (tr) {
                 tr.checked = true;
-                document.querySelectorAll('.theme-card').forEach(function(card) {
-                  card.classList.remove('is-selected');
-                });
-                const parentLabel = tr.closest('.theme-card');
-                if (parentLabel) {
-                  parentLabel.classList.add('is-selected');
-                }
               }
             }
           } catch (_) {}
@@ -164,13 +164,6 @@ export const SETUP_SCRIPT_PART_1 = `
 
         document.querySelectorAll('input[name="theme-preset"]').forEach(function(radio) {
           radio.addEventListener('change', function() {
-            document.querySelectorAll('.theme-card').forEach(function(card) {
-              card.classList.remove('is-selected');
-            });
-            const parentLabel = radio.closest('.theme-card');
-            if (parentLabel) {
-              parentLabel.classList.add('is-selected');
-            }
             saveStep(6);
           });
         });

@@ -22,8 +22,8 @@ export type {
 } from '../primitives/index.js';
 export * from './entry-card.js';
 export * from './slots.js';
-export { renderPageNotice, renderStatusLine } from './feedback.js';
-export type { NoticeTone, PageNoticeProps, StatusLineProps } from './feedback.js';
+export { renderPageNotice, renderStatusLine, renderToast, renderToastRegion } from './feedback.js';
+export type { NoticeTone, PageNoticeProps, StatusLineProps, ToastProps, ToastTone } from './feedback.js';
 export {
   renderDialog,
   renderDrawer,

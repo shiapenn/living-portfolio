@@ -5,9 +5,9 @@
 | Source | `packages/design-tokens/packs/admin.json` |
 | Naming | `--lp-<category>-<role>[-<variant>][-<state>]` |
 | Version | `3.0.0` |
-| Primitive | 205 |
+| Primitive | 206 |
 | Semantic (per theme) | 66 |
-| Component | 136 |
+| Component | 139 |
 | Responsive | 2 |
 
 ## Breakpoints
@@ -207,6 +207,8 @@
 | `--lp-size-layout-dashboard-max` | `960px` |
 | `--lp-size-layout-max` | `1200px` |
 | `--lp-size-btn-item-min` | `96px` |
+| `--lp-size-btn-text-min-h` | `32px` |
+| `--lp-size-toast-max-w` | `360px` |
 | `--lp-size-btn-action-min` | `160px` |
 | `--lp-size-btn-action-max` | `240px` |
 | `--lp-measure-reading` | `68ch` |
@@ -229,9 +231,10 @@
 | `--lp-z-raised` | `100` |
 | `--lp-z-sticky` | `200` |
 | `--lp-z-overlay` | `300` |
-| `--lp-z-popover` | `400` |
-| `--lp-z-modal` | `500` |
-| `--lp-z-toast` | `600` |
+| `--lp-z-drawer` | `400` |
+| `--lp-z-popover` | `500` |
+| `--lp-z-modal` | `600` |
+| `--lp-z-toast` | `700` |
 | `--lp-z-skip` | `1000` |
 | `--lp-motion-duration-0` | `0ms` |
 | `--lp-motion-duration-fast` | `80ms` |
@@ -274,6 +277,8 @@
 
 | Token | Alias Of | Reason |
 | --- | --- | --- |
+| `size.btn-text-min-h` | `size.control-xs` | V66 semantic min-height token for text-button hit boxes (32px desktop; 44px at pointer: coarse) |
+| `size.toast-max-w` | `size.editor-canvas-min-h` | V88 semantic max-width token (360px) for stacked Toast notifications |
 | `color.surface.subtle` | `color.surface.overlay` | Surface alias for recessed subtle panels on L1 |
 | `space.inline.segment` | `space.proximity.1` | D-L4 inline relation: segmented control gap |
 | `space.inset.track` | `space.proximity.1` | D-L4 inset relation: segmented track padding |

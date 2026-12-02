@@ -126,7 +126,8 @@ describe('WP-16.C C1 D-COMP Primitives', () => {
     expect(card).toContain('role="radiogroup"');
     expect(card).toContain('class="lp-choice-input"');
     expect(card).toContain('lp-choice-card-title');
-    expect(card).toContain('is-selected');
+    expect(card).toContain('checked');
+    expect(card).not.toContain('is-selected');
   });
 
   it('renders Tabs as tablist for <=4 tabs and Select for >=5 tabs, plus Stepper', () => {

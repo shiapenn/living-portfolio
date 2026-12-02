@@ -245,7 +245,7 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-drawer);
   background: var(--surface-l1);
   border-right: var(--lp-border-hairline) solid var(--border-subtle);
   transition: transform var(--lp-motion-duration-slow) var(--lp-motion-easing-standard);

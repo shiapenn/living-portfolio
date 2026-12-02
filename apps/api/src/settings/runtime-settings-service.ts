@@ -60,7 +60,7 @@ export function buildEnvSeedState(cfg: AppConfig, setupCompleted: boolean): Runt
     blockAiCrawlers: false,
     federationEnabled: false,
     theme: structuredClone(DEFAULT_STRATA_THEME),
-    selectedThemePreset: 'editorial-classic',
+    selectedThemePreset: '',
     appearanceV2: {
       admin: { ...DEFAULT_ADMIN_THEME_PACK, accent: { ...DEFAULT_ADMIN_THEME_PACK.accent } },
       public: { ...DEFAULT_PUBLIC_THEME_PACK, accent: { ...DEFAULT_PUBLIC_THEME_PACK.accent } },

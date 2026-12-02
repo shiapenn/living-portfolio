@@ -130,15 +130,7 @@ export const IMPORT_SCRIPT = `
           });
         }
 
-        // Keep Choice radio card selected state synced
-        document.querySelectorAll('input[name="import_plan_tier"]').forEach(function(radio) {
-          radio.addEventListener('change', function() {
-            document.querySelectorAll('#import-plan-choice .lp-choice').forEach(function(lbl) {
-              const inp = lbl.querySelector('input');
-              lbl.classList.toggle('is-selected', Boolean(inp && inp.checked));
-            });
-          });
-        });
+        // V70: Choice visual state is driven solely by :has(:checked) — no .is-selected toggle needed
 
         document.getElementById('btn-proceed-triage')?.addEventListener('click', function() {
           selectedIndex = 0;

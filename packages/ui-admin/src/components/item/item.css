@@ -522,6 +522,7 @@ a.lp-item:active::after,
 
 .lp-item-review .lp-item-status {
   width: auto;
+  margin-inline-start: 0;
   justify-self: start;
   justify-content: flex-start;
 }

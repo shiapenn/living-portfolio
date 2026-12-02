@@ -196,7 +196,7 @@ a.lp-admin-header-brand {
   position: absolute;
   right: 0;
   top: calc(100% + var(--lp-space-proximity-1));
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-popover);
 }
 
 .lp-empty-dismiss {

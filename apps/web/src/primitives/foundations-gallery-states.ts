@@ -54,7 +54,7 @@ export function renderStateMatrixSection(): string {
         <div class="lp-state-matrix-row">
           <div class="lp-choice"><span class="lp-choice-card-title">Default</span></div>
           <div class="lp-choice lp-state-hover"><span class="lp-choice-card-title">Hover</span></div>
-          <div class="lp-choice is-selected"><span class="lp-choice-card-title">Selected</span></div>
+          <label class="lp-choice"><input type="radio" class="lp-choice-input" checked disabled /><span class="lp-choice-card-title">Selected</span></label>
           <div class="lp-choice lp-state-focus"><span class="lp-choice-card-title">Focus</span></div>
           <div class="lp-choice is-disabled"><span class="lp-choice-card-title">Disabled</span></div>
         </div>

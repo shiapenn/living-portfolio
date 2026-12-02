@@ -55,7 +55,7 @@ export const PROVIDERS_CATALOG: readonly ProviderMeta[] = [
 
 export interface ProviderFlowProps {
   step: 1 | 2 | 3;
-  selectedProvider: ProviderId;
+  selectedProvider?: ProviderId | '';
   selectedModel?: string;
   errorMessage?: string;
   stepPrefix?: string;
@@ -90,7 +90,7 @@ export function renderProviderFlow(props: ProviderFlowProps): string {
       value: p.id,
       label: p.label,
       description: `${p.description} ${p.dataNote}`,
-      checked: p.id === props.selectedProvider,
+      checked: Boolean(props.selectedProvider && p.id === props.selectedProvider),
     }));
     const choiceHtml = renderChoiceGroup({
       id: 'lp-provider-choice',
@@ -100,7 +100,7 @@ export function renderProviderFlow(props: ProviderFlowProps): string {
       options,
     });
     const actionsHtml =
-      props.hidePrimaryWhenLocal && props.selectedProvider === 'local'
+      props.hidePrimaryWhenLocal && (!props.selectedProvider || props.selectedProvider === 'local')
         ? ''
         : renderActionBar({
             level: 'page',

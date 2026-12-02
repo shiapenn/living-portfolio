@@ -94,22 +94,22 @@ export function restoreDraftBuffer(): boolean {
 
     setIsDirty(true);
 
-    // Show restore notice
-    const notice = document.getElementById('draft-restore-notice');
-    if (notice) {
-      notice.style.display = 'flex';
-      notice.innerHTML =
-        `<span>Restored unsaved draft from local buffer.</span>` +
-        `<button type="button" class="btn btn-secondary pub-ml-sm" id="btn-discard-draft-buffer">Discard</button>`;
-      const discardBtn = document.getElementById('btn-discard-draft-buffer');
-      if (discardBtn) {
-        discardBtn.addEventListener('click', () => {
+    // Show restore toast (V65/V88)
+    const winShowToast = (window as any).showToast;
+    if (typeof winShowToast === 'function') {
+      winShowToast({
+        id: 'draft-restore-toast',
+        message: 'Restored unsaved draft from local buffer.',
+        tone: 'neutral',
+        actionLabel: 'Discard',
+        actionId: 'btn-discard-draft-buffer',
+        onAction: () => {
           clearDraftBuffer();
           if (titleInput) titleInput.value = '';
           if (slugInput) slugInput.value = '';
           if (bodyInput) bodyInput.value = '';
-        });
-      }
+        },
+      });
     }
 
     return true;

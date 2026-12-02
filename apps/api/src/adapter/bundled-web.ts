@@ -55,7 +55,7 @@ export function mountBundledWeb(
   // Admin UI routes with authentication
   if (auth) {
     app.get('/admin/setup', (c) => {
-      if (runtimeState?.setupWizardCompleted || (auth.isSetupCompleted() && !auth.isAdminAuthenticated(c).authenticated)) {
+      if (!auth.isAdminAuthenticated(c).authenticated && (runtimeState?.setupWizardCompleted || auth.isSetupCompleted())) {
         return c.redirect('/admin/login', 302);
       }
       return c.html(renderAdminSetupPage());

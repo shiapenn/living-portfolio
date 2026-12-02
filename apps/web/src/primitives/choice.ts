@@ -49,7 +49,6 @@ export function renderChoiceGroup(props: ChoiceGroupProps): string {
       const stateClasses = [
         'lp-choice',
         `lp-choice-${variant}`,
-        opt.checked ? 'is-selected' : '',
         opt.disabled ? 'is-disabled' : '',
       ]
         .filter(Boolean)

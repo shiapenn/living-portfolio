@@ -26,6 +26,7 @@
     "Overlay": { "variants": ["dialog", "drawer", "menu"], "requiredAttrs": ["data-c"] },
     "StatusLabel": { "variants": ["neutral", "ok", "warn", "danger", "info", "action"], "requiredAttrs": ["data-c", "data-purpose"] },
     "StatusLine": { "variants": ["neutral", "ok", "danger"], "requiredAttrs": ["data-c"] },
+    "toast": { "variants": ["neutral", "success", "danger"], "requiredAttrs": ["data-c", "data-tone", "role"] },
     "Notice": { "variants": ["info", "warn", "danger", "ok"], "requiredAttrs": ["data-c"] },
     "FormSection": { "variants": ["default"], "requiredAttrs": ["data-c"] },
     "BackLink": { "variants": ["default"], "requiredAttrs": ["data-c"] },

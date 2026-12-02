@@ -4,8 +4,29 @@
   "variants": {
     "primary": { "class": "lp-btn-primary", "maxPerContext": 1, "description": "Single primary commitment per screen or dialog" },
     "secondary": { "class": "lp-btn-secondary", "description": "Standard non-primary action with visible border" },
-    "text": { "class": "lp-btn-text", "inkEdgeAligned": true, "outwardBleedToken": "--lp-space-inset-item-x", "description": "Low-emphasis inline or row action; ink flush on contentLeft" },
-    "text-danger": { "class": "lp-btn-text-danger", "inkEdgeAligned": true, "requiresIrreversible": true, "description": "Destructive text action; requires data-consequence='irreversible' and confirmation dialog (V29)" },
+    "text": {
+      "class": "lp-btn-text",
+      "inkEdgeAligned": true,
+      "outwardBleedToken": "--lp-space-inset-item-x",
+      "minHeightToken": "--lp-size-btn-text-min-h",
+      "coarseMinHeightToken": "--lp-size-target-min",
+      "paddingInlineToken": "--lp-space-inset-item-x",
+      "hoverFillToken": "--lp-color-fill-neutral-tint-2",
+      "gapToken": "--lp-space-inline-button-button",
+      "description": "Low-emphasis inline or row action; ink flush on contentLeft with 32px (44px coarse) hit box and tonal hover fill (V66)"
+    },
+    "text-danger": {
+      "class": "lp-btn-text-danger",
+      "inkEdgeAligned": true,
+      "outwardBleedToken": "--lp-space-inset-item-x",
+      "minHeightToken": "--lp-size-btn-text-min-h",
+      "coarseMinHeightToken": "--lp-size-target-min",
+      "paddingInlineToken": "--lp-space-inset-item-x",
+      "hoverFillToken": "--lp-color-role-danger-surface",
+      "gapToken": "--lp-space-inline-button-button",
+      "requiresIrreversible": true,
+      "description": "Destructive text action; requires data-consequence='irreversible' and confirmation dialog (V29, V66)"
+    },
     "quiet": { "class": "lp-btn-quiet", "description": "Subtle chrome/menu trigger" },
     "icon": { "class": "lp-icon-btn", "requiresAriaLabel": true, "description": "Icon-only toolbar/chrome button with aria-label and tooltip" }
   },

@@ -429,7 +429,7 @@ items:
       by: L
       block: "2026-12-02"
     acceptance: "V55/V70 Choice logic (:has(:checked) only, no .is-selected), V65/V88 Toast component (inserted, undo, draft restored, async failures; stacked; bottom-right >=1024, top-centre below), V66 text-button hit box and hover, V72 z-ladder tokens, media dialog layering and error stacking under field, empty-state button specificity, import-review status alignment, V81 check hardening, K90-K100 & I12-I13 green, contact sheets zip delivered"
-    status: ready
+    status: done
 
   - id: WP-18.13e
     title: Setup and Import journeys (V56, V57 single-page setup, V58, owner-name field, Step 4 dead control removed, V77, Import secondary action on Entries)

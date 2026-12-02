@@ -165,6 +165,8 @@
   --lp-size-layout-dashboard-max: 960px;
   --lp-size-layout-max: 1200px;
   --lp-size-btn-item-min: 96px;
+  --lp-size-btn-text-min-h: 32px;
+  --lp-size-toast-max-w: 360px;
   --lp-size-btn-action-min: 160px;
   --lp-size-btn-action-max: 240px;
   --lp-measure-reading: 68ch;
@@ -187,9 +189,10 @@
   --lp-z-raised: 100;
   --lp-z-sticky: 200;
   --lp-z-overlay: 300;
-  --lp-z-popover: 400;
-  --lp-z-modal: 500;
-  --lp-z-toast: 600;
+  --lp-z-drawer: 400;
+  --lp-z-popover: 500;
+  --lp-z-modal: 600;
+  --lp-z-toast: 700;
   --lp-z-skip: 1000;
   --lp-motion-duration-0: 0ms;
   --lp-motion-duration-fast: 80ms;

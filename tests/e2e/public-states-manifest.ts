@@ -23,7 +23,7 @@ export interface PublicStateDefinition {
 export const PUBLIC_STATES: readonly PublicStateDefinition[] = [
   { id: 'pub-home', route: '/', markerSelector: 'main#main-content' },
   { id: 'pub-work', route: '/work', markerSelector: 'main#main-content' },
-  { id: 'pub-work-entry', route: '/work/redis-distributed-locks-2021', markerSelector: 'article', checkReadingMeasure: true },
+  { id: 'pub-work-entry', route: '/work/redis-distributed-locks-2021?view=article', markerSelector: 'article', checkReadingMeasure: true },
   { id: 'pub-work-entry-structured', route: '/work/redis-distributed-locks-2021?view=structured', markerSelector: 'article', checkReadingMeasure: true },
   { id: 'pub-work-entry-zh', route: '/work/redis-distributed-locks-2021?lang=zh', markerSelector: 'section[lang="zh"]', checkReadingMeasure: true },
   { id: 'pub-writing', route: '/writing', markerSelector: 'main#main-content' },

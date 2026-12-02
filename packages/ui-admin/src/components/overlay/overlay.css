@@ -2,7 +2,15 @@
 .lp-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-drawer);
+}
+
+.lp-overlay-actions {
+  z-index: var(--lp-z-popover);
+}
+
+.lp-overlay-dialog {
+  z-index: var(--lp-z-modal);
 }
 
 .lp-overlay[hidden] {
@@ -75,6 +83,7 @@
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
+  padding-bottom: var(--lp-space-proximity-4);
 }
 
 .lp-overlay-dialog .lp-overlay-footer {

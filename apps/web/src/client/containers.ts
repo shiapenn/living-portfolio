@@ -35,8 +35,22 @@ export function attachModalController(modalEl: HTMLElement, hooks?: ModalHooks):
   let resizeObserver: ResizeObserver | null = null;
   let mutationObserver: MutationObserver | null = null;
 
+  const syncModalOpenState = () => {
+    const anyOpen = Boolean(
+      document.querySelector(
+        '.lp-modal-backdrop:not([hidden]), .lp-overlay-dialog:not([hidden]), [role="dialog"]:not([hidden])'
+      )
+    );
+    if (anyOpen) {
+      document.documentElement.setAttribute('data-modal-open', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-modal-open');
+    }
+  };
+
   const close = () => {
     modalEl.setAttribute('hidden', '');
+    syncModalOpenState();
     document.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('resize', syncScrollAffordance);
     resizeObserver?.disconnect();
@@ -74,6 +88,7 @@ export function attachModalController(modalEl: HTMLElement, hooks?: ModalHooks):
     lastTrigger = triggerEl ?? (document.activeElement as HTMLElement | null);
     hooks?.onOpen?.();
     modalEl.removeAttribute('hidden');
+    syncModalOpenState();
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', syncScrollAffordance);
     const body = modalEl.querySelector<HTMLElement>('.lp-dialog-body');

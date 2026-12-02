@@ -47,7 +47,7 @@
       "component": "Choice",
       "variant": "selected / trailing indicator",
       "purpose": "Unified full-width radio/checkbox choice surface with label on the inner content edge and selection indicator trailing on the right.",
-      "anatomy": "label.lp-choice.is-selected > input.lp-choice-input + (.lp-choice-card-body | .lp-choice-btn-label) + (.lp-choice-check | .lp-choice-radio-dot)",
+      "anatomy": "label.lp-choice > input.lp-choice-input:checked + (.lp-choice-card-body | .lp-choice-btn-label) + (.lp-choice-check | .lp-choice-radio-dot)",
       "tokens": ["--accent", "--lp-color-fill-accent-tint-1", "--lp-space-inset-item-y", "--lp-space-inset-section", "--lp-size-target-min"],
       "relations": ["width = container width", "label.left = choice.left + paddingLeft (0 leading slot)", "indicator trailing right"],
       "do": "Use the same trailing-indicator layout across all single and multi-select Choices.",
@@ -137,27 +137,40 @@
       "id": "public-panel",
       "component": "Panel",
       "variant": "timeline | ask",
-      "purpose": "Retractable public side panel (Time rail on left, Conversation panel on right) that pushes Story at >= 1024px (both open >= 1280px, one at a time 1024-1279px) and overlays with scrim, focus trap, and Esc close below 1024px.",
+      "purpose": "Retractable public side panel (Time rail on left, Conversation panel on right) that pushes Story at desktop (both open at wide desktop, one at a time at standard desktop) and overlays with scrim, focus trap, and Esc close below desktop.",
       "anatomy": "aside[data-c='Panel'][data-panel='timeline|ask'].pub-side-panel > .pub-side-panel-header(h2 + button.pub-icon-btn) + .pub-side-panel-body",
       "tokens": ["--pub-size-rail-open", "--pub-size-panel-open", "--pub-motion-duration-panel", "--pub-color-surface-paper", "--pub-color-border-rule"],
-      "relations": ["push transition 160ms (0ms under reduced motion)", "Conversation panel z-index above Time rail and Story in overlay mode"],
+      "relations": ["push transition uses --pub-motion-duration-panel (zero under reduced motion)", "Conversation panel z-index above Time rail and Story in overlay mode"],
       "do": "Progressively enhance real <a href='/timeline'> / <a href='/ask'> header triggers; keep both collapsed by default on initial load.",
       "dont": "Never shift layout on initial load or invent new Timeline/Ask features beyond the existing routes.",
       "exampleStateId": "public-timeline-open",
-      "useSites": ["Public shell (all public pages)"]
+      "useSites": ["Public shell — index pages (/, /work, /writing, /build)", "Public shell — reading & detail pages (/work/:slug, /about)"]
     },
     {
       "id": "public-menu-sheet",
       "component": "MenuSheet",
       "variant": "default",
-      "purpose": "Compact (< 768px) public destination sheet listing About, Work, Writing, Build, Book, and RSS with focus trap, Esc dismissal, and focus return.",
+      "purpose": "Compact public destination sheet listing About, Work, Writing, Build, Book, and RSS with focus trap, Esc dismissal, and focus return.",
       "anatomy": "div[data-c='MenuSheet'].pub-menu-sheet > .pub-menu-sheet-scrim + nav.pub-menu-sheet-panel",
       "tokens": ["--pub-color-surface-canvas", "--pub-color-border-rule", "--pub-space-page-margin-compact", "--pub-size-icon-btn"],
       "relations": ["opens from compact header menu icon button", "returns focus to menu trigger on Esc or backdrop close"],
       "do": "Use standard destination links (never tabs) inside the sheet.",
       "dont": "Never include Timeline or Ask inside the compact menu sheet (they have dedicated leading/trailing icon triggers).",
       "exampleStateId": "public-menu-open",
-      "useSites": ["Public shell (< 768px compact viewports)"]
+      "useSites": ["Public shell compact index pages", "Public shell compact entry detail pages"]
+    },
+    {
+      "id": "toast-feedback",
+      "component": "toast",
+      "variant": "neutral | success | danger",
+      "purpose": "Transient action feedback (Inserted, No changes to save, Undo, Draft restored, and async action failures) in a stacked, de-duplicated viewport region without shifting page layout (V65, V88).",
+      "anatomy": "div.lp-toast-region > div[data-c='toast'][data-tone='neutral|success|danger'][role='status|alert'].lp-toast > .lp-toast-message + .lp-toast-actions(Button[text]?, close)",
+      "tokens": ["--lp-z-toast", "--lp-size-toast-max-w", "--lp-space-proximity-4", "--lp-space-proximity-3", "--lp-motion-duration-base", "--lp-motion-duration-fast"],
+      "relations": ["region offset S4; width min(--lp-size-toast-max-w, 100vw - 2*S3)", "bottom-right at desktop breakpoint, top-centre below", "max 3 stacked, de-duplicated, 6s auto-dismiss paused on hover/focus (danger persistent)"],
+      "do": "Route button-initiated confirmations, undoable removals, draft-restored notices, and async failures through showToast() / renderToast().",
+      "dont": "Never inject raw HTML into #ref-status-line or route field validation errors to a Toast.",
+      "exampleStateId": "toast-stack",
+      "useSites": ["/admin/entries/:id (No changes to save, Entry unlisted Undo, Image removed Undo, Media Inserted, Draft restored Discard)", "/admin/settings/* & /admin/media (Async action failures)"]
     }
   ]
 }
