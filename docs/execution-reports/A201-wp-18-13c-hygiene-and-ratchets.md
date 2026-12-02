@@ -6,7 +6,7 @@
 | Date | 2026-12-02 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.13c` |
-| Evidence SHA | `f837436b0be3e330c8a2e0a4bee294fd3ecbd684` |
+| Evidence SHA | `95189a9ebda508f280d1980c5417735ad486af8f` |
 | CI run | Pending PR creation (local `pnpm test` 23/23 packages 421/421 API tests green, `pnpm verify:fast` green in 10.6s, K84–K89 + V83/I11 self-tests 6/6 failed on `2512a91` canary and 6/6 passed on HEAD) |
 
 ---
@@ -26,7 +26,7 @@ Delivered `WP-18.13c` (hygiene and ratchets; zero markup, CSS, or `packages/ui-*
 - `2512a91` canary worktree (`wp18-13c-hygiene.conformance.test.ts`): **6 failed (6)** (`K84` 7 `[RAW-CSRF]` hits, `K85` `/work` brand mismatch, `K86` `No unblocked backlog items`, `K87`, `K89`, V83/I11 self-tests).
 - HEAD (`wp18-13c-hygiene.conformance.test.ts`): **6 passed (6)**.
 - `K83` reverse-order (`auth.spec.ts` -> `baselines-linux.spec.ts`, `--workers=1`): **20 passed, 1 skipped (darwin pixel skip)** with `[V84 Global Teardown] Runtime settings match environment seed (0 leaked diffs)`.
-- `I10` dead controls ratchet: **36 offenders** recorded in `docs/design/i10-dead-controls-baseline.json` (not fixed here).
+- `I10` dead controls ratchet: **28 offenders** recorded in `docs/design/i10-dead-controls-baseline.json` (not fixed here).
 - `I11` form/data literals ratchet: **27 offenders** recorded in `docs/design/i11-literals-baseline.json` (not fixed here).
 - `pnpm test`: **23/23 packages passed** (52/52 API test files, 421/421 API tests).
 - `pnpm verify:fast`: **PASSED in 10.6s**.
@@ -72,6 +72,7 @@ Delivered `WP-18.13c` (hygiene and ratchets; zero markup, CSS, or `packages/ui-*
 - `docs/design/invariants-mapping.md`
 - `docs/doc-registry.json`
 - `docs/execution-reports/A200-wp-18-13b-api-foundations.md`
+- `docs/execution-reports/A201-wp-18-13c-hygiene-and-ratchets.md`
 - `docs/plans/P004-ux-remediation-work-packages.md`
 - `docs/plans/backlog.yml`
 - `docs/plans/front-end-acceptance.md`
@@ -121,8 +122,8 @@ None. All `WP-18.13c` hygiene and ratchet deliverables are complete with zero ma
 ```text
 node scripts/receipt-check A201 --offline
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA 'f837436b0be3e330c8a2e0a4bee294fd3ecbd684' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..f837436b0be3e330c8a2e0a4bee294fd3ecbd684 (63 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA '95189a9ebda508f280d1980c5417735ad486af8f' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..95189a9ebda508f280d1980c5417735ad486af8f (64 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A201-wp-18-13c-hygiene-and-ratchets.md.
 🎉 All receipt checks PASSED for A201-wp-18-13c-hygiene-and-ratchets.md.
 ```
