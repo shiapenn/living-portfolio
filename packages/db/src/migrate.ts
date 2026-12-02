@@ -4,6 +4,11 @@ import { MIGRATION_0002_GOVERNOR_LEDGER_NAME, MIGRATION_0002_GOVERNOR_LEDGER_SQL
 import { MIGRATION_0003_BOOKINGS_NAME, MIGRATION_0003_BOOKINGS_SQL } from './migrations/0003_bookings_and_receipts.js';
 import { MIGRATION_0004_MEDIA_ASSETS_NAME, MIGRATION_0004_MEDIA_ASSETS_SQL } from './migrations/0004_media_assets_metadata.js';
 import { MIGRATION_0005_MEDIA_HARDENING_NAME, MIGRATION_0005_MEDIA_HARDENING_SQL } from './migrations/0005_media_dimensions_and_references.js';
+import {
+  MIGRATION_0006_RUNTIME_SETTINGS_NAME,
+  MIGRATION_0006_RUNTIME_SETTINGS_SQL,
+  MIGRATION_0006_RUNTIME_SETTINGS_DOWN_SQL,
+} from './migrations/0006_runtime_settings.js';
 
 /**
  * Authoritative QRXP schema version tracked in schema_info table (§9, §19).
@@ -14,6 +19,7 @@ export interface MigrationStep {
   name: string;
   version: string;
   sql: string;
+  downSql?: string;
 }
 
 export const MIGRATIONS: MigrationStep[] = [
@@ -41,6 +47,12 @@ export const MIGRATIONS: MigrationStep[] = [
     name: MIGRATION_0005_MEDIA_HARDENING_NAME,
     version: QRXP_SCHEMA_VERSION,
     sql: MIGRATION_0005_MEDIA_HARDENING_SQL,
+  },
+  {
+    name: MIGRATION_0006_RUNTIME_SETTINGS_NAME,
+    version: QRXP_SCHEMA_VERSION,
+    sql: MIGRATION_0006_RUNTIME_SETTINGS_SQL,
+    downSql: MIGRATION_0006_RUNTIME_SETTINGS_DOWN_SQL,
   },
 ];
 
@@ -121,4 +133,15 @@ export async function runMigrations(
     applied,
     currentVersion: QRXP_SCHEMA_VERSION,
   };
+}
+
+/**
+ * Reverts a named reversible migration using its declared downSql (WP-18.13b, V67).
+ */
+export async function rollbackMigration(client: Queryable, migrationName: string): Promise<void> {
+  const step = MIGRATIONS.find((m) => m.name === migrationName);
+  if (!step || !step.downSql) {
+    throw new Error(`Migration '${migrationName}' does not define a reversible downSql.`);
+  }
+  await client.query(step.downSql);
 }

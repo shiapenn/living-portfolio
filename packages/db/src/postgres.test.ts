@@ -52,6 +52,13 @@ describe('Postgres Scaffolding & Migration Harness Unit Verification (Fix 7, P2,
     expect(initMigration!.sql).toContain('vector(384)');
   });
 
+  it('declares 0006_runtime_settings reversible migration with downSql (WP-18.13b, V67)', () => {
+    const m = MIGRATIONS.find((step) => step.name === '0006_runtime_settings');
+    expect(m).toBeDefined();
+    expect(m!.sql).toContain('CREATE TABLE IF NOT EXISTS runtime_settings');
+    expect(m!.downSql).toContain('DROP TABLE IF EXISTS runtime_settings');
+  });
+
   it('assertSchemaVersion throws when schema is uninitialized and prints exact command (§19)', async () => {
     const mockClient = {
       query: async () => ({ rows: [] }),

@@ -8,6 +8,7 @@ import {
 } from "@living-portfolio/ui-core";
 import { PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
 import { escapeHtml, sanitizeHttpUrl } from "../lib/html.js";
+import { resolveOwnerDisplayName } from "../lib/owner-name.js";
 import {
   ICON_ASK,
   ICON_CLOCK,
@@ -25,6 +26,7 @@ export interface RenderLayoutOptions {
   headerSlot?: string;
   footerSlot?: string;
   clientScript?: string;
+  ownerDisplayName?: string;
 }
 
 export function renderLayout(
@@ -51,9 +53,13 @@ export function renderLayout(
     .join('\n          ');
 
   const safeLogoUrl = sanitizeHttpUrl(cfg.PUBLIC_SITE_LOGO_URL);
+  const ownerName = resolveOwnerDisplayName(
+    options?.ownerDisplayName ? { ownerDisplayName: options.ownerDisplayName } : undefined,
+    cfg.PUBLIC_OWNER_NAME
+  );
   const brandHtml = safeLogoUrl
-    ? `<img src="${escapeHtml(safeLogoUrl)}" alt="${escapeHtml(cfg.PUBLIC_OWNER_NAME)}" width="24" height="24" class="pub-brand-logo" />${escapeHtml(cfg.PUBLIC_OWNER_NAME)}`
-    : escapeHtml(cfg.PUBLIC_OWNER_NAME);
+    ? `<img src="${escapeHtml(safeLogoUrl)}" alt="${escapeHtml(ownerName)}" width="24" height="24" class="pub-brand-logo" />${escapeHtml(ownerName)}`
+    : escapeHtml(ownerName);
 
   const stagingBannerHtml =
     cfg.DEPLOYMENT_CLASS === 'staging'

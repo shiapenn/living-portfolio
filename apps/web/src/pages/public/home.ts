@@ -7,11 +7,12 @@ import {
 } from "@living-portfolio/core";
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
 import { escapeHtml } from "../../lib/html.js";
+import { resolveOwnerDisplayName } from "../../lib/owner-name.js";
 import { renderLayout } from "../../layouts/public-shell.js";
 import { renderStrataTimelineSection } from "../../components/strata-timeline.js";
 import { renderEntryRow } from "../../components/index.js";
 
-export async function renderHomePage(repo: WebDataClient): Promise<string> {
+export async function renderHomePage(repo: WebDataClient, settings?: Record<string, unknown>): Promise<string> {
   repo = adaptDataSource(repo);
   const { html: strataHtml } = await renderStrataTimelineSection(repo);
   const publicEntries = await repo.listEntries({ visibility: ['public'] });
@@ -60,8 +61,9 @@ export async function renderHomePage(repo: WebDataClient): Promise<string> {
   const rowsHtml = rows.filter(Boolean) as string[];
 
   const cfg = loadConfig();
+  const ownerDisplayName = resolveOwnerDisplayName(settings, cfg.PUBLIC_OWNER_NAME);
   const content = `
-    <h1 class="visually-hidden">${escapeHtml(cfg.PUBLIC_SITE_NAME)} — ${escapeHtml(cfg.PUBLIC_OWNER_NAME)}</h1>
+    <h1 class="visually-hidden">${escapeHtml(cfg.PUBLIC_SITE_NAME)} — ${escapeHtml(ownerDisplayName)}</h1>
     <p class="owner-statement">
       ${escapeHtml(cfg.PUBLIC_OWNER_STATEMENT)}
     </p>
@@ -101,5 +103,5 @@ export async function renderHomePage(repo: WebDataClient): Promise<string> {
     </section>
   `;
 
-  return renderLayout('Home', '/', content);
+  return renderLayout('Home', '/', content, { ownerDisplayName });
 }

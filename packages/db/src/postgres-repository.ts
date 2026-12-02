@@ -32,6 +32,7 @@ import {
 import { eq, inArray, desc, and, or, sql } from 'drizzle-orm';
 import type { IPortfolioRepository, SearchResult, TemporalExpandOptions, ChunkVectorRecord, GovernorLedgerEntry } from './repository.js';
 import { createDrizzleDb, getDefaultDb, type LivingPortfolioDb } from './connection.js';
+import { PostgresRuntimeSettingsStore, type IRuntimeSettingsStore, type RuntimeSettingRow } from './settings-store.js';
 import * as schema from './schema/index.js';
 
 function toIso(d: Date | string | null | undefined): string | undefined {
@@ -1474,4 +1475,14 @@ export class PostgresPortfolioRepository implements IPortfolioRepository {
       return false;
     }
   }
+
+  private runtimeSettingsStore?: IRuntimeSettingsStore;
+  getRuntimeSettingsStore(): IRuntimeSettingsStore {
+    if (!this.runtimeSettingsStore) {
+      const client = (this.db as any).$client;
+      this.runtimeSettingsStore = new PostgresRuntimeSettingsStore(client);
+    }
+    return this.runtimeSettingsStore;
+  }
+  async dumpRuntimeSettingsRows(): Promise<RuntimeSettingRow[]> { return this.getRuntimeSettingsStore().dumpRawRows(); }
 }

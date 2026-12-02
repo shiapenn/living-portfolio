@@ -1,3 +1,5 @@
+import type { IRuntimeSettingsStore, RuntimeSettingRow } from './settings-store.js';
+import { InMemoryRuntimeSettingsStore } from './settings-store.js';
 import type {
   Annotation,
   BookingRequest,
@@ -914,4 +916,8 @@ export class InMemoryPortfolioRepository implements IPortfolioRepository {
   async checkHealth(): Promise<boolean> {
     return true;
   }
+
+  private readonly runtimeSettingsStore: IRuntimeSettingsStore = new InMemoryRuntimeSettingsStore();
+  getRuntimeSettingsStore(): IRuntimeSettingsStore { return this.runtimeSettingsStore; }
+  async dumpRuntimeSettingsRows(): Promise<RuntimeSettingRow[]> { return this.runtimeSettingsStore.dumpRawRows(); }
 }

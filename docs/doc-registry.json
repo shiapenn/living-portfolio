@@ -2361,5 +2361,13 @@
     "path": "docs/execution-reports/A199-wp-18-13p-plan-registration.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L069",
+    "title": "ADR-026: Provider Secrets Encryption at Rest",
+    "class": "L",
+    "path": "docs/adr/ADR-026-provider-secrets-encryption.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

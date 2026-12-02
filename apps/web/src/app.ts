@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { readFileSync, existsSync } from 'node:fs';
 import { loadConfig, buildEmbedFrameSrc } from '@living-portfolio/config';
+import { resolveSiteOrigin } from '@living-portfolio/core';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 import {
@@ -155,7 +156,14 @@ export function createWebApp(options?: WebAppOptions) {
         lines.push('', `User-agent: ${bot}`, 'Disallow: /');
       }
     }
-    lines.push('', `Sitemap: ${primarySiteOrigin}/sitemap.xml`, '');
+    const hostingObj = (settingsObj.hosting && typeof settingsObj.hosting === 'object' ? settingsObj.hosting : {}) as Record<string, unknown>;
+    const resolvedOrigin = resolveSiteOrigin({
+      settingOrigin: typeof hostingObj.publicAddress === 'string' ? hostingObj.publicAddress : (typeof settingsObj.publicAddress === 'string' ? settingsObj.publicAddress : undefined),
+      envOrigin: process.env.SITE_ORIGIN || undefined,
+      requestOrigin: c.req.header('origin') || undefined,
+      requestUrl: c.req.url,
+    });
+    lines.push('', `Sitemap: ${resolvedOrigin}/sitemap.xml`, '');
     return c.text(lines.join('\n'), 200, {
       'Content-Type': 'text/plain; charset=utf-8',
     });
@@ -401,7 +409,7 @@ export function createWebApp(options?: WebAppOptions) {
     app.get(routePath, async (c) => c.html(renderAdminSectionPage(c.req.path)));
   }
   registerAdminDevRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, checkSession });
-  registerPublicRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, primarySiteOrigin });
+  registerPublicRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, primarySiteOrigin, getSettings: options?.getSettings });
 
   return { app, client };
 }

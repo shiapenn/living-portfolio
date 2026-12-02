@@ -39,7 +39,7 @@ function extractInlineScripts(html: string): string[] {
 export function assertNoRawFetchInAdminScript(scriptContent: string, contextName: string): void {
   // Strip out the canonical definition of apiClient itself where window.fetch is wrapped
   const stripped = scriptContent.replace(
-    /async\s+function\s+apiClient[\s\S]*?return\s+(?:window\.)?fetch\([^;]+;\s*\}/g,
+    /async\s+function\s+apiClient[\s\S]*?window\.apiClient\s*=\s*apiClient;/g,
     '/* apiClient implementation */'
   );
 

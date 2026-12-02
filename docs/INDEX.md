@@ -319,4 +319,5 @@
 | `L066` | Admin Component and Variant Ledger (Generated) | `active` | [components.md](design/components.md) | — |
 | `L067` | Public Frame Brief (Deliverable G — Docs Only) | `active` | [public-frame-brief.md](design/public-frame-brief.md) | — |
 | `L068` | Design Invariants & K-Check Mapping | `active` | [invariants-mapping.md](design/invariants-mapping.md) | — |
+| `L069` | ADR-026: Provider Secrets Encryption at Rest | `active` | [ADR-026-provider-secrets-encryption.md](adr/ADR-026-provider-secrets-encryption.md) | — |
 
