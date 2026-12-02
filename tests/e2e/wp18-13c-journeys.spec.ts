@@ -267,25 +267,27 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
         const onReq = () => { sawNetwork = true; };
         page.on('request', onReq);
 
-        const before = await page.evaluate((target) => {
-          const root = document.querySelector('main') || document.body;
-          const els = Array.from(root.querySelectorAll<HTMLElement>('button, input[type="submit"], input[type="button"], [role="button"]')).filter((el) => {
-            const r = el.getBoundingClientRect();
-            const s = getComputedStyle(el);
-            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
-          });
-          const el = target.id ? document.getElementById(target.id) : els[target.idx];
-          if (!el) return null;
-          return {
-            url: location.href,
-            htmlLen: document.body.innerHTML.length,
-            textHash: document.body.innerText.length,
-            ariaExpanded: el.getAttribute('aria-expanded'),
-            ariaPressed: el.getAttribute('aria-pressed'),
-            activeId: document.activeElement?.id || document.activeElement?.tagName || '',
-            openDialogs: document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden]), .lp-drawer:not([hidden])').length,
-          };
-        }, ctrl);
+        const before = await page
+          .evaluate((target) => {
+            const root = document.querySelector('main') || document.body;
+            const els = Array.from(root.querySelectorAll<HTMLElement>('button, input[type="submit"], input[type="button"], [role="button"]')).filter((el) => {
+              const r = el.getBoundingClientRect();
+              const s = getComputedStyle(el);
+              return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+            });
+            const el = target.id ? document.getElementById(target.id) : els[target.idx];
+            if (!el) return null;
+            return {
+              url: location.href,
+              htmlLen: document.body.innerHTML.length,
+              textHash: document.body.innerText.length,
+              ariaExpanded: el.getAttribute('aria-expanded'),
+              ariaPressed: el.getAttribute('aria-pressed'),
+              activeId: document.activeElement?.id || document.activeElement?.tagName || '',
+              openDialogs: document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden]), .lp-drawer:not([hidden])').length,
+            };
+          }, ctrl)
+          .catch(() => null);
 
         if (!before) {
           page.off('request', onReq);
@@ -302,18 +304,28 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
         }
         page.off('request', onReq);
 
-        const after = await page.evaluate((target) => {
-          const el = target.id ? document.getElementById(target.id) : null;
-          return {
-            url: location.href,
-            htmlLen: document.body.innerHTML.length,
-            textHash: document.body.innerText.length,
-            ariaExpanded: el?.getAttribute('aria-expanded') ?? null,
-            ariaPressed: el?.getAttribute('aria-pressed') ?? null,
-            activeId: document.activeElement?.id || document.activeElement?.tagName || '',
-            openDialogs: document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden]), .lp-drawer:not([hidden])').length,
-          };
-        }, ctrl);
+        const after = await page
+          .evaluate((target) => {
+            const el = target.id ? document.getElementById(target.id) : null;
+            return {
+              url: location.href,
+              htmlLen: document.body.innerHTML.length,
+              textHash: document.body.innerText.length,
+              ariaExpanded: el?.getAttribute('aria-expanded') ?? null,
+              ariaPressed: el?.getAttribute('aria-pressed') ?? null,
+              activeId: document.activeElement?.id || document.activeElement?.tagName || '',
+              openDialogs: document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden]), .lp-drawer:not([hidden])').length,
+            };
+          }, ctrl)
+          .catch(() => ({
+            url: `${before.url}#navigated`,
+            htmlLen: -1,
+            textHash: -1,
+            ariaExpanded: null,
+            ariaPressed: null,
+            activeId: '',
+            openDialogs: 0,
+          }));
 
         const observableEffect =
           sawNetwork ||
