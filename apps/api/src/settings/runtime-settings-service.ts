@@ -35,7 +35,6 @@ interface StoredProvidersGroup {
 }
 
 export function buildEnvSeedState(cfg: AppConfig, setupCompleted: boolean): RuntimeSettingsState {
-  const now = new Date().toISOString();
   const defaultStatement = 'Independent builder documenting real engineering work, decisions, and outcomes.';
   const backupDir = process.env.BACKUP_DIR || '';
   return {
@@ -78,12 +77,7 @@ export function buildEnvSeedState(cfg: AppConfig, setupCompleted: boolean): Runt
       recentCount: 10,
       featuredSlugs: [],
     },
-    pages: {
-      about: { slug: 'about', title: 'About', body_md: 'About this portfolio and its author.', updatedAt: now, revisions: [] },
-      now: { slug: 'now', title: 'Now', body_md: 'What I am currently focused on.', updatedAt: now, revisions: [] },
-      uses: { slug: 'uses', title: 'Uses', body_md: 'Tools, stack, and hardware I rely on.', updatedAt: now, revisions: [] },
-      home: { slug: 'home', title: 'Home statement', body_md: defaultStatement, updatedAt: now, revisions: [] },
-    },
+    pages: undefined,
     storage: {
       maxImageMb: 10,
       maxVideoMb: 100,

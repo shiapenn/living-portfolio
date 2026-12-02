@@ -1,4 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
+import { createServer } from 'node:http';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { saveSharedTotp } from './helpers.js';
@@ -181,15 +182,44 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     await expect(step3Flow.locator('input[name="provider"][value="local"]')).toBeChecked();
     await expect(step3Flow.locator('input[name="provider"]')).toHaveCount(4);
 
-    // Configure an external provider (OpenAI Compatible) -> Model -> Key -> Test and save
-    await step3Flow.locator('label.lp-choice:has(input[value="openai"])').click();
-    await step3Flow.locator('#lp-provider-next').click();
-    await expect(step3Flow.locator('#lp-provider-model')).toBeVisible();
-    await step3Flow.locator('#lp-provider-next').click();
-    await expect(step3Flow.locator('#lp-provider-key')).toBeVisible();
-    await step3Flow.locator('#lp-provider-key').fill('sk-test-setup-key-123456');
-    await step3Flow.locator('#lp-provider-test-save').click();
-    await expect(sharedPage.locator('#setup-provider-status')).toContainText('OpenAI Compatible');
+    // Start a local stub provider HTTP server so real adapter verification (WP-18.13b V68) succeeds without external internet
+    const stubServer = createServer((req, res) => {
+      if (req.headers.authorization === 'Bearer sk-test-setup-key-123456') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ data: [{ id: 'gpt-4o-mini' }] }));
+      } else {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { message: 'Invalid API key' } }));
+      }
+    });
+    await new Promise<void>((resolve) => stubServer.listen(0, '127.0.0.1', () => resolve()));
+    const addr = stubServer.address();
+    const stubBaseUrl = typeof addr === 'object' && addr ? `http://127.0.0.1:${addr.port}` : '';
+    const routeHandler = async (route: any) => {
+      const req = route.request();
+      if (req.method() === 'PUT') {
+        const raw = req.postData() || '{}';
+        const parsed = JSON.parse(raw);
+        await route.continue({ postData: JSON.stringify({ ...parsed, baseUrl: stubBaseUrl }) });
+        return;
+      }
+      await route.continue();
+    };
+    await sharedPage.route('**/api/settings', routeHandler);
+    try {
+      // Configure an external provider (OpenAI Compatible) -> Model -> Key -> Test and save
+      await step3Flow.locator('label.lp-choice:has(input[value="openai"])').click();
+      await step3Flow.locator('#lp-provider-next').click();
+      await expect(step3Flow.locator('#lp-provider-model')).toBeVisible();
+      await step3Flow.locator('#lp-provider-next').click();
+      await expect(step3Flow.locator('#lp-provider-key')).toBeVisible();
+      await step3Flow.locator('#lp-provider-key').fill('sk-test-setup-key-123456');
+      await step3Flow.locator('#lp-provider-test-save').click();
+      await expect(sharedPage.locator('#setup-provider-status')).toContainText('OpenAI Compatible');
+    } finally {
+      await sharedPage.unroute('**/api/settings', routeHandler);
+      await new Promise<void>((resolve) => stubServer.close(() => resolve()));
+    }
 
     // Plain description text (no bordered Privacy Boundary box)
     const keysNotice = sharedPage.locator('#step3-keys-notice');
