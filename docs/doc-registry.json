@@ -2393,5 +2393,13 @@
     "path": "docs/execution-reports/A201-wp-18-13c-hygiene-and-ratchets.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "A202",
+    "title": "WP-18.13d Design-System Carry-Over (V70, V65/V88, V66, V72, V81; K90–K100)",
+    "class": "A",
+    "path": "docs/execution-reports/A202-wp-18-13d-design-system-carryover.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
