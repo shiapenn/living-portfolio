@@ -6,7 +6,7 @@
 | Date | 2026-12-02 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.13c` |
-| Evidence SHA | `95189a9ebda508f280d1980c5417735ad486af8f` |
+| Evidence SHA | `4b6130aaa152f34fd35d89e80e1a7d7347cc5f50` |
 | CI run | Pending PR creation (local `pnpm test` 23/23 packages 421/421 API tests green, `pnpm verify:fast` green in 10.6s, K84–K89 + V83/I11 self-tests 6/6 failed on `2512a91` canary and 6/6 passed on HEAD) |
 
 ---
@@ -89,6 +89,10 @@ Delivered `WP-18.13c` (hygiene and ratchets; zero markup, CSS, or `packages/ui-*
 - `scripts/verify-no-form-literals`
 - `scripts/verify-ui-guards`
 - `tests/e2e/auth.spec.ts`
+- `tests/e2e/baselines/linux/settings-backups-1280px-light.png`
+- `tests/e2e/baselines/linux/settings-backups-320px-light.png`
+- `tests/e2e/baselines/linux/settings-index-320px-light.png`
+- `tests/e2e/baselines/linux/status-320px-light.png`
 - `tests/e2e/baselines-linux.spec.ts`
 - `tests/e2e/global-teardown.ts`
 - `tests/e2e/helpers.ts`
@@ -122,8 +126,8 @@ None. All `WP-18.13c` hygiene and ratchet deliverables are complete with zero ma
 ```text
 node scripts/receipt-check A201 --offline
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '95189a9ebda508f280d1980c5417735ad486af8f' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..95189a9ebda508f280d1980c5417735ad486af8f (64 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA '4b6130aaa152f34fd35d89e80e1a7d7347cc5f50' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..4b6130aaa152f34fd35d89e80e1a7d7347cc5f50 (68 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A201-wp-18-13c-hygiene-and-ratchets.md.
 🎉 All receipt checks PASSED for A201-wp-18-13c-hygiene-and-ratchets.md.
 ```
