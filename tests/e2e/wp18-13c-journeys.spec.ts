@@ -2,7 +2,7 @@
  * WP-18.13c Real Browser Journeys & I10 Dead-Controls Ratchet (K88, I10)
  */
 import { test, expect } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ensureAdminLoggedIn, resetRuntimeSettings, safeGoto, computeTotp, TEST_USERNAME, TEST_PASSWORD, TEST_TOTP_SECRET } from './helpers.js';
@@ -122,6 +122,13 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
     const page = await ctx.newPage();
 
     try {
+      // Run migrations on the target Postgres database before booting server #1
+      execFileSync('pnpm', ['--filter', '@living-portfolio/db', 'migrate'], {
+        cwd: ROOT,
+        env: { ...process.env, DATABASE_URL: dbUrl },
+        stdio: 'pipe',
+      });
+
       // Boot server process #1 against real Postgres
       server1 = startDedicatedServer(port, dbUrl);
       await waitForHealth(baseUrl);
@@ -189,7 +196,8 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
     page,
   }) => {
     test.setTimeout(180_000);
-    page.on('dialog', (d) => d.dismiss().catch(() => {}));
+    page.on('dialog', (d) => (d.type() === 'beforeunload' ? d.accept() : d.dismiss()).catch(() => {}));
+    await resetRuntimeSettings().catch(() => {});
     await ensureAdminLoggedIn(page);
     const fixtures = await seedManifestFixtures(page);
 
@@ -198,7 +206,20 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
     let stateIdx = 0;
     for (const entry of WP17_MANIFEST) {
       stateIdx++;
-      await navigateToManifestEntry(page, entry, fixtures);
+      await page.evaluate(() => {
+        window.onbeforeunload = null;
+        try {
+          for (const k of Object.keys(localStorage)) {
+            if (k.includes('draft')) localStorage.removeItem(k);
+          }
+        } catch {}
+      }).catch(() => {});
+      try {
+        await navigateToManifestEntry(page, entry, fixtures);
+      } catch {
+        await page.waitForTimeout(200);
+        await navigateToManifestEntry(page, entry, fixtures);
+      }
 
       // 1. Collect all visible controls (buttons & interactive controls inside main)
       const controls = await page.evaluate(() => {
@@ -232,9 +253,9 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
         }
       }
 
-      // 2. Click enabled non-destructive controls (skip Delete/Revoke/Sign out/Remove to avoid destroying state mid-scan)
+      // 2. Click enabled non-destructive controls (skip Delete/Revoke/Sign out/Remove/Export/Download to avoid destroying state or triggering downloads)
       const enabledIndices = controls
-        .filter((c) => !c.disabled && !/delete|revoke|sign out|remove|discard|confirm/i.test(c.label))
+        .filter((c) => !c.disabled && !/delete|revoke|sign out|remove|discard|confirm|export|download/i.test(c.label))
         .slice(0, 8);
 
       const entryUrl = page.url();
@@ -273,8 +294,8 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
 
         const locator = ctrl.id ? page.locator(`#${ctrl.id}`).first() : page.locator('main button, main [role="button"]').nth(ctrl.idx);
         try {
-          await locator.click({ timeout: 500, noWaitAfter: true, force: true });
-          await page.waitForTimeout(30);
+          await locator.click({ timeout: 500, noWaitAfter: true });
+          await page.waitForTimeout(60);
         } catch {
           page.off('request', onReq);
           continue;

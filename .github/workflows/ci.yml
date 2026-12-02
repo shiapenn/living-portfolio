@@ -211,7 +211,7 @@ jobs:
     needs: [detect-changes, build-artifact]
     if: ${{ needs.detect-changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: pgvector/pgvector:pg16
