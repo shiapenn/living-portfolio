@@ -6,7 +6,7 @@
 | Date | 2026-12-02 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.13b` |
-| Evidence SHA | `c9d20f2f203a9b70f8fb04a94208b4edb394c6a9` |
+| Evidence SHA | `f0862602338ee13e70dbf12c70dbb7adb51eb41b` |
 | CI run | Pending PR creation (local `pnpm test` 23/23 packages 415/415 API tests green, K75-K82 8/8 failed on e6ebd12 canary and 8/8 passed on HEAD, `pnpm verify:fast` green) |
 
 ---
@@ -92,8 +92,8 @@ None. All `WP-18.13b` API/data foundations (`V67`–`V69`, `V79`, `V80`, `K75`�
 ```text
 node scripts/receipt-check A200 --offline
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA 'c9d20f2f203a9b70f8fb04a94208b4edb394c6a9' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff d2de37f7bd677d7f86521f29e2ed5dc94067bcc9..c9d20f2f203a9b70f8fb04a94208b4edb394c6a9 (39 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA 'f0862602338ee13e70dbf12c70dbb7adb51eb41b' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff d2de37f7bd677d7f86521f29e2ed5dc94067bcc9..f0862602338ee13e70dbf12c70dbb7adb51eb41b (39 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A200-wp-18-13b-api-foundations.md.
 🎉 All receipt checks PASSED for A200-wp-18-13b-api-foundations.md.
 ```
