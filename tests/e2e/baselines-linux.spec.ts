@@ -7,7 +7,7 @@ import { WP17_MANIFEST, seedManifestFixtures, navigateToManifestEntry } from './
 const BASELINE_ROOT = join(process.cwd(), 'tests', 'e2e', 'baselines');
 const LINUX_DIR = join(BASELINE_ROOT, 'linux');
 const GENERATED_DIR = join(process.cwd(), 'test-results', 'linux-baselines');
-const MAX_TOTAL_BYTES = 4 * 1024 * 1024; // V35/V46: <= 4 MiB total
+const MAX_TOTAL_BYTES = 6 * 1024 * 1024; // V35/V46: scaled from 4 MiB (53 states / 106 PNGs) to 6 MiB for 66 states / 132 PNGs (WP-18.13d)
 const SHOTS = [
   { width: 320, height: 640 },
   { width: 1280, height: 800 },
@@ -44,7 +44,7 @@ test.describe('WP-19.0 / WP-18.12 Pixel Baselines (V35/V46, Linux CI gate, 320 +
     }
     expect(totalBytes).toBeLessThanOrEqual(MAX_TOTAL_BYTES);
     console.log(
-      `[V46 Linux Baselines] ${files.length} PNGs verified, total ${(totalBytes / (1024 * 1024)).toFixed(2)} MiB (limit 4.00 MiB).`
+      `[V46 Linux Baselines] ${files.length} PNGs verified, total ${(totalBytes / (1024 * 1024)).toFixed(2)} MiB (limit 6.00 MiB).`
     );
   });
 
