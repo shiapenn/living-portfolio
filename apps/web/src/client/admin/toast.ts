@@ -146,11 +146,12 @@ export function showToast(options: ShowToastOptions): { dismiss: () => void; ele
     dismiss: () => dismissToast(entry),
   };
 
+  const textBtnClass = tone === 'danger' ? 'lp-btn lp-btn-text lp-btn-text-danger' : 'lp-btn lp-btn-text';
   if (options.actionLabel) {
     const actionBtn = document.createElement('button');
     actionBtn.type = 'button';
     actionBtn.setAttribute('data-c', 'Button');
-    actionBtn.className = 'lp-btn lp-btn-text lp-toast-action';
+    actionBtn.className = `${textBtnClass} lp-toast-action`;
     if (options.actionId) actionBtn.id = options.actionId;
     const span = document.createElement('span');
     span.textContent = options.actionLabel;
@@ -168,7 +169,7 @@ export function showToast(options: ShowToastOptions): { dismiss: () => void; ele
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.setAttribute('data-c', 'Button');
-  closeBtn.className = 'lp-btn lp-btn-text lp-toast-dismiss';
+  closeBtn.className = `${textBtnClass} lp-toast-dismiss`;
   closeBtn.setAttribute('aria-label', 'Dismiss notification');
   const closeSpan = document.createElement('span');
   closeSpan.textContent = 'Dismiss';
