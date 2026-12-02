@@ -134,7 +134,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
 
     await expect(page.locator('#ref-btn-save')).not.toHaveAttribute('aria-disabled', 'true');
     await page.locator('#ref-btn-save').click();
-    await expect(page.locator('#ref-status-line')).toContainText('No changes to save.');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'No changes to save.' })).toBeVisible();
 
     await expect(page.locator('#ref-settings-view')).toBeHidden();
 
@@ -187,7 +187,9 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await page.locator('#ref-switch-edit').click();
 
     const allowedIds = ['ref-page-notice', 'ref-status-line', 'ref-field-title-error', 'ref-publish-dialog-status', 'ref-media-status'];
-    const liveIds = await page.evaluate(() => Array.from(document.querySelectorAll('[role="status"], [role="alert"]')).map((el) => el.id));
+    const liveIds = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[role="status"]:not([data-c="toast"]), [role="alert"]:not([data-c="toast"])')).map((el) => el.id)
+    );
     for (const id of liveIds) expect(allowedIds).toContain(id);
 
     const axe = await new AxeBuilder({ page }).analyze();
@@ -265,22 +267,21 @@ test.describe('WP-15.7 Reference Editor Page', () => {
     await expect(page.locator('input[name="ref-visibility-choice"][value="public"]')).toBeChecked();
     await expect(page.locator('#ref-status-line')).toContainText('Entry is now public.');
 
-    // Flow 3: Unpublish via Visibility choice -> visible Undo countdown -> Undo restored
+    // Flow 3: Unpublish via Visibility choice -> Toast with Undo -> Undo restored (V65/V88)
     await page.check('input[name="ref-visibility-choice"][value="draft"]');
     await expect(page.locator('input[name="ref-visibility-choice"][value="draft"]')).toBeChecked();
-    await expect(page.locator('#ref-status-line')).toContainText('Entry is now private.');
-    await expect(page.locator('#ref-status-line .lp-status-undo-link')).toContainText('Undo (8s)');
-    await expect(page.locator('#ref-status-line .lp-status-undo-link')).toContainText('Undo (7s)', { timeout: 2500 });
-    await page.locator('#ref-status-line .lp-status-undo-link').click();
+    const privateToast = page.locator('[data-c="toast"]').filter({ hasText: 'Entry is now private.' });
+    await expect(privateToast).toBeVisible();
+    await privateToast.locator('button:has-text("Undo")').click();
     await expect(page.locator('input[name="ref-visibility-choice"][value="public"]')).toBeChecked();
-    await expect(page.locator('#ref-status-line')).toContainText('Restored.');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'Restored.' })).toBeVisible();
 
     // Flow 4: Visibility via choice (Public -> Unlisted, and Unlisted -> Public opens Publish dialog)
     await page.goto('/admin/entries/editor?fixture=public&theme=light');
     await page.locator('#ref-switch-settings').click();
     await page.check('input[name="ref-visibility-choice"][value="unlisted"]');
     await expect(page.locator('input[name="ref-visibility-choice"][value="unlisted"]')).toBeChecked();
-    await expect(page.locator('#ref-status-line')).toContainText('Entry is now unlisted.');
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: 'Entry is now unlisted.' })).toBeVisible();
     await page.click('input[name="ref-visibility-choice"][value="public"]');
     await expect(page.locator('#ref-publish-dialog')).toBeVisible();
     await page.locator('#ref-publish-cancel').click();
@@ -364,7 +365,7 @@ test.describe('WP-15.7 Reference Editor Page', () => {
           // Additional states: no-changes status message, Details expanded, Select open/focused in Details, Structure drawer open, hover & focus-visible on primary button
           await page.goto(`/admin/entries/editor?fixture=draft&theme=${theme}`);
           await page.locator('#ref-btn-save').click();
-          await expect(page.locator('#ref-status-line')).toContainText('No changes to save.');
+          await expect(page.locator('[data-c="toast"]').filter({ hasText: 'No changes to save.' })).toBeVisible();
           await captureStep(page, outDir, `state-save-no-changes-${tag}`);
           await page.locator('#ref-details-disclosure summary').click();
           await captureStep(page, outDir, `state-details-open-${tag}`);

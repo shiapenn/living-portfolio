@@ -28,7 +28,7 @@ export function renderToast(props: ToastProps): string {
 }
 
 export function renderToastRegion(initialToastsHtml = ''): string {
-  return `<div id="lp-toast-region" class="lp-toast-region" aria-label="Notifications">${initialToastsHtml}</div>`;
+  return `<div id="lp-toast-region" class="lp-toast-region" role="region" aria-label="Notifications">${initialToastsHtml}</div>`;
 }
 
 export interface PageNoticeProps {

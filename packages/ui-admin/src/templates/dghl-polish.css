@@ -71,7 +71,7 @@
   height: auto;
   min-height: var(--lp-size-btn-text-min-h);
   font-weight: var(--lp-font-weight-600);
-  transition: background-color var(--lp-motion-duration-fast) var(--lp-motion-easing-standard), color var(--lp-motion-duration-fast) var(--lp-motion-easing-standard);
+  transition: background-color var(--lp-motion-duration-fast) var(--lp-motion-easing-standard);
 }
 .lp-btn-text:first-child {
   margin-inline-start: calc(-1 * var(--lp-space-inset-item-x));

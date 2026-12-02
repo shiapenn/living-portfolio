@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
+
+test.afterAll(async () => {
+  await resetRuntimeSettings();
+});
 
 /**
  * WP-17.9 / WP-17.10 / WP-17.11 Content Standard, Feedback, Item v2, Accent & Credential Census

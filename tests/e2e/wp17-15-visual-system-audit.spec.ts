@@ -244,8 +244,8 @@ test.describe('WP-17.15 Visual System Audit (K28–K34, Manifest-Driven)', () =>
       const btnSecondary = root.querySelector('button.lp-btn-secondary:not(.lp-state-hover):not(.lp-state-focus):not(.lp-state-active):not(:disabled):not([aria-busy="true"])');
       const btnText = root.querySelector('button.lp-btn-text:not(.lp-state-hover):not(.lp-state-focus):not(.lp-state-active):not(:disabled)');
       const field = root.querySelector('input.lp-input:not(.lp-state-focus):not([aria-invalid="true"]):not(:disabled)');
-      const choiceOff = root.querySelector('.lp-choice:not(.lp-state-hover):not(.is-selected):not(.lp-state-focus):not(.is-disabled)');
-      const choiceSel = root.querySelector('.lp-choice.is-selected');
+      const choiceOff = root.querySelector('.lp-choice:not(.lp-state-hover):not(:has(input:checked)):not(.lp-state-focus):not(.is-disabled)');
+      const choiceSel = root.querySelector('.lp-choice:has(input:checked)');
       const tab = root.querySelector('.lp-tab:not(.lp-state-hover):not([aria-selected="true"]):not(.lp-state-focus)');
 
       const table = {

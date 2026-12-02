@@ -25,7 +25,7 @@ test.describe('P0: Dedicated editor loads and preserves existing entry body', ()
 
     // Save without changes and verify stored body is unchanged
     await page.click('#ref-btn-save');
-    await expect(page.locator('#ref-status-line')).toContainText(/saved|no changes to save/i);
+    await expect(page.locator('[data-c="toast"]')).toContainText(/saved|no changes to save/i);
 
     const afterSave = await page.evaluate(async (id) => {
       const res = await fetch(`/api/entries/${encodeURIComponent(id)}`, { credentials: 'same-origin' });

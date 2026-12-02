@@ -50,6 +50,7 @@ export function ensureToastRegion(): HTMLElement {
     region = document.createElement('div');
     region.id = 'lp-toast-region';
     region.className = 'lp-toast-region';
+    region.setAttribute('role', 'region');
     region.setAttribute('aria-label', 'Notifications');
     document.body.appendChild(region);
   }

@@ -26,15 +26,16 @@ test.describe('WP-16.0 G15 Defects & Capability Parity', () => {
     });
     expect(beforeUnloadPrevented).toBe(true);
 
-    // Reload the page and verify draft buffer restores + notice appears
+    // Reload the page and verify draft buffer restores + Toast appears (V65/V88)
     await page.reload();
-    await expect(page.locator('#draft-restore-notice')).toBeVisible();
+    const restoreToast = page.locator('[data-c="toast"]').filter({ hasText: /Restored unsaved draft/i });
+    await expect(restoreToast).toBeVisible();
     await expect(page.locator('#ref-field-title')).toHaveValue(titleVal);
     await expect(page.locator('#ref-tiptap-editor .ProseMirror')).toContainText(bodyVal);
 
     // Discard restores clean state and clears buffer
-    await page.locator('#btn-discard-draft-buffer').click();
-    await expect(page.locator('#draft-restore-notice')).toBeHidden();
+    await restoreToast.locator('button:has-text("Discard")').click();
+    await expect(restoreToast).toBeHidden();
     const bufferAfterDiscard = await page.evaluate(() => localStorage.getItem('lp_draft_buffer_active'));
     expect(bufferAfterDiscard).toBeNull();
 
