@@ -2369,5 +2369,13 @@
     "path": "docs/adr/ADR-026-provider-secrets-encryption.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "A200",
+    "title": "WP-18.13b API/Data Foundations (V67–V69, V79, V80)",
+    "class": "A",
+    "path": "docs/execution-reports/A200-wp-18-13b-api-foundations.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
