@@ -29,6 +29,7 @@ const FEEDBACK_ALLOWED_FILES = new Set([
   'apps/web/src/primitives/field.ts',
   'apps/web/src/components/field.ts',
   'apps/web/src/pages/admin/entries/editor-sections.ts',
+  'apps/web/src/client/admin/toast.ts',
 ]);
 
 function walkTsFiles(dir) {

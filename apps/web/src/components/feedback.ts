@@ -2,6 +2,35 @@ import { escapeHtml } from '../lib/html.js';
 import { renderIcon, renderIconButton, type IconName } from '../primitives/index.js';
 
 export type NoticeTone = 'info' | 'ok' | 'warn' | 'danger';
+export type ToastTone = 'neutral' | 'success' | 'danger';
+
+export interface ToastProps {
+  id?: string;
+  message: string;
+  tone?: ToastTone;
+  actionLabel?: string;
+  actionId?: string;
+}
+
+/**
+ * Renders a V65/V88 Toast notification matching `showToast()` in `apps/web/src/client/admin/toast.ts`.
+ */
+export function renderToast(props: ToastProps): string {
+  const tone: ToastTone = props.tone ?? 'neutral';
+  const role = tone === 'danger' ? 'alert' : 'status';
+  const ariaLive = tone === 'danger' ? 'assertive' : 'polite';
+  const idAttr = props.id ? ` id="${escapeHtml(props.id)}"` : '';
+  const btnClass = tone === 'danger' ? 'lp-btn lp-btn-text lp-btn-text-danger' : 'lp-btn lp-btn-text';
+  const actionBtn = props.actionLabel
+    ? `<button type="button" data-c="Button"${props.actionId ? ` id="${escapeHtml(props.actionId)}"` : ''} class="${btnClass} lp-toast-action"><span>${escapeHtml(props.actionLabel)}</span></button>`
+    : '';
+  const dismissBtn = `<button type="button" data-c="Button" class="${btnClass} lp-toast-dismiss" aria-label="Dismiss notification"><span>Dismiss</span></button>`;
+  return `<div${idAttr} data-c="toast" data-tone="${tone}" role="${role}" aria-live="${ariaLive}" aria-atomic="true" class="lp-toast"><span class="lp-toast-message" data-purpose="feedback">${escapeHtml(props.message)}</span><div class="lp-toast-actions">${actionBtn}${dismissBtn}</div></div>`;
+}
+
+export function renderToastRegion(initialToastsHtml = ''): string {
+  return `<div id="lp-toast-region" class="lp-toast-region" role="region" aria-label="Notifications">${initialToastsHtml}</div>`;
+}
 
 export interface PageNoticeProps {
   id?: string;

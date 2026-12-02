@@ -8,6 +8,7 @@ import {
 import { escapeHtml } from '../lib/html.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../lib/admin-api-client.js';
 import { renderButton, renderIcon, renderIconButton, renderIconSprite, renderPageHeader, type IconName } from '../primitives/index.js';
+import { renderToastRegion } from '../components/feedback.js';
 import { getSettingsModules } from '../settings/index.js';
 
 export interface AdminShellOptions {
@@ -309,13 +310,16 @@ export function renderAdminShell(
           iconSize: 20,
           dataAttrs: { 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': 'lp-launcher-panel' },
         })}
-        <nav id="lp-launcher-panel" class="lp-launcher-panel" aria-label="Admin navigation" hidden>
-          ${launcherGroupsHtml}
-          <div class="lp-launcher-footer">
-            <a href="/home" class="lp-launcher-item">${renderIcon({ name: 'external-link', size: 16 })}<span>View public site</span></a>
-          </div>
-        </nav>
       </div>`
+    : '';
+
+  const launcherPanelHtml = isAuth
+    ? `<nav id="lp-launcher-panel" class="lp-launcher-panel" aria-label="Admin navigation" hidden>
+        ${launcherGroupsHtml}
+        <div class="lp-launcher-footer">
+          <a href="/home" class="lp-launcher-item">${renderIcon({ name: 'external-link', size: 16 })}<span>View public site</span></a>
+        </div>
+      </nav>`
     : '';
 
   const brandHtml = isAuth
@@ -391,10 +395,12 @@ export function renderAdminShell(
       ${accountHtml}
     </div>
   </header>
+  ${launcherPanelHtml}
   <main id="main-content" class="${mainClass}">
     ${options?.legacyRecoveryUsed ? '<div id="admin-legacy-recovery-notice" class="lp-notice lp-notice-warn"><span>You signed in with an older recovery code. Replace your recovery codes in <a href="/admin/settings/account">Settings &gt; Account</a> as soon as you can.</span></div>' : ''}
     ${safeContent}
   </main>
+  ${renderToastRegion()}
   ${renderShellThemeAndMenuScript(nonceAttr, isAuth)}
 </body>
 </html>`;

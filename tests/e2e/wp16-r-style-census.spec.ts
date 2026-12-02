@@ -354,11 +354,14 @@ test.describe('WP-16.L D-LAYOUT & D-MIN Style/Layout Census (every admin page & 
             const h = Math.round(rect.height);
             heightsSeen.push(h);
             const isSegmentThumb = el.classList.contains('lp-segment-btn') || (el.classList.contains('lp-choice') && !!el.closest('.lp-choice-variant-segmented'));
+            const isTextBtn = el.classList.contains('lp-btn-text');
             const expectedH = el.classList.contains('lp-icon-btn')
               ? 36
-              : isSegmentThumb
-                ? (window.innerWidth < 640 ? 36 : 32)
-                : (window.innerWidth < 640 ? 44 : 40);
+              : isTextBtn
+                ? 32
+                : isSegmentThumb
+                  ? (window.innerWidth < 640 ? 36 : 32)
+                  : (window.innerWidth < 640 ? 44 : 40);
             if (h !== expectedH) badHeights++;
           }
 

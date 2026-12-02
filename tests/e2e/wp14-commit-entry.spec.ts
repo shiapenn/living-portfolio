@@ -47,15 +47,15 @@ test.describe.serial('WP-14.1: Entry lifecycle and state machine on Reference Ed
     await expect(statusLine).toContainText(/changes saved/i);
     await expect(visRadio('public')).toBeChecked();
 
-    // 4. Visibility -> Unlisted
+    // 4. Visibility -> Unlisted (V65/V88 Toast)
     await page.click('#ref-switch-settings');
     await page.check('input[name="ref-visibility-choice"][value="unlisted"]');
-    await expect(statusLine).toContainText(/unlisted/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /unlisted/i })).toBeVisible();
     await expect(visRadio('unlisted')).toBeChecked();
 
-    // 5. Visibility -> Private (Draft)
+    // 5. Visibility -> Private (Draft) (V65/V88 Toast)
     await page.check('input[name="ref-visibility-choice"][value="draft"]');
-    await expect(statusLine).toContainText(/private|draft/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /private|draft/i })).toBeVisible();
     await expect(visRadio('draft')).toBeChecked();
   });
 });

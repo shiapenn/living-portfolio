@@ -168,13 +168,24 @@ export const CONTRACT_BUTTONS = {
       "class": "lp-btn-text",
       "inkEdgeAligned": true,
       "outwardBleedToken": "--lp-space-inset-item-x",
-      "description": "Low-emphasis inline or row action; ink flush on contentLeft"
+      "minHeightToken": "--lp-size-btn-text-min-h",
+      "coarseMinHeightToken": "--lp-size-target-min",
+      "paddingInlineToken": "--lp-space-inset-item-x",
+      "hoverFillToken": "--lp-color-fill-neutral-tint-2",
+      "gapToken": "--lp-space-inline-button-button",
+      "description": "Low-emphasis inline or row action; ink flush on contentLeft with 32px (44px coarse) hit box and tonal hover fill (V66)"
     },
     "text-danger": {
       "class": "lp-btn-text-danger",
       "inkEdgeAligned": true,
+      "outwardBleedToken": "--lp-space-inset-item-x",
+      "minHeightToken": "--lp-size-btn-text-min-h",
+      "coarseMinHeightToken": "--lp-size-target-min",
+      "paddingInlineToken": "--lp-space-inset-item-x",
+      "hoverFillToken": "--lp-color-role-danger-surface",
+      "gapToken": "--lp-space-inline-button-button",
       "requiresIrreversible": true,
-      "description": "Destructive text action; requires data-consequence='irreversible' and confirmation dialog (V29)"
+      "description": "Destructive text action; requires data-consequence='irreversible' and confirmation dialog (V29, V66)"
     },
     "quiet": {
       "class": "lp-btn-quiet",
@@ -344,6 +355,18 @@ export const CONTRACT_COMPONENTS = {
         "data-c"
       ]
     },
+    "toast": {
+      "variants": [
+        "neutral",
+        "success",
+        "danger"
+      ],
+      "requiredAttrs": [
+        "data-c",
+        "data-tone",
+        "role"
+      ]
+    },
     "Notice": {
       "variants": [
         "info",
@@ -464,12 +487,61 @@ export const CONTRACT_FEEDBACK = {
     ]
   },
   "undoable-remove": {
-    "channel": "status-line-with-undo",
-    "placement": "Editor or page StatusLine with inline Undo trigger",
+    "channel": "toast",
+    "placement": "Toast region (offset S4; bottom-right >=1024px, top-centre <1024px; max 3; de-duplicated) with inline Undo action",
     "aria": [
       "role='status'",
       "aria-live='polite'"
+    ],
+    "tones": [
+      "neutral",
+      "success"
+    ],
+    "autoDismissMs": 6000,
+    "pauseOnHoverOrFocus": true
+  },
+  "toast-confirmation": {
+    "channel": "toast",
+    "placement": "Toast region (offset S4; width min(360px, 100vw - 2*S3); bottom-right >=1024px, top-centre <1024px)",
+    "aria": [
+      "role='status'",
+      "aria-live='polite'"
+    ],
+    "tones": [
+      "neutral",
+      "success"
+    ],
+    "autoDismissMs": 6000,
+    "pauseOnHoverOrFocus": true,
+    "examples": [
+      "No changes to save.",
+      "Inserted."
     ]
+  },
+  "toast-draft-restored": {
+    "channel": "toast",
+    "placement": "Toast region with Discard action",
+    "aria": [
+      "role='status'",
+      "aria-live='polite'"
+    ],
+    "tones": [
+      "neutral"
+    ],
+    "autoDismissMs": 6000,
+    "pauseOnHoverOrFocus": true
+  },
+  "toast-async-failure": {
+    "channel": "toast",
+    "placement": "Toast region (persistent until dismissed)",
+    "aria": [
+      "role='alert'",
+      "aria-live='assertive'"
+    ],
+    "tones": [
+      "danger"
+    ],
+    "persistent": true
   },
   "async-busy": {
     "channel": "busy-button",

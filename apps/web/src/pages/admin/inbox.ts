@@ -33,6 +33,13 @@ export async function renderAdminInboxPage(
     }
   } catch { items = []; }
 
+  items = [...items].sort((a, b) => {
+    const ta = Date.parse(String(a.created_at || a.at || a.asked_at || a.updated_at || '')) || 0;
+    const tb = Date.parse(String(b.created_at || b.at || b.asked_at || b.updated_at || '')) || 0;
+    if (tb !== ta) return tb - ta;
+    return String(b.question || '').localeCompare(String(a.question || ''));
+  });
+
   let selectedItem: any = options.selectedId ? items.find((e) => String(e.id) === String(options.selectedId)) : null;
   if (options.selectedId && !selectedItem && clientOrRepo?.getEscalations) {
     const all = (await clientOrRepo.getEscalations()) ?? [];

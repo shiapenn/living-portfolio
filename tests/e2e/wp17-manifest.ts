@@ -585,6 +585,142 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     fixtureKey: 'embedEntrySlug',
     markerSelector: '.pub-embed-gate[data-embed-state="loaded"] iframe.pub-embed-frame',
   },
+  // WP-18.13d manifest additions (13 states)
+  {
+    id: 'setup-step-2',
+    route: '/admin/setup?step=2',
+    archetype: 'form',
+    stateLabel: 'Setup Step 2 (Hosting)',
+    assertion: 'Hosting recommended option preselected via :has(:checked), no .is-selected',
+    checkIds: ['K90', 'K91'],
+    action: 'setup-step-2',
+    markerSelector: '#wizard-step-2:not(.lp-is-hidden)',
+  },
+  {
+    id: 'setup-step-3',
+    route: '/admin/setup?step=3',
+    archetype: 'form',
+    stateLabel: 'Setup Step 3 (Providers)',
+    assertion: 'Providers preselects nothing on initial load (V70/K91)',
+    checkIds: ['K90', 'K91'],
+    action: 'setup-step-3',
+    markerSelector: '#wizard-step-3:not(.lp-is-hidden)',
+  },
+  {
+    id: 'setup-step-4',
+    route: '/admin/setup?step=4',
+    archetype: 'form',
+    stateLabel: 'Setup Step 4 (Notifications)',
+    assertion: 'Notifications step rendered cleanly',
+    checkIds: ['K90'],
+    action: 'setup-step-4',
+    markerSelector: '#wizard-step-4:not(.lp-is-hidden)',
+  },
+  {
+    id: 'setup-step-5',
+    route: '/admin/setup?step=5',
+    archetype: 'form',
+    stateLabel: 'Setup Step 5 (Backups)',
+    assertion: 'Backups step rendered cleanly',
+    checkIds: ['K90'],
+    action: 'setup-step-5',
+    markerSelector: '#wizard-step-5:not(.lp-is-hidden)',
+  },
+  {
+    id: 'setup-step-6',
+    route: '/admin/setup?step=6',
+    archetype: 'form',
+    stateLabel: 'Setup Step 6 (Theme)',
+    assertion: 'Theme preselects nothing on initial load (V70/K91)',
+    checkIds: ['K90', 'K91'],
+    action: 'setup-step-6',
+    markerSelector: '#wizard-step-6:not(.lp-is-hidden)',
+  },
+  {
+    id: 'calibration-toggled',
+    route: '/admin/calibration',
+    archetype: 'form',
+    stateLabel: 'Calibration (toggles changed)',
+    assertion: 'Multi-select calibration switches toggle independently via :has(:checked)',
+    checkIds: ['K90', 'K91'],
+    action: 'calibration-toggled',
+    markerSelector: '#calibration-mechanisms-section .lp-choice-input:checked',
+  },
+  {
+    id: 'editor-new-empty',
+    route: '/admin/entries/new',
+    archetype: 'form',
+    stateLabel: 'Editor (new empty entry)',
+    assertion: 'New empty editor canvas with toolbar and format bar',
+    checkIds: ['K95'],
+    markerSelector: '#ref-editor-form',
+  },
+  {
+    id: 'editor-settings',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Editor (Settings tab)',
+    assertion: 'Editor Settings view open with visibility/metadata fields',
+    checkIds: ['K90', 'K95'],
+    action: 'editor-settings',
+    fixtureKey: 'entryId',
+    markerSelector: '#ref-settings-view:not([hidden])',
+  },
+  {
+    id: 'editor-drawer-launcher',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Editor (drawer + launcher open)',
+    assertion: 'Launcher panel sits above editor drawer on z-ladder (V72/K95)',
+    checkIds: ['K95'],
+    action: 'editor-drawer-launcher',
+    fixtureKey: 'entryId',
+    markerSelector: '#lp-launcher-panel:not([hidden])',
+  },
+  {
+    id: 'toast-undo',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Toast (Undo action)',
+    assertion: 'Neutral toast with Undo action button in toast region (V65/V88)',
+    checkIds: ['K92', 'K93'],
+    action: 'toast-undo',
+    fixtureKey: 'entryId',
+    markerSelector: '[data-c="toast"][data-tone="neutral"] .lp-toast-action',
+  },
+  {
+    id: 'toast-stack',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Toast (stack of 3)',
+    assertion: 'Three stacked toasts (neutral, success, danger) in toast region (V65/V88)',
+    checkIds: ['K92'],
+    action: 'toast-stack',
+    fixtureKey: 'entryId',
+    markerSelector: '[data-c="toast"][data-tone="danger"]',
+  },
+  {
+    id: 'toast-draft-restored',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Toast (Draft restored)',
+    assertion: 'Draft restored toast with Discard action (V65/V88)',
+    checkIds: ['K92', 'K93'],
+    action: 'toast-draft-restored',
+    fixtureKey: 'entryId',
+    markerSelector: '[data-c="toast"] .lp-toast-action',
+  },
+  {
+    id: 'toast-failure',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Toast (Async failure)',
+    assertion: 'Persistent danger toast with role="alert" (V65/V88)',
+    checkIds: ['K92', 'K93'],
+    action: 'toast-failure',
+    fixtureKey: 'entryId',
+    markerSelector: '[data-c="toast"][data-tone="danger"][role="alert"]',
+  },
 ];
 
 export const MANIFEST_UNIQUE_ROUTES = Array.from(new Set(WP17_MANIFEST.map((m) => m.route)));
@@ -815,8 +951,12 @@ let releasePendingUpload: (() => void) | null = null;
 export async function navigateToManifestEntry(
   page: Page,
   entry: ManifestEntry,
-  fixtures: ManifestFixtures
+  fixtures: ManifestFixtures,
+  theme?: 'light' | 'dark'
 ): Promise<void> {
+  if (theme) {
+    await page.emulateMedia({ colorScheme: theme });
+  }
   if (releasePendingUpload) {
     releasePendingUpload();
     releasePendingUpload = null;
@@ -850,6 +990,16 @@ export async function navigateToManifestEntry(
 
   const url = resolveManifestUrl(entry, fixtures);
   await page.goto(url, { waitUntil: 'networkidle' });
+  if (theme) {
+    await page.evaluate((t) => {
+      document.documentElement.setAttribute('data-theme', t);
+      try {
+        localStorage.setItem('strata-theme', t);
+      } catch {
+        /* ignore */
+      }
+    }, theme);
+  }
   if (entry.action === 'today-storage-warning') {
     await page.locator('#att-storage-quota').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'settings-storage') {
@@ -1042,7 +1192,58 @@ export async function navigateToManifestEntry(
     await page.locator('[data-item-action="include"][data-index="0"]').click();
     await page.click('#btn-commit-batch');
     await page.locator('#import-step-done:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action && /^setup-step-[2-6]$/.test(entry.action)) {
+    const stepNum = entry.action.slice(-1);
+    await page.locator(`#wizard-step-${stepNum}:not(.lp-is-hidden)`).waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'calibration-toggled') {
+    await page.locator('label[for="cal-mech-suggest"]').click();
+    await page.locator('label[for="cal-mech-topology"]').click();
+  } else if (entry.action === 'editor-settings') {
+    const settingsBtn = page.locator('#ref-switch-settings, [data-editor-switch="settings"]').first();
+    if (await settingsBtn.isVisible()) await settingsBtn.click();
+    await page.locator('#ref-settings-view:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'editor-drawer-launcher') {
+    const drawerBtn = page.locator('#ref-btn-entries, #btn-editor-entries-drawer').first();
+    if (await drawerBtn.isVisible()) await drawerBtn.click();
+    const launcherBtn = page.locator('#lp-launcher-btn');
+    if (await launcherBtn.isVisible()) await launcherBtn.click();
+    await page.locator('#lp-launcher-panel:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'toast-undo') {
+    await page.evaluate(() => {
+      (window as any).clearAllToasts?.();
+      (window as any).showToast?.({
+        message: 'Entry is now unlisted.',
+        tone: 'neutral',
+        actionLabel: 'Undo',
+      });
+    });
+  } else if (entry.action === 'toast-stack') {
+    await page.evaluate(() => {
+      (window as any).clearAllToasts?.();
+      (window as any).showToast?.({ message: 'No changes to save.', tone: 'neutral' });
+      (window as any).showToast?.({ message: 'Inserted.', tone: 'success' });
+      (window as any).showToast?.({ message: 'Could not save entry. Try again.', tone: 'danger' });
+    });
+  } else if (entry.action === 'toast-draft-restored') {
+    await page.evaluate(() => {
+      (window as any).clearAllToasts?.();
+      (window as any).showToast?.({
+        message: 'Restored unsaved draft from local buffer.',
+        tone: 'neutral',
+        actionLabel: 'Discard',
+      });
+    });
+  } else if (entry.action === 'toast-failure') {
+    await page.evaluate(() => {
+      (window as any).clearAllToasts?.();
+      (window as any).showToast?.({
+        message: 'Could not save changes (HTTP 500). Try again.',
+        tone: 'danger',
+      });
+    });
   }
+  // V81: Wait for a paint frame after state setup
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   if (entry.markerSelector) {
     await page.locator(entry.markerSelector).first().waitFor({ state: 'attached', timeout: 5000 });
   }

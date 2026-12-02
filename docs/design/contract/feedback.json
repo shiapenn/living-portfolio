@@ -31,9 +31,36 @@
       "aria": ["role='status'", "aria-live='polite'"]
     },
     "undoable-remove": {
-      "channel": "status-line-with-undo",
-      "placement": "Editor or page StatusLine with inline Undo trigger",
-      "aria": ["role='status'", "aria-live='polite'"]
+      "channel": "toast",
+      "placement": "Toast region (offset S4; bottom-right >=1024px, top-centre <1024px; max 3; de-duplicated) with inline Undo action",
+      "aria": ["role='status'", "aria-live='polite'"],
+      "tones": ["neutral", "success"],
+      "autoDismissMs": 6000,
+      "pauseOnHoverOrFocus": true
+    },
+    "toast-confirmation": {
+      "channel": "toast",
+      "placement": "Toast region (offset S4; width min(360px, 100vw - 2*S3); bottom-right >=1024px, top-centre <1024px)",
+      "aria": ["role='status'", "aria-live='polite'"],
+      "tones": ["neutral", "success"],
+      "autoDismissMs": 6000,
+      "pauseOnHoverOrFocus": true,
+      "examples": ["No changes to save.", "Inserted."]
+    },
+    "toast-draft-restored": {
+      "channel": "toast",
+      "placement": "Toast region with Discard action",
+      "aria": ["role='status'", "aria-live='polite'"],
+      "tones": ["neutral"],
+      "autoDismissMs": 6000,
+      "pauseOnHoverOrFocus": true
+    },
+    "toast-async-failure": {
+      "channel": "toast",
+      "placement": "Toast region (persistent until dismissed)",
+      "aria": ["role='alert'", "aria-live='assertive'"],
+      "tones": ["danger"],
+      "persistent": true
     },
     "async-busy": {
       "channel": "busy-button",

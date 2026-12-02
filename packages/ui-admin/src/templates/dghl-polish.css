@@ -55,7 +55,7 @@
   color: var(--text-2);
 }
 
-/* Text button & Disabled button weight (D-G #3, #11, D-H H8, D-L, WP-18.11 V28) */
+/* Text button & Disabled button weight (D-G #3, #11, D-H H8, D-L, WP-18.11 V28, WP-18.13d V66) */
 .lp-btn.lp-btn-text,
 .lp-btn-text {
   position: relative;
@@ -63,23 +63,29 @@
   background: transparent;
   background-color: transparent;
   border: 0;
+  border-radius: var(--lp-radius-control);
   color: var(--accent);
-  padding: 0;
+  padding: 0 var(--lp-space-inset-item-x);
   white-space: normal;
   text-align: left;
   height: auto;
-  min-height: var(--lp-size-control-height);
+  min-height: var(--lp-size-btn-text-min-h);
   font-weight: var(--lp-font-weight-600);
+  transition: background-color var(--lp-motion-duration-fast) var(--lp-motion-easing-standard);
 }
-.lp-btn.lp-btn-text::before,
-.lp-btn-text::before {
-  content: '';
-  position: absolute;
-  inset: 0 calc(-1 * var(--lp-space-inset-item-x));
-  border-radius: var(--lp-radius-control);
-  background: transparent;
-  pointer-events: none;
-  z-index: var(--lp-z-base);
+.lp-btn-text:first-child {
+  margin-inline-start: calc(-1 * var(--lp-space-inset-item-x));
+}
+@media (pointer: coarse) {
+  .lp-btn.lp-btn-text,
+  .lp-btn-text {
+    min-height: var(--lp-size-target-min);
+  }
+}
+.lp-btn.lp-btn-text:focus-visible,
+.lp-btn-text:focus-visible {
+  outline: var(--lp-border-focus) solid var(--focus-ring);
+  outline-offset: var(--lp-border-focus);
 }
 .lp-btn.lp-btn-text.lp-btn-text-danger,
 .lp-btn-text.lp-btn-text-danger,
@@ -89,11 +95,13 @@
 }
 .lp-btn.lp-btn-text:hover:not(:disabled),
 .lp-btn-text:hover:not(:disabled) {
-  background: transparent;
+  background: var(--lp-color-fill-neutral-tint-2);
 }
-.lp-btn.lp-btn-text:hover:not(:disabled)::before,
-.lp-btn-text:hover:not(:disabled)::before {
-  background: var(--surface-l2);
+.lp-btn.lp-btn-text.lp-btn-text-danger:hover:not(:disabled),
+.lp-btn-text.lp-btn-text-danger:hover:not(:disabled),
+.lp-btn.lp-btn-text[data-destructive="true"]:hover:not(:disabled),
+.lp-btn-text[data-destructive="true"]:hover:not(:disabled) {
+  background: var(--lp-color-role-danger-bg);
 }
 .lp-btn:disabled {
   font-weight: var(--lp-font-weight-600);

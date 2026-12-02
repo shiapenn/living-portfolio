@@ -1,5 +1,6 @@
 import { closeHistory } from '@tiptap/pm/history';
-import { attachModalController, updateStatusLine } from '../containers.js';
+import { attachModalController } from '../containers.js';
+import { showToast } from './toast.js';
 import type { MountedTiptapController } from './tiptap-editor.js';
 import {
   getCsrfToken,
@@ -126,7 +127,6 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
 
   const syncDecorativeUi = () => {
     const isDec = Boolean(decCheck?.checked);
-    decCheck?.closest('.lp-choice')?.classList.toggle('is-selected', isDec);
     const reqStar = altWrap?.querySelector<HTMLElement>('.lp-field-required, [aria-hidden="true"]');
     if (reqStar && reqStar.textContent?.trim() === '*') {
       reqStar.classList.toggle('lp-is-hidden', isDec);
@@ -190,9 +190,6 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
     fileWrap?.classList.toggle('lp-is-hidden', !showFile);
     embedWrap?.classList.toggle('lp-is-hidden', !showEmbed);
     syncPreview(uploadedUri);
-
-    modeUploadRadio?.closest('.lp-choice')?.classList.toggle('is-selected', videoMode === 'upload');
-    modeEmbedRadio?.closest('.lp-choice')?.classList.toggle('is-selected', videoMode === 'embed');
 
     if (consequenceEl) {
       if (!isImage && videoMode === 'embed') {
@@ -356,6 +353,7 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
   });
 
   const applyNodeAttrs = (nodeType: 'mediaImage' | 'mediaVideo', attrs: Record<string, unknown>) => {
+    const wasEdit = Boolean(editTarget);
     tiptapCtrl.editor.view.dispatch(closeHistory(tiptapCtrl.editor.state.tr));
     if (editTarget) {
       const { state, dispatch } = tiptapCtrl.editor.view;
@@ -367,6 +365,9 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
       chain.insertContent([{ type: nodeType, attrs }, { type: 'paragraph' }]).run();
     }
     modalCtrl.close();
+    if (!wasEdit) {
+      showToast({ message: 'Inserted.', tone: 'success' });
+    }
   };
 
   const handleSubmit = async () => {
@@ -428,16 +429,17 @@ export function initEditorMedia(tiptapCtrl: MountedTiptapController): {
         .focus()
         .deleteRange({ from: pos, to: pos + node.nodeSize })
         .run();
-      if (editorStatusLine) {
-        const msg = wasImage ? 'Image removed.' : 'Video removed.';
-        editorStatusLine.innerHTML = `<span>${msg}</span> <button data-c="Button" type="button" class="lp-btn lp-btn-text lp-btn-sm" id="ref-media-undo-btn"><span>Undo</span></button>`;
-        editorStatusLine.classList.remove('lp-is-hidden');
-        editorStatusLine.removeAttribute('hidden');
-        document.getElementById('ref-media-undo-btn')?.addEventListener('click', () => {
+      const msg = wasImage ? 'Image removed.' : 'Video removed.';
+      showToast({
+        message: msg,
+        tone: 'neutral',
+        actionLabel: 'Undo',
+        actionId: 'ref-media-undo-btn',
+        onAction: () => {
           tiptapCtrl.editor.chain().focus().undo().run();
-          updateStatusLine(editorStatusLine, { message: 'Restored.', tone: 'ok' });
-        });
-      }
+          showToast({ message: 'Restored.', tone: 'neutral' });
+        },
+      });
     }
   });
 

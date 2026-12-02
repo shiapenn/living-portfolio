@@ -38,9 +38,10 @@
 | `zIndex.raised` | `100` |
 | `zIndex.sticky` | `200` |
 | `zIndex.overlay` | `300` |
-| `zIndex.popover` | `400` |
-| `zIndex.modal` | `500` |
-| `zIndex.toast` | `600` |
+| `zIndex.drawer` | `400` |
+| `zIndex.popover` | `500` |
+| `zIndex.modal` | `600` |
+| `zIndex.toast` | `700` |
 | `zIndex.skip` | `1000` |
 | `border.0` | `0px` |
 | `border.1` | `1px` |

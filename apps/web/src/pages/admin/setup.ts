@@ -152,7 +152,7 @@ export function renderAdminSetupPage(): string {
         </div>
 
         <div id="setup-provider-flow-root">
-          ${renderProviderFlow({ step: 1, selectedProvider: 'local', hideStepper: true, hidePrimaryWhenLocal: true }).replaceAll('lp-btn-primary', 'lp-btn-secondary')}
+          ${renderProviderFlow({ step: 1, selectedProvider: '', hideStepper: true, hidePrimaryWhenLocal: true }).replaceAll('lp-btn-primary', 'lp-btn-secondary')}
         </div>
         ${renderStatusLine({ id: 'setup-provider-status' })}
         <div class="lp-sr-only" aria-hidden="true">
@@ -255,11 +255,10 @@ export function renderAdminSetupPage(): string {
           name: 'theme-preset',
           mode: 'single',
           variant: 'card',
-          options: WIZARD_STRINGS.step6.themePresets.map((theme, idx) => ({
+          options: WIZARD_STRINGS.step6.themePresets.map((theme) => ({
             value: theme.value,
             label: theme.title,
             description: theme.description,
-            checked: idx === 0,
           })),
         })}
 

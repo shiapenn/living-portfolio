@@ -55,9 +55,10 @@
       "raised": "100",
       "sticky": "200",
       "overlay": "300",
-      "popover": "400",
-      "modal": "500",
-      "toast": "600",
+      "drawer": "400",
+      "popover": "500",
+      "modal": "600",
+      "toast": "700",
       "skip": "1000"
     },
     "border": {

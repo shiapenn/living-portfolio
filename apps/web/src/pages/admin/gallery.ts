@@ -24,7 +24,7 @@ import {
   STATUS_VOCABULARY,
   STATUS_TONES,
 } from '../../primitives/index.js';
-import { renderCredential, renderPageNotice } from '../../components/index.js';
+import { renderCredential, renderPageNotice, renderToast } from '../../components/index.js';
 import { renderFoundationsTokensSection } from '../../primitives/foundations-gallery.js';
 
 export interface GalleryOptions {
@@ -365,6 +365,14 @@ export function renderComponentGalleryPage(options: GalleryOptions = {}): string
         <div class="lp-stack lp-gap-related">
           ${renderCredential({ id: 'gallery-cred-single', variant: 'single', value: 'JBSWY3DPEHPK3PXP', groupBy4: true })}
           ${renderCredential({ id: 'gallery-cred-list', variant: 'list', values: ['a1b2-c3d4', 'e5f6-0718', '9a0b-1c2d', '3e4f-5a6b'] })}
+        </div>
+      </section>
+      <section id="gallery-toast-sample" class="lp-gallery-section" data-component="toast">
+        ${renderSectionHeader({ title: 'Toast (neutral | success | danger)' })}
+        <div class="lp-stack lp-gap-related">
+          ${renderToast({ id: 'gallery-toast-neutral', message: 'Entry is now unlisted.', tone: 'neutral', actionLabel: 'Undo' })}
+          ${renderToast({ id: 'gallery-toast-success', message: 'Inserted.', tone: 'success' })}
+          ${renderToast({ id: 'gallery-toast-danger', message: 'Could not save entry.', tone: 'danger' })}
         </div>
       </section>
       ${renderFoundationsTokensSection()}

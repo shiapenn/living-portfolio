@@ -600,6 +600,7 @@
       "400": "400",
       "500": "500",
       "600": "600",
+      "700": "700",
       "1000": "1000"
     },
     "opacity": {
@@ -835,6 +836,8 @@
     "size.layout-dashboard-max": "{primitive.size.960}",
     "size.layout-max": "{primitive.size.1200}",
     "size.btn-item-min": "{primitive.size.96}",
+    "size.btn-text-min-h": "{primitive.size.32}",
+    "size.toast-max-w": "{primitive.size.360}",
     "size.btn-action-min": "{primitive.size.160}",
     "size.btn-action-max": "{primitive.size.240}",
     "measure.reading": "{primitive.size.measure-reading}",
@@ -857,9 +860,10 @@
     "z.raised": "{primitive.zIndex.100}",
     "z.sticky": "{primitive.zIndex.200}",
     "z.overlay": "{primitive.zIndex.300}",
-    "z.popover": "{primitive.zIndex.400}",
-    "z.modal": "{primitive.zIndex.500}",
-    "z.toast": "{primitive.zIndex.600}",
+    "z.drawer": "{primitive.zIndex.400}",
+    "z.popover": "{primitive.zIndex.500}",
+    "z.modal": "{primitive.zIndex.600}",
+    "z.toast": "{primitive.zIndex.700}",
     "z.skip": "{primitive.zIndex.1000}",
     "motion.duration-0": "{primitive.motion.duration-0}",
     "motion.duration-fast": "{primitive.motion.duration-fast}",
@@ -1038,6 +1042,14 @@
       }
     },
     "aliases": {
+      "size.btn-text-min-h": {
+        "aliasOf": "size.control-xs",
+        "reason": "V66 semantic min-height token for text-button hit boxes (32px desktop; 44px at pointer: coarse)"
+      },
+      "size.toast-max-w": {
+        "aliasOf": "size.editor-canvas-min-h",
+        "reason": "V88 semantic max-width token (360px) for stacked Toast notifications"
+      },
       "color.surface.subtle": {
         "aliasOf": "color.surface.overlay",
         "reason": "Surface alias for recessed subtle panels on L1"

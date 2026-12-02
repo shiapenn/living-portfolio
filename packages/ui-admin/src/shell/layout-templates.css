@@ -55,7 +55,7 @@
   top: var(--lp-space-inset-hero-y);
   left: 0;
   right: 0;
-  z-index: var(--lp-z-overlay);
+  z-index: var(--lp-z-popover);
   background: var(--surface-overlay);
   border-bottom: var(--lp-border-hairline) solid var(--border-subtle);
   box-shadow: var(--lp-elevation-e2);
@@ -69,9 +69,9 @@
 
 @media (min-width: __LP_BP_MD__) {
   .lp-launcher-panel {
-    position: absolute;
-    top: calc(100% + var(--lp-space-proximity-1));
-    left: 0;
+    position: fixed;
+    top: var(--lp-space-inset-hero-y);
+    left: var(--lp-space-proximity-3);
     right: auto;
     min-width: var(--lp-size-btn-action-max);
     border: var(--lp-border-hairline) solid var(--border-subtle);

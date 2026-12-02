@@ -8,7 +8,7 @@
     "no-bare-element-outside-base": 56,
     "component-ownership": 158,
     "specificity-and-important": 133,
-    "no-baked-is-state": 38,
-    "no-literal-z-index": 4
+    "no-baked-is-state": 32,
+    "no-literal-z-index": 0
   }
 }

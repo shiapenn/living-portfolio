@@ -218,7 +218,7 @@ export function createSettingsRoutes(
         return status;
       })(),
       theme: state.theme,
-      themePreset: state.selectedThemePreset || 'editorial-classic',
+      themePreset: state.selectedThemePreset || '',
       themeConformance: verifyThemeConformance(state.theme),
       visibility: {
         allowSearchIndexing: state.allowSearchIndexing ?? true,

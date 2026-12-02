@@ -527,6 +527,26 @@
       "variantOf": null
     },
     {
+      "name": "toast",
+      "variants": [
+        "neutral",
+        "success",
+        "danger"
+      ],
+      "gallerySampleId": "gallery-toast-sample",
+      "parent": [
+        "Shell",
+        "Page"
+      ],
+      "children": [
+        "Button"
+      ],
+      "classFamilies": [
+        "lp-toast"
+      ],
+      "variantOf": null
+    },
+    {
       "name": "Panel",
       "variants": [
         "timeline",
@@ -663,6 +683,7 @@
     "lp-textarea",
     "lp-theme",
     "lp-tiptap",
+    "lp-toast",
     "lp-tooltip",
     "lp-top",
     "lp-topbar",

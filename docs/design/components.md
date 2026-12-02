@@ -5,7 +5,7 @@
 <!-- VARIANT-LEDGER:START -->
 ## Variant Ledger (Generated from `components.json` + `variant-ledger.json`)
 
-> Every variant must have at least 2 real production use sites or be removed. (10 variants across 22 registered components.)
+> Every variant must have at least 2 real production use sites or be removed. (13 variants across 26 registered components.)
 
 ### Button — text-danger (`button-text-danger`)
 - **Purpose:** Signal irreversible destructive actions inline or at item/section level while preserving quiet visual weight at rest.
@@ -39,7 +39,7 @@
 
 ### Choice — selected / trailing indicator (`choice-selected-indicator`)
 - **Purpose:** Unified full-width radio/checkbox choice surface with label on the inner content edge and selection indicator trailing on the right.
-- **Anatomy:** `label.lp-choice.is-selected > input.lp-choice-input + (.lp-choice-card-body | .lp-choice-btn-label) + (.lp-choice-check | .lp-choice-radio-dot)`
+- **Anatomy:** `label.lp-choice > input.lp-choice-input:checked + (.lp-choice-card-body | .lp-choice-btn-label) + (.lp-choice-check | .lp-choice-radio-dot)`
 - **Tokens:** `--accent`, `--lp-color-fill-accent-tint-1`, `--lp-space-inset-item-y`, `--lp-space-inset-section`, `--lp-size-target-min`
 - **Relations:** width = container width; label.left = choice.left + paddingLeft (0 leading slot); indicator trailing right
 - **Do:** Use the same trailing-indicator layout across all single and multi-select Choices.
@@ -106,5 +106,35 @@
 - **Don't:** Never add a drop zone inside dialogs or route file errors to a page-top Notice.
 - **Example state:** `editor-media-error-oversize`
 - **Use sites (Rule of Two):** /admin/entries/:id (Media dialog File field) · /admin/import (Upload files field)
+
+### Panel — timeline | ask (`public-panel`)
+- **Purpose:** Retractable public side panel (Time rail on left, Conversation panel on right) that pushes Story at desktop (both open at wide desktop, one at a time at standard desktop) and overlays with scrim, focus trap, and Esc close below desktop.
+- **Anatomy:** `aside[data-c='Panel'][data-panel='timeline|ask'].pub-side-panel > .pub-side-panel-header(h2 + button.pub-icon-btn) + .pub-side-panel-body`
+- **Tokens:** `--pub-size-rail-open`, `--pub-size-panel-open`, `--pub-motion-duration-panel`, `--pub-color-surface-paper`, `--pub-color-border-rule`
+- **Relations:** push transition uses --pub-motion-duration-panel (zero under reduced motion); Conversation panel z-index above Time rail and Story in overlay mode
+- **Do:** Progressively enhance real <a href='/timeline'> / <a href='/ask'> header triggers; keep both collapsed by default on initial load.
+- **Don't:** Never shift layout on initial load or invent new Timeline/Ask features beyond the existing routes.
+- **Example state:** `public-timeline-open`
+- **Use sites (Rule of Two):** Public shell — index pages (/, /work, /writing, /build) · Public shell — reading & detail pages (/work/:slug, /about)
+
+### MenuSheet — default (`public-menu-sheet`)
+- **Purpose:** Compact public destination sheet listing About, Work, Writing, Build, Book, and RSS with focus trap, Esc dismissal, and focus return.
+- **Anatomy:** `div[data-c='MenuSheet'].pub-menu-sheet > .pub-menu-sheet-scrim + nav.pub-menu-sheet-panel`
+- **Tokens:** `--pub-color-surface-canvas`, `--pub-color-border-rule`, `--pub-space-page-margin-compact`, `--pub-size-icon-btn`
+- **Relations:** opens from compact header menu icon button; returns focus to menu trigger on Esc or backdrop close
+- **Do:** Use standard destination links (never tabs) inside the sheet.
+- **Don't:** Never include Timeline or Ask inside the compact menu sheet (they have dedicated leading/trailing icon triggers).
+- **Example state:** `public-menu-open`
+- **Use sites (Rule of Two):** Public shell compact index pages · Public shell compact entry detail pages
+
+### toast — neutral | success | danger (`toast-feedback`)
+- **Purpose:** Transient action feedback (Inserted, No changes to save, Undo, Draft restored, and async action failures) in a stacked, de-duplicated viewport region without shifting page layout (V65, V88).
+- **Anatomy:** `div.lp-toast-region > div[data-c='toast'][data-tone='neutral|success|danger'][role='status|alert'].lp-toast > .lp-toast-message + .lp-toast-actions(Button[text]?, close)`
+- **Tokens:** `--lp-z-toast`, `--lp-size-toast-max-w`, `--lp-space-proximity-4`, `--lp-space-proximity-3`, `--lp-motion-duration-base`, `--lp-motion-duration-fast`
+- **Relations:** region offset S4; width min(--lp-size-toast-max-w, 100vw - 2*S3); bottom-right at desktop breakpoint, top-centre below; max 3 stacked, de-duplicated, 6s auto-dismiss paused on hover/focus (danger persistent)
+- **Do:** Route button-initiated confirmations, undoable removals, draft-restored notices, and async failures through showToast() / renderToast().
+- **Don't:** Never inject raw HTML into #ref-status-line or route field validation errors to a Toast.
+- **Example state:** `toast-stack`
+- **Use sites (Rule of Two):** /admin/entries/:id (No changes to save, Entry unlisted Undo, Image removed Undo, Media Inserted, Draft restored Discard) · /admin/settings/* & /admin/media (Async action failures)
 
 <!-- VARIANT-LEDGER:END -->

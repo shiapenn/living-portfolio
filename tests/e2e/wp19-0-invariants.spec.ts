@@ -131,7 +131,26 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
               }
             }
 
-            // I2: Horizontal ink edges (incl. .lp-btn-text and icon buttons)
+            // I2: Horizontal ink edges (incl. .lp-btn-text, icon buttons, and .lp-item children per V81)
+            for (const item of Array.from(root.querySelectorAll<HTMLElement>('.lp-item'))) {
+              if (!isVis(item)) continue;
+              const itemLeft = item.getBoundingClientRect().left;
+              const itemPadL = parseFloat(getComputedStyle(item).paddingLeft) || 0;
+              const itemContentLeft = itemLeft + itemPadL;
+              for (const childSel of ['.lp-item-title', '.lp-item-body', '.lp-item-meta']) {
+                const child = item.querySelector<HTMLElement>(childSel);
+                if (!child || !isVis(child)) continue;
+                const cr = child.getBoundingClientRect();
+                inkCount++;
+                // Allow media thumbnail indent on .lp-item-media
+                const isMedia = item.classList.contains('lp-item-media');
+                if (!isMedia && Math.abs(cr.left - itemContentLeft) > 2) {
+                  issues.push(
+                    `[I2-ITEM] ${sid}@${width}: ${childSel} left=${cr.left.toFixed(1)} != itemContentLeft=${itemContentLeft.toFixed(1)}`
+                  );
+                }
+              }
+            }
             for (const btn of Array.from(root.querySelectorAll<HTMLElement>('.lp-btn-text, .lp-btn-text-danger'))) {
               if (!isVis(btn)) continue;
               if (btn.closest('.lp-action-bar')) {

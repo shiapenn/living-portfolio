@@ -11,6 +11,7 @@ import { initEditorMedia } from './editor-media.js';
 import { formatActionableError } from '../../strings/formatters.js';
 // Attaches X-CSRF-Token with automatic hydration + single retry on CSRF 403 (V69)
 import { apiRequest } from './api-request.js';
+import { showToast } from './toast.js';
 
 type Visibility = 'draft' | 'unlisted' | 'public';
 
@@ -694,7 +695,30 @@ function bootEditorPage(): void {
           if (temporalInput && typeof data.temporal === 'string') temporalInput.value = data.temporal;
           if (profileInput && typeof data.profile === 'string') profileInput.value = data.profile;
           syncDirtyFlag(true);
-          document.getElementById('draft-restore-notice')?.removeAttribute('hidden');
+          showToast({
+            id: 'draft-restore-toast',
+            message: 'Restored unsaved draft from local buffer.',
+            tone: 'neutral',
+            actionLabel: 'Discard',
+            actionId: 'btn-discard-draft-buffer-toast',
+            onAction: () => {
+              clearDraftBuffer();
+              if (titleInput) {
+                titleInput.value = initialSnapshot.title;
+                if (headingEl) headingEl.textContent = initialSnapshot.title.trim() || EDITOR_STRINGS.sidebar.untitled;
+              }
+              if (bodyInput) {
+                bodyInput.value = initialSnapshot.body;
+                tiptapCtrl?.setMarkdown(initialSnapshot.body);
+                autoGrowTextarea(bodyInput);
+              }
+              if (slugInput) slugInput.value = initialSnapshot.slug;
+              if (dateInput) dateInput.value = initialSnapshot.date;
+              if (temporalInput) temporalInput.value = initialSnapshot.temporal;
+              if (profileInput) profileInput.value = initialSnapshot.profile;
+              syncDirtyFlag(false);
+            },
+          });
         }
       }
     } catch {
@@ -854,21 +878,22 @@ function bootEditorPage(): void {
   // Save action
   let previousBody = bodyInput?.value ?? '';
   saveBtn?.addEventListener('click', async () => {
-    if (!statusLineEl) return;
     if (!isDirty) {
-      updateStatusLine(statusLineEl, {
+      showToast({
         message: EDITOR_STRINGS.feedback.noChangesToSave,
-        tone: 'info',
+        tone: 'neutral',
       });
       return;
     }
     const title = titleInput?.value.trim() ?? '';
     if (!title) {
       setFieldError(titleInput, EDITOR_STRINGS.fields.titleError);
-      updateStatusLine(statusLineEl, {
-        message: EDITOR_STRINGS.feedback.errorTitleRequired,
-        tone: 'danger',
-      });
+      if (statusLineEl) {
+        updateStatusLine(statusLineEl, {
+          message: EDITOR_STRINGS.feedback.errorTitleRequired,
+          tone: 'danger',
+        });
+      }
       titleInput?.focus();
       return;
     }
@@ -879,7 +904,7 @@ function bootEditorPage(): void {
     if (!isFixtureMode) {
       const res = await persistEntry(vis);
       if (!res.ok) {
-        updateStatusLine(statusLineEl, {
+        showToast({
           message: res.error || EDITOR_STRINGS.feedback.saveFailed,
           tone: 'danger',
         });
@@ -890,25 +915,29 @@ function bootEditorPage(): void {
     previousBody = bodyInput?.value ?? '';
     syncDirtyFlag(false);
     clearDraftBuffer();
-    updateStatusLine(statusLineEl, {
-      message: vis === 'draft' ? EDITOR_STRINGS.feedback.savedDraft : EDITOR_STRINGS.feedback.savedChanges,
-      tone: 'ok',
-      undoLabel: EDITOR_STRINGS.actions.undo,
-      undoSeconds: 8,
-      onUndo: async () => {
-        if (bodyInput) {
-          bodyInput.value = snapshot;
-          autoGrowTextarea(bodyInput);
-        }
-        if (!isFixtureMode && activeEntryId) {
-          await persistEntry(vis);
-        }
-        updateStatusLine(statusLineEl, {
-          message: EDITOR_STRINGS.feedback.restored,
-          tone: 'info',
-        });
-      },
-    });
+    if (statusLineEl) {
+      updateStatusLine(statusLineEl, {
+        message: vis === 'draft' ? EDITOR_STRINGS.feedback.savedDraft : EDITOR_STRINGS.feedback.savedChanges,
+        tone: 'ok',
+        undoLabel: EDITOR_STRINGS.actions.undo,
+        undoSeconds: 8,
+        onUndo: async () => {
+          if (bodyInput) {
+            bodyInput.value = snapshot;
+            autoGrowTextarea(bodyInput);
+          }
+          if (!isFixtureMode && activeEntryId) {
+            await persistEntry(vis);
+          }
+          if (statusLineEl) {
+            updateStatusLine(statusLineEl, {
+              message: EDITOR_STRINGS.feedback.restored,
+              tone: 'info',
+            });
+          }
+        },
+      });
+    }
   });
 
   // Hide status line while a modal dialog is open so only one message place is active (UX-98)
@@ -1160,32 +1189,29 @@ function bootEditorPage(): void {
       }
       if (!isFixtureMode && activeEntryId) {
         const ok = await persistEntry(targetVis);
-        if (!ok && statusLineEl) {
+        if (!ok) {
           applyVisibility(priorVis);
-          updateStatusLine(statusLineEl, { message: EDITOR_STRINGS.feedback.saveFailed, tone: 'danger' });
+          showToast({ message: EDITOR_STRINGS.feedback.saveFailed, tone: 'danger' });
           return;
         }
         isDirty = false;
       }
       applyVisibility(targetVis);
-      if (statusLineEl) {
-        updateStatusLine(statusLineEl, {
-          message: targetVis === 'unlisted' ? EDITOR_STRINGS.feedback.unlisted : EDITOR_STRINGS.feedback.madePrivate,
-          tone: 'ok',
-          undoLabel: EDITOR_STRINGS.actions.undo,
-          undoSeconds: 8,
-          onUndo: async () => {
-            if (!isFixtureMode && activeEntryId && priorVis !== 'public') {
-              await persistEntry(priorVis);
-            }
-            applyVisibility(priorVis);
-            updateStatusLine(statusLineEl, {
-              message: EDITOR_STRINGS.feedback.restored,
-              tone: 'info',
-            });
-          },
-        });
-      }
+      showToast({
+        message: targetVis === 'unlisted' ? EDITOR_STRINGS.feedback.unlisted : EDITOR_STRINGS.feedback.madePrivate,
+        tone: 'neutral',
+        actionLabel: EDITOR_STRINGS.actions.undo,
+        onAction: async () => {
+          if (!isFixtureMode && activeEntryId && priorVis !== 'public') {
+            await persistEntry(priorVis);
+          }
+          applyVisibility(priorVis);
+          showToast({
+            message: EDITOR_STRINGS.feedback.restored,
+            tone: 'neutral',
+          });
+        },
+      });
     });
   });
   const deleteDlgEl = document.getElementById('ref-delete-dialog');

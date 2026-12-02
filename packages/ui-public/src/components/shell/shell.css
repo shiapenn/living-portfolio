@@ -484,7 +484,7 @@
   .pub-staging-banner {
     position: sticky;
     top: 0;
-    z-index: var(--lp-core-z-modal);
+    z-index: var(--lp-core-z-sticky);
     margin: 0;
     border-radius: 0;
     justify-content: center;
@@ -583,7 +583,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.35);
-    z-index: 300;
+    z-index: var(--lp-core-z-overlay);
   }
   .pub-panel-scrim[hidden] {
     display: none;
@@ -602,12 +602,12 @@
     .pub-time-rail {
       left: 0;
       border-right: var(--pub-border-hairline) solid var(--pub-color-border-rule);
-      z-index: 350;
+      z-index: var(--lp-core-z-drawer);
     }
     .pub-ask-panel {
       right: 0;
       border-left: var(--pub-border-hairline) solid var(--pub-color-border-rule);
-      z-index: 400;
+      z-index: var(--lp-core-z-drawer);
     }
   }
 
@@ -652,7 +652,7 @@
   .pub-menu-sheet {
     position: fixed;
     inset: 0;
-    z-index: 450;
+    z-index: var(--lp-core-z-popover);
   }
   .pub-menu-sheet[hidden] {
     display: none;

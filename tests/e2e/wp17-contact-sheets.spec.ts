@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execSync } from 'node:child_process';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 import {
   WP17_MANIFEST,
   seedManifestFixtures,
@@ -10,15 +11,15 @@ import {
 } from './wp17-manifest.js';
 import { PUBLIC_STATES } from './public-states-manifest.js';
 
-const OUT_DIR = join(process.cwd(), 'test-results', 'wp18-12-wp19-1a-contact-sheets');
-const BEFORE_STAGING = '/tmp/wp18-12-before-sheets';
+const OUT_DIR = join(process.cwd(), 'test-results', 'wp18-13d-contact-sheets');
+const BEFORE_STAGING = '/tmp/wp18-13d-before-6c95123';
 
 type ShotSpec = { width: number; height: number; theme: 'light' | 'dark' };
 const SHOTS_FULL: ShotSpec[] = [
-  { width: 320, height: 640, theme: 'dark' },
   { width: 320, height: 640, theme: 'light' },
+  { width: 320, height: 640, theme: 'dark' },
   { width: 1280, height: 800, theme: 'light' },
-  { width: 1920, height: 900, theme: 'light' },
+  { width: 1280, height: 800, theme: 'dark' },
 ];
 
 async function waitForVideosReady(page: Page): Promise<void> {
@@ -47,14 +48,20 @@ async function waitForVideosReady(page: Page): Promise<void> {
   });
 }
 
-async function prepCleanShot(page: Page, theme: 'light' | 'dark', strip?: string): Promise<void> {
+async function prepCleanShot(page: Page, theme: 'light' | 'dark', strip?: string): Promise<string> {
   await page.mouse.move(-100, -100);
-  await page.evaluate(
-    ({ t, s }) => {
+  await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+  const bg = await page.evaluate(
+    async ({ t, s }) => {
       const ae = document.activeElement as HTMLElement | null;
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
       document.documentElement.setAttribute('data-theme-switching', 'true');
       document.documentElement.setAttribute('data-theme', t);
+      try {
+        localStorage.setItem('strata-theme', t);
+      } catch {
+        /* ignore */
+      }
       void document.documentElement.offsetHeight;
       document.documentElement.removeAttribute('data-theme-switching');
       if (s !== undefined) {
@@ -68,69 +75,95 @@ async function prepCleanShot(page: Page, theme: 'light' | 'dark', strip?: string
         }
         bar.textContent = s;
       }
+      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      return getComputedStyle(document.body).backgroundColor;
     },
     { t: theme, s: strip }
   );
+  return bg;
 }
 
-test.describe('WP-18.12 + WP-19.1a Manifest-Driven Contact Sheets Capture (Admin + Public + 2x Close-Ups)', () => {
-  test('captures 100% of WP17_MANIFEST + PUBLIC_STATES (x4), V42 before/after, and all required 2x close-ups', async ({
+test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public + 2x Close-Ups)', () => {
+  test.afterAll(async () => {
+    await resetRuntimeSettings();
+  });
+
+  test('captures 100% of WP17_MANIFEST + PUBLIC_STATES (x4), 6c95123 before/after, and all WP-18.13d 2x close-ups', async ({
     page,
     browser,
   }) => {
     test.skip(process.env.CAPTURE_WP17_SHEETS !== '1', 'Run with CAPTURE_WP17_SHEETS=1 to capture contact sheets');
-    test.setTimeout(600_000);
+    test.setTimeout(900_000);
     mkdirSync(OUT_DIR, { recursive: true });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await ensureAdminLoggedIn(page);
 
     const fixtures = await seedManifestFixtures(page);
     const indexRows: Array<{ file: string; state: string; assertion: string; checkIds: string }> = [];
+    const seenHashes = new Map<string, string>();
+    const themeBgs = new Map<string, { light?: string; dark?: string }>();
 
-    // Copy genuine a9204fd before-sheets (V42: bookings, tokens, rules, media, import + 2x status specimens)
+    const recordAndValidate = (file: string, buf: Buffer, expectedWidth: number, state: string, assertion: string, checkIds: string) => {
+      const pngWidth = buf.readUInt32BE(16);
+      if (pngWidth !== expectedWidth) {
+        throw new Error(`[V47] ${file}: captured width ${pngWidth}px != requested viewport ${expectedWidth}px`);
+      }
+      const hash = createHash('sha256').update(buf).digest('hex');
+      const dup = seenHashes.get(hash);
+      if (dup) {
+        throw new Error(`[V81/K100] Duplicate byte-identical capture: ${file} === ${dup} (allowlist is empty)`);
+      }
+      seenHashes.set(hash, file);
+      indexRows.push({ file, state, assertion, checkIds });
+    };
+
+    // 0. Copy genuine 6c95123 before-sheets (Setup steps 2, 3, 6 & Calibration)
     if (existsSync(BEFORE_STAGING)) {
       for (const f of readdirSync(BEFORE_STAGING).filter((n) => n.endsWith('.png')).sort()) {
         copyFileSync(join(BEFORE_STAGING, f), join(OUT_DIR, f));
         indexRows.push({
           file: f,
-          state: `a9204fd before (${f.replace(/\.png$/, '')})`,
-          assertion: 'Pre-WP-18.12 baseline comparison sheet (V42)',
-          checkIds: 'V42, K72',
+          state: `6c95123 before (${f.replace(/\.png$/, '')})`,
+          assertion: 'Pre-WP-18.13d baseline comparison sheet',
+          checkIds: 'V70, K90, K91',
         });
       }
     }
 
-    // 1. Admin manifest states x 4 captures (V47 video readyState >= 3 + exact width check)
+    // 1. Admin manifest states x 4 captures (320/1280 x light/dark)
     for (const entry of WP17_MANIFEST) {
       const isDialog = Boolean(entry.isDialog);
       for (const s of SHOTS_FULL) {
         await page.setViewportSize({ width: s.width, height: s.height });
-        await navigateToManifestEntry(page, entry, fixtures);
-        await prepCleanShot(
+        await navigateToManifestEntry(page, entry, fixtures, s.theme);
+        const bg = await prepCleanShot(
           page,
           s.theme,
           isDialog
             ? undefined
-            : `${entry.id} [${entry.archetype}] | ${entry.stateLabel} | ${s.width}px ${s.theme} | WP-18.12`
+            : `${entry.id} [${entry.archetype}] | ${entry.stateLabel} | ${s.width}px ${s.theme} | WP-18.13d`
         );
+        const key = `${entry.id}:${s.width}`;
+        const prev = themeBgs.get(key) ?? {};
+        prev[s.theme] = bg;
+        themeBgs.set(key, prev);
+
         await waitForVideosReady(page);
         const file = `${entry.id}-${s.width}px-${s.theme}.png`;
         const buf = await page.screenshot({ path: join(OUT_DIR, file), fullPage: !isDialog });
-        const pngWidth = buf.readUInt32BE(16);
-        if (pngWidth !== s.width) {
-          throw new Error(`[V47] ${file}: captured width ${pngWidth}px != requested viewport ${s.width}px`);
-        }
-        indexRows.push({
+        recordAndValidate(
           file,
-          state: `${entry.id} (${entry.stateLabel}, ${s.width}px ${s.theme})`,
-          assertion: entry.assertion,
-          checkIds: `${entry.checkIds.join(', ')}, I7-I9, K68-K74`,
-        });
+          buf,
+          s.width,
+          `${entry.id} (${entry.stateLabel}, ${s.width}px ${s.theme})`,
+          entry.assertion,
+          `${entry.checkIds.join(', ')}, K90-K100`
+        );
       }
       await page.evaluate(() => document.getElementById('wp17-marker-strip')?.remove());
     }
 
-    // 2. Public manifest states x 4 captures (respecting viewportsOnly for compact-only menu sheet)
+    // 2. Public manifest states x 4 captures
     for (const pub of PUBLIC_STATES) {
       for (const s of SHOTS_FULL) {
         if (pub.viewportsOnly && !pub.viewportsOnly.includes(s.width)) continue;
@@ -140,25 +173,35 @@ test.describe('WP-18.12 + WP-19.1a Manifest-Driven Contact Sheets Capture (Admin
           await page.click('#pub-menu-btn');
           await page.locator('#pub-menu-sheet:not([hidden])').waitFor({ state: 'visible', timeout: 3000 });
         }
-        await prepCleanShot(page, s.theme);
+        const bg = await prepCleanShot(page, s.theme);
+        const key = `${pub.id}:${s.width}`;
+        const prev = themeBgs.get(key) ?? {};
+        prev[s.theme] = bg;
+        themeBgs.set(key, prev);
+
         await waitForVideosReady(page);
         const isOverlay = pub.shellAction === 'open-menu' || (Boolean(pub.shellAction) && s.width < 1024);
         const file = `${pub.id}-${s.width}px-${s.theme}.png`;
         const buf = await page.screenshot({ path: join(OUT_DIR, file), fullPage: !isOverlay });
-        const pngWidth = buf.readUInt32BE(16);
-        if (pngWidth !== s.width) {
-          throw new Error(`[V47] ${file}: captured width ${pngWidth}px != requested viewport ${s.width}px`);
-        }
-        indexRows.push({
+        recordAndValidate(
           file,
-          state: `${pub.id} (${s.width}px ${s.theme})`,
-          assertion: 'WP-19.1a Public shell, grid, relations & panels (V49-V54)',
-          checkIds: 'V49-V54, I1, I2, I7',
-        });
+          buf,
+          s.width,
+          `${pub.id} (${s.width}px ${s.theme})`,
+          'Public manifest state (incl. ?view=article vs ?view=structured)',
+          'V81, K100'
+        );
       }
     }
 
-    // 3. 2x close-ups (light & dark): status specimens (after), media row, import-review item, dialog uploading, state matrix, public header (320/1280), panels (closed/open)
+    // V81/K100 assert dark and light backgrounds differ across every captured state
+    for (const [k, pair] of themeBgs.entries()) {
+      if (pair.light && pair.dark && pair.light === pair.dark) {
+        throw new Error(`[V81/K100] Dark and light body backgrounds are identical on ${k}: ${pair.light}`);
+      }
+    }
+
+    // 3. WP-18.13d 2x close-ups in BOTH themes
     const ctx2x = await browser.newContext({
       baseURL: new URL(page.url()).origin,
       viewport: { width: 1280, height: 900 },
@@ -168,62 +211,132 @@ test.describe('WP-18.12 + WP-19.1a Manifest-Driven Contact Sheets Capture (Admin
     await page2x.emulateMedia({ reducedMotion: 'reduce' });
     await ensureAdminLoggedIn(page2x);
 
-    const adminCloseups = [
-      { manifestId: 'gallery', selector: '#gallery-status-label-section', id: 'closeup-status-specimens-after-2x', label: 'StatusLabel specimens after V42/V43 (2x)', checkIds: 'V42, V43, K72' },
-      { manifestId: 'media-unused', selector: '#media-list-container [data-c="Item"]', id: 'closeup-media-row-2x', label: 'Media Item row aligned to text col (2x)', checkIds: 'V39, V40, K70' },
-      { manifestId: 'import-review', selector: '#triage-cards-container [data-c="Item"]', id: 'closeup-import-review-item-2x', label: 'Import review Item (2x)', checkIds: 'V41, K71' },
-      { manifestId: 'editor-media-uploading', selector: '#ref-media-dialog .lp-dialog-panel', id: 'closeup-dialog-uploading-2x', label: 'Editor media dialog uploading (2x)', checkIds: 'V37, V38, K68, K69' },
-      { manifestId: 'gallery', selector: '#gallery-state-matrix', id: 'state-matrix-2x', label: 'State Matrix (2x)', checkIds: 'K25, K38' },
+    // 3a. Toast 2x close-ups (neutral, success, danger, with action, stack of 3)
+    await page2x.goto('/admin', { waitUntil: 'networkidle' });
+    const toastSpecs = [
+      { id: 'closeup-toast-neutral-action-2x', label: 'Toast neutral + Undo action (2x)', toasts: [{ message: 'Entry is now unlisted.', tone: 'neutral', actionLabel: 'Undo' }] },
+      { id: 'closeup-toast-success-2x', label: 'Toast success (2x)', toasts: [{ message: 'Inserted.', tone: 'success' }] },
+      { id: 'closeup-toast-danger-2x', label: 'Toast danger persistent (2x)', toasts: [{ message: 'Could not save entry. Try again.', tone: 'danger' }] },
+      {
+        id: 'closeup-toast-stack-3-2x',
+        label: 'Toast stack of 3 (2x)',
+        toasts: [
+          { message: 'No changes to save.', tone: 'neutral' },
+          { message: 'Inserted.', tone: 'success' },
+          { message: 'Could not save entry. Try again.', tone: 'danger' },
+        ],
+      },
     ];
-
-    for (const cc of adminCloseups) {
-      const mEntry = WP17_MANIFEST.find((e) => e.id === cc.manifestId);
-      if (!mEntry) continue;
-      await page2x.setViewportSize({ width: 1280, height: 900 });
-      await navigateToManifestEntry(page2x, mEntry, fixtures);
+    for (const ts of toastSpecs) {
       for (const theme of ['light', 'dark'] as const) {
         await prepCleanShot(page2x, theme);
-        const loc = page2x.locator(cc.selector).first();
-        if ((await loc.count()) > 0) {
-          const file = `${cc.id}-${theme}.png`;
-          await loc.screenshot({ path: join(OUT_DIR, file) });
-          indexRows.push({ file, state: `${cc.label} (${theme})`, assertion: cc.label, checkIds: cc.checkIds });
-        }
+        await page2x.evaluate((items) => {
+          (window as any).clearAllToasts();
+          for (const it of items) (window as any).showToast(it);
+        }, ts.toasts);
+        await page2x.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const file = `${ts.id}-${theme}.png`;
+        await page2x.locator('#lp-toast-region').screenshot({ path: join(OUT_DIR, file) });
+        indexRows.push({ file, state: `${ts.label} (${theme})`, assertion: ts.label, checkIds: 'V65, V88, K92, K93' });
       }
     }
+    await page2x.evaluate(() => (window as any).clearAllToasts());
 
-    // Public 2x close-ups: header (320 & 1280) and both panels (closed & open at 1280)
-    for (const w of [320, 1280] as const) {
-      await page2x.setViewportSize({ width: w, height: 800 });
-      await page2x.goto('/', { waitUntil: 'load' });
-      for (const theme of ['light', 'dark'] as const) {
-        await prepCleanShot(page2x, theme);
-        const file = `closeup-public-header-${w}px-2x-${theme}.png`;
-        await page2x.locator('header.pub-header').screenshot({ path: join(OUT_DIR, file) });
-        indexRows.push({ file, state: `Public header ${w}px (2x ${theme})`, assertion: 'V49/V50 shared ThemeToggle + leading Timeline + trailing Ask', checkIds: 'V49, V50' });
-      }
+    // 3b. Text-button cluster 2x close-ups (rest / hover / focus)
+    await page2x.goto('/admin/_gallery', { waitUntil: 'networkidle' });
+    for (const theme of ['light', 'dark'] as const) {
+      await prepCleanShot(page2x, theme);
+      const cluster = page2x.locator('#gallery-buttons').first();
+      const textBtn = cluster.locator('.lp-btn-text').first();
+      await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-rest-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-text-buttons-rest-2x-${theme}.png`, state: `Text-button cluster rest (2x ${theme})`, assertion: 'V66 rest hit box >= 32px', checkIds: 'V66, K94' });
+      await textBtn.hover();
+      await page2x.waitForTimeout(150);
+      await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-hover-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill', checkIds: 'V66, K94' });
+      await textBtn.focus();
+      await page2x.waitForTimeout(100);
+      await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-focus-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Text-button cluster focus (2x ${theme})`, assertion: 'V66 visible focus ring', checkIds: 'V66, K94' });
     }
 
+    // 3c. Choice radio & checkbox 2x close-ups (selected, unselected, hover, focus)
+    await page2x.goto('/admin/setup?step=2', { waitUntil: 'networkidle' });
+    for (const theme of ['light', 'dark'] as const) {
+      await prepCleanShot(page2x, theme);
+      const group = page2x.locator('#wizard-step-2 [data-c="Choice"]').first();
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-radio-rest-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-radio-rest-2x-${theme}.png`, state: `Choice radio selected/unselected (2x ${theme})`, assertion: 'V70 :has(:checked) radio', checkIds: 'V70, K90' });
+      await group.locator('.lp-choice').nth(1).hover();
+      await page2x.waitForTimeout(120);
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-radio-hover-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-radio-hover-2x-${theme}.png`, state: `Choice radio hover (2x ${theme})`, assertion: 'V70 radio hover', checkIds: 'V70, K90' });
+      await group.locator('input').nth(1).focus();
+      await page2x.waitForTimeout(100);
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-radio-focus-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-radio-focus-2x-${theme}.png`, state: `Choice radio focus (2x ${theme})`, assertion: 'V70 radio focus ring', checkIds: 'V70, K90' });
+    }
+
+    await page2x.goto('/admin/calibration', { waitUntil: 'networkidle' });
+    for (const theme of ['light', 'dark'] as const) {
+      await prepCleanShot(page2x, theme);
+      const group = page2x.locator('[data-c="Choice"]').first();
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-checkbox-rest-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-checkbox-rest-2x-${theme}.png`, state: `Choice checkbox selected/unselected (2x ${theme})`, assertion: 'V70 :has(:checked) checkbox', checkIds: 'V70, K90' });
+      await group.locator('.lp-choice').first().hover();
+      await page2x.waitForTimeout(120);
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-checkbox-hover-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-checkbox-hover-2x-${theme}.png`, state: `Choice checkbox hover (2x ${theme})`, assertion: 'V70 checkbox hover', checkIds: 'V70, K90' });
+      await group.locator('input').first().focus();
+      await page2x.waitForTimeout(100);
+      await group.screenshot({ path: join(OUT_DIR, `closeup-choice-checkbox-focus-2x-${theme}.png`) });
+      indexRows.push({ file: `closeup-choice-checkbox-focus-2x-${theme}.png`, state: `Choice checkbox focus (2x ${theme})`, assertion: 'V70 checkbox focus ring', checkIds: 'V70, K90' });
+    }
+
+    // 3d. Media dialog 320x568 scrolled to bottom (2x both themes)
+    await page2x.setViewportSize({ width: 320, height: 568 });
+    await page2x.goto(`/admin/entries/${fixtures.mediaEntryId}`, { waitUntil: 'networkidle' });
+    await page2x.click('#ref-fmt-image');
+    await page2x.locator('#ref-media-dialog:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    for (const theme of ['light', 'dark'] as const) {
+      await prepCleanShot(page2x, theme);
+      await page2x.evaluate(() => {
+        const body = document.querySelector('#ref-media-dialog .lp-dialog-body') as HTMLElement | null;
+        if (body) body.scrollTop = body.scrollHeight;
+      });
+      await page2x.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const file = `closeup-media-dialog-320-scrolled-2x-${theme}.png`;
+      await page2x.screenshot({ path: join(OUT_DIR, file), fullPage: false });
+      indexRows.push({ file, state: `Media dialog 320x568 scrolled to bottom (2x ${theme})`, assertion: 'K99 Decorative image control visible above sticky footer', checkIds: 'K99, I8' });
+    }
+
+    // 3e. Launcher over drawer (2x both themes)
     await page2x.setViewportSize({ width: 1280, height: 800 });
-    await page2x.goto('/work/redis-distributed-locks-2021', { waitUntil: 'load' });
+    const drawerLauncher = WP17_MANIFEST.find((e) => e.id === 'editor-drawer-launcher')!;
     for (const theme of ['light', 'dark'] as const) {
+      await navigateToManifestEntry(page2x, drawerLauncher, fixtures, theme);
       await prepCleanShot(page2x, theme);
-      const fileClosed = `closeup-public-panels-closed-1280px-2x-${theme}.png`;
-      await page2x.screenshot({ path: join(OUT_DIR, fileClosed), fullPage: false });
-      indexRows.push({ file: fileClosed, state: `Public panels closed 1280px (2x ${theme})`, assertion: 'V51 collapsed by default, no layout shift', checkIds: 'V51' });
+      const file = `closeup-launcher-over-drawer-2x-${theme}.png`;
+      await page2x.screenshot({ path: join(OUT_DIR, file), fullPage: false });
+      indexRows.push({ file, state: `Launcher over editor drawer (2x ${theme})`, assertion: 'V72/K95 launcher (500) sits above drawer (400)', checkIds: 'V72, K95, I12' });
     }
-    await page2x.goto('/work/redis-distributed-locks-2021?timeline=1&ask=1', { waitUntil: 'load' });
+
+    // 3f. State matrix (2x both themes)
+    await page2x.goto('/admin/_gallery', { waitUntil: 'networkidle' });
     for (const theme of ['light', 'dark'] as const) {
       await prepCleanShot(page2x, theme);
-      const fileOpen = `closeup-public-panels-open-1280px-2x-${theme}.png`;
-      await page2x.screenshot({ path: join(OUT_DIR, fileOpen), fullPage: false });
-      indexRows.push({ file: fileOpen, state: `Public panels open (push) 1280px (2x ${theme})`, assertion: 'V51 both Time rail & Conversation panel push Story at 1280px', checkIds: 'V51' });
+      const loc = page2x.locator('#gallery-state-matrix').first();
+      if ((await loc.count()) > 0) {
+        const file = `state-matrix-2x-${theme}.png`;
+        await loc.screenshot({ path: join(OUT_DIR, file) });
+        indexRows.push({ file, state: `State Matrix (2x ${theme})`, assertion: 'State matrix all interactive states', checkIds: 'K25, K38' });
+      }
     }
 
     await ctx2x.close();
 
     const idxLines = [
-      '# WP-18.12 & WP-19.1a Contact Sheets Index',
+      '# WP-18.13d Design-System Carry-Over Contact Sheets Index',
       '',
       '| File | State | Assertion | Check ID |',
       '| --- | --- | --- | --- |',
@@ -232,9 +345,9 @@ test.describe('WP-18.12 + WP-19.1a Manifest-Driven Contact Sheets Capture (Admin
     ];
     writeFileSync(join(OUT_DIR, 'INDEX.md'), idxLines.join('\n'), 'utf8');
 
-    const zipPath = join(process.env.HOME || '~', 'Desktop', 'wp18-12-wp19-1a-contact-sheets.zip');
+    const zipPath = join(process.env.HOME || '~', 'Desktop', 'wp18-13d-contact-sheets.zip');
     execSync(`rm -f "${zipPath}" && cd "${OUT_DIR}" && zip -rq "${zipPath}" .`);
     expect(existsSync(zipPath)).toBe(true);
-    console.log(`Captured ${indexRows.length} WP-18.12 + WP-19.1a contact sheets -> ${zipPath}`);
+    console.log(`Captured ${indexRows.length} WP-18.13d contact sheets -> ${zipPath}`);
   });
 });

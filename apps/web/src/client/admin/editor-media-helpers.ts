@@ -69,11 +69,8 @@ export function setMediaFieldError(
       errEl.id = errId;
       errEl.className = 'lp-field-error';
       errEl.setAttribute('data-purpose', 'feedback');
-      if (fileNameEl && fileNameEl.parentElement) {
-        fileNameEl.parentElement.appendChild(errEl);
-      } else {
-        field.appendChild(errEl);
-      }
+      // WP-18.13d K96: Always append media error directly under the Field column (not inside .lp-field-file-row)
+      field.appendChild(errEl);
     }
     errEl.setAttribute('data-scenario', scenario);
     errEl.setAttribute('role', 'alert');
