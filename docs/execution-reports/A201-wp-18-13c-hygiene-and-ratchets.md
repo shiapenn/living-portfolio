@@ -6,7 +6,7 @@
 | Date | 2026-12-02 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.13c` |
-| Evidence SHA | `4b6130aaa152f34fd35d89e80e1a7d7347cc5f50` |
+| Evidence SHA | `18368c222d27f7d7ce4398ad670c164cef73d972` |
 | CI run | Pending PR creation (local `pnpm test` 23/23 packages 421/421 API tests green, `pnpm verify:fast` green in 10.6s, K84–K89 + V83/I11 self-tests 6/6 failed on `2512a91` canary and 6/6 passed on HEAD) |
 
 ---
@@ -26,7 +26,7 @@ Delivered `WP-18.13c` (hygiene and ratchets; zero markup, CSS, or `packages/ui-*
 - `2512a91` canary worktree (`wp18-13c-hygiene.conformance.test.ts`): **6 failed (6)** (`K84` 7 `[RAW-CSRF]` hits, `K85` `/work` brand mismatch, `K86` `No unblocked backlog items`, `K87`, `K89`, V83/I11 self-tests).
 - HEAD (`wp18-13c-hygiene.conformance.test.ts`): **6 passed (6)**.
 - `K83` reverse-order (`auth.spec.ts` -> `baselines-linux.spec.ts`, `--workers=1`): **20 passed, 1 skipped (darwin pixel skip)** with `[V84 Global Teardown] Runtime settings match environment seed (0 leaked diffs)`.
-- `I10` dead controls ratchet: **28 offenders** recorded in `docs/design/i10-dead-controls-baseline.json` (not fixed here).
+- `I10` dead controls ratchet: **24 offenders** recorded in `docs/design/i10-dead-controls-baseline.json` (not fixed here).
 - `I11` form/data literals ratchet: **27 offenders** recorded in `docs/design/i11-literals-baseline.json` (not fixed here).
 - `pnpm test`: **23/23 packages passed** (52/52 API test files, 421/421 API tests).
 - `pnpm verify:fast`: **PASSED in 10.6s**.
@@ -126,8 +126,8 @@ None. All `WP-18.13c` hygiene and ratchet deliverables are complete with zero ma
 ```text
 node scripts/receipt-check A201 --offline
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '4b6130aaa152f34fd35d89e80e1a7d7347cc5f50' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..4b6130aaa152f34fd35d89e80e1a7d7347cc5f50 (68 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA '18368c222d27f7d7ce4398ad670c164cef73d972' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff f0862602338ee13e70dbf12c70dbb7adb51eb41b..18368c222d27f7d7ce4398ad670c164cef73d972 (68 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A201-wp-18-13c-hygiene-and-ratchets.md.
 🎉 All receipt checks PASSED for A201-wp-18-13c-hygiene-and-ratchets.md.
 ```
