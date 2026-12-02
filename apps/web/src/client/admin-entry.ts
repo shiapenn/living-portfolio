@@ -3,6 +3,7 @@
  * Typed, modular client-side handlers for entry authoring, save, publish, unlist, unpublish, and delete.
  */
 
+import { fetchWithCsrf } from './admin/api-request.js';
 import {
   commitEntry,
   clearPreviewToken,
@@ -58,44 +59,8 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-async function hydrateCsrfToken(): Promise<string> {
-  try {
-    const res = await fetch('/api/auth/session', { credentials: 'same-origin' });
-    if (res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { csrfToken?: string };
-      if (data?.csrfToken) {
-        sessionStorage.setItem('lp_csrf_token', data.csrfToken);
-        return data.csrfToken;
-      }
-    }
-  } catch {
-    // Ignore storage/network errors
-  }
-  return sessionStorage.getItem('lp_csrf_token') || '';
-}
-
 export async function clientFetch(url: string, options: RequestInit = {}): Promise<Response> {
-  const method = String(options.method || 'GET').toUpperCase();
-  const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
-  let csrf = sessionStorage.getItem('lp_csrf_token') || '';
-  if (isMutating && !csrf) csrf = await hydrateCsrfToken();
-  const makeInit = (token: string): RequestInit => {
-    const headers = new Headers(options.headers || {});
-    if (token) headers.set('X-CSRF-Token', token);
-    if (!headers.has('Content-Type') && options.body && typeof options.body === 'string') {
-      headers.set('Content-Type', 'application/json');
-    }
-    return { credentials: 'same-origin', ...options, headers };
-  };
-  let res = await fetch(url, makeInit(csrf));
-  if (isMutating && res.status === 403) {
-    const errData = await res.clone().json().catch(() => null);
-    if (errData && (errData.code === 'CSRF_INVALID' || String(errData.error || '').toLowerCase().includes('csrf'))) {
-      const fresh = await hydrateCsrfToken();
-      if (fresh) res = await fetch(url, makeInit(fresh));
-    }
-  }
-  return res;
+  return fetchWithCsrf(url, options);
 }
 
 let toastTimeout: any = null;

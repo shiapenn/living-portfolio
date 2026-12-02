@@ -2377,5 +2377,21 @@
     "path": "docs/execution-reports/A200-wp-18-13b-api-foundations.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L070",
+    "title": "CSS Architecture Contract (V83)",
+    "class": "L",
+    "path": "docs/design/css-architecture.md",
+    "status": "active",
+    "supersedes": null
+  },
+  {
+    "id": "A201",
+    "title": "WP-18.13c Hygiene and Ratchets (V83–V87, V89; K83–K89, I10–I11)",
+    "class": "A",
+    "path": "docs/execution-reports/A201-wp-18-13c-hygiene-and-ratchets.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

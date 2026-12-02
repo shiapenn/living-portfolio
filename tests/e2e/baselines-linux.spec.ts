@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 import { WP17_MANIFEST, seedManifestFixtures, navigateToManifestEntry } from './wp17-manifest.js';
 
 const BASELINE_ROOT = join(process.cwd(), 'tests', 'e2e', 'baselines');
@@ -14,6 +14,13 @@ const SHOTS = [
 ] as const;
 
 test.describe('WP-19.0 / WP-18.12 Pixel Baselines (V35/V46, Linux CI gate, 320 + 1280 light, <= 4 MiB)', () => {
+  test.beforeAll(async () => {
+    await resetRuntimeSettings().catch(() => {});
+  });
+  test.afterAll(async () => {
+    await resetRuntimeSettings().catch(() => {});
+  });
+
   test('committed Linux baseline store covers 100% of manifest (320 + 1280 light) and stays <= 4 MiB', () => {
     if (!existsSync(LINUX_DIR) && process.env.GENERATE_LINUX_BASELINES === '1') {
       test.skip(true, 'Generating initial Linux baselines on CI runner.');

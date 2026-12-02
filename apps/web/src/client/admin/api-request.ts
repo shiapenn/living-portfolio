@@ -1,6 +1,18 @@
 /**
- * Browser Admin API Request Helper with CSRF Hydration & Single Retry (WP-18.13b, V69)
+ * Browser Admin API Request Helper with CSRF Hydration & Single Retry (WP-18.13b V69, WP-18.13c V86)
  */
+
+const CSRF_KEY = 'lp_csrf_token';
+
+export function getCachedCsrfToken(): string {
+  try {
+    const m = typeof document !== 'undefined' ? document.cookie.match(/(?:^|;\s*)lp_csrf=([^;]+)/) : null;
+    if (m) return decodeURIComponent(m[1]);
+    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(CSRF_KEY) || '' : '';
+  } catch {
+    return '';
+  }
+}
 
 export async function hydrateCsrfToken(): Promise<string> {
   try {
@@ -8,32 +20,20 @@ export async function hydrateCsrfToken(): Promise<string> {
     if (res.ok) {
       const data = (await res.json().catch(() => ({}))) as { csrfToken?: string };
       if (data?.csrfToken) {
-        sessionStorage.setItem('lp_csrf_token', data.csrfToken);
+        sessionStorage.setItem(CSRF_KEY, data.csrfToken);
         return data.csrfToken;
       }
     }
   } catch {
     // Ignore storage/network errors
   }
-  try {
-    return sessionStorage.getItem('lp_csrf_token') || '';
-  } catch {
-    return '';
-  }
+  return getCachedCsrfToken();
 }
 
-export async function apiRequest<T = any>(
-  url: string,
-  options: RequestInit = {}
-): Promise<{ ok: boolean; status: number; data: T }> {
+export async function fetchWithCsrf(url: string, options: RequestInit = {}): Promise<Response> {
   const method = String(options.method || 'GET').toUpperCase();
   const isMutating = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
-  let csrf = '';
-  try {
-    csrf = sessionStorage.getItem('lp_csrf_token') || '';
-  } catch {
-    csrf = '';
-  }
+  let csrf = getCachedCsrfToken();
   if (isMutating && !csrf) {
     csrf = await hydrateCsrfToken();
   }
@@ -46,27 +46,31 @@ export async function apiRequest<T = any>(
     return h;
   };
   let res = await fetch(url, { credentials: 'same-origin', ...options, headers: buildHeaders(csrf) });
+  if (isMutating && res.status === 403) {
+    const errData = await res.clone().json().catch(() => null);
+    if (
+      errData &&
+      (errData.code === 'CSRF_INVALID' || String(errData.error || '').toLowerCase().includes('csrf'))
+    ) {
+      const fresh = await hydrateCsrfToken();
+      if (fresh) {
+        res = await fetch(url, { credentials: 'same-origin', ...options, headers: buildHeaders(fresh) });
+      }
+    }
+  }
+  return res;
+}
+
+export async function apiRequest<T = any>(
+  url: string,
+  options: RequestInit = {}
+): Promise<{ ok: boolean; status: number; data: T }> {
+  const res = await fetchWithCsrf(url, options);
   let data: any = null;
   try {
     data = await res.json();
   } catch {
     data = null;
-  }
-  if (
-    isMutating &&
-    res.status === 403 &&
-    data &&
-    (data.code === 'CSRF_INVALID' || String(data.error || '').toLowerCase().includes('csrf'))
-  ) {
-    const fresh = await hydrateCsrfToken();
-    if (fresh) {
-      res = await fetch(url, { credentials: 'same-origin', ...options, headers: buildHeaders(fresh) });
-      try {
-        data = await res.json();
-      } catch {
-        data = null;
-      }
-    }
   }
   return { ok: res.ok, status: res.status, data };
 }

@@ -72,11 +72,18 @@ export function registerWp17SettingsRoutes(
     });
   });
 
-  // Real provider connection test adapter (WP-18.13b, V68)
+  // Real provider connection test adapter (WP-18.13b V68, WP-18.13c V85)
   router.post('/providers/test', async (c) => {
     const body = await c.req.json().catch(() => ({}));
     const providerId = typeof body.providerId === 'string' ? body.providerId : (typeof body.provider === 'string' ? body.provider : '');
-    const apiKey = typeof body.apiKey === 'string' ? body.apiKey : '';
+    let apiKey = typeof body.apiKey === 'string' ? body.apiKey : '';
+    if (!apiKey && settingsService) {
+      const resolved = settingsService.resolveProviderApiKey();
+      if (!resolved.ok) {
+        return c.json({ ok: false, status: resolved.status, reason: 'key_invalid', message: 'Stored API key cannot be decrypted. Enter a new key and save again.' }, 400);
+      }
+      apiKey = resolved.apiKey || '';
+    }
     const model = typeof body.model === 'string' ? body.model : undefined;
     const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl : undefined;
     const result = await testProviderConnection({ providerId, apiKey, model, baseUrl, fetchFn: providerTestFetch });

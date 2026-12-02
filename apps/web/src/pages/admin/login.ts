@@ -146,8 +146,8 @@ export function renderAdminLoginPage(): string {
             });
             const data = await res.json();
             if (res.ok) {
-              if (data.csrfToken) {
-                sessionStorage.setItem('lp_csrf_token', data.csrfToken);
+              if (data.csrfToken && typeof window.setLpCsrfToken === 'function') {
+                window.setLpCsrfToken(data.csrfToken);
               }
               sessionStorage.setItem('lp_legacy_recovery_used', data.legacyRecoveryUsed ? 'true' : 'false');
               function sanitizeNext(target) {

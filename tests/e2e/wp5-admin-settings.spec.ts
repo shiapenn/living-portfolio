@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-5.1: Admin Operations, Calibration, Scoped Constraints & Settings Screen (20261020-UX-09)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('2. Admin Settings index and modules render routing floors, dynamic warnings, providers, notifications, and backup drills', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/settings');

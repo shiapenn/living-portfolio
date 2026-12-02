@@ -17,7 +17,7 @@ import {
 } from '@living-portfolio/ui-core';
 import type { IRuntimeSettingsStore } from '@living-portfolio/db';
 import type { RuntimeSettingsState } from '../routes/settings.js';
-import { encryptSecret } from './secrets.js';
+import { encryptSecret, tryDecryptSecret, SECRET_KEY_INVALID_STATUS } from './secrets.js';
 
 export interface ActiveProviderPublic {
   id: string;
@@ -27,6 +27,7 @@ export interface ActiveProviderPublic {
   enabled: boolean;
   configured: boolean;
   hasKey: boolean;
+  status?: 'Connected' | 'Key invalid' | 'Not set up';
 }
 
 interface StoredProvidersGroup {
@@ -205,6 +206,14 @@ export class RuntimeSettingsService {
       }
       if (typeof g.encryptedApiKey === 'string') {
         this.encryptedProviderKey = g.encryptedApiKey;
+        const check = tryDecryptSecret(g.encryptedApiKey, this.cfg.SECRETS_MASTER_KEY || undefined);
+        if (!check.ok && s.activeProvider) {
+          s.activeProvider = {
+            ...s.activeProvider,
+            configured: false,
+            status: SECRET_KEY_INVALID_STATUS,
+          };
+        }
       }
     }
 
@@ -323,12 +332,95 @@ export class RuntimeSettingsService {
     this.state.activeProvider = {
       ...activeProvider,
       hasKey: Boolean(plaintextApiKey || activeProvider.hasKey),
+      status: activeProvider.configured ? 'Connected' : activeProvider.status,
     };
     if (plaintextApiKey) {
-      this.encryptedProviderKey = encryptSecret(plaintextApiKey, this.cfg.SESSION_SECRET || undefined);
+      this.encryptedProviderKey = encryptSecret(plaintextApiKey, this.cfg.SECRETS_MASTER_KEY || undefined);
     } else if (!activeProvider.hasKey) {
       this.encryptedProviderKey = undefined;
     }
     await this.persistGroup('providers');
+  }
+
+  resolveProviderApiKey():
+    | { ok: true; apiKey: string | undefined }
+    | { ok: false; status: typeof SECRET_KEY_INVALID_STATUS; reason: string } {
+    if (!this.encryptedProviderKey) {
+      return { ok: true, apiKey: undefined };
+    }
+    const res = tryDecryptSecret(this.encryptedProviderKey, this.cfg.SECRETS_MASTER_KEY || undefined);
+    if (!res.ok) {
+      if (this.state.activeProvider) {
+        this.state.activeProvider = {
+          ...this.state.activeProvider,
+          configured: false,
+          status: SECRET_KEY_INVALID_STATUS,
+        };
+      }
+      return res;
+    }
+    return { ok: true, apiKey: res.value };
+  }
+
+  /**
+   * V84: Reset runtime settings state & backing store to the environment seed.
+   * Used exclusively by test-only isolation routes (never exposed in production).
+   */
+  async resetToSeed(setupCompleted: boolean): Promise<void> {
+    const existingKeys = Object.keys(await this.store.getAll());
+    for (const k of existingKeys) {
+      await this.store.delete(k);
+    }
+    const seed = buildEnvSeedState(this.cfg, setupCompleted);
+    for (const k of Object.keys(this.state) as Array<keyof RuntimeSettingsState>) {
+      delete (this.state as any)[k];
+    }
+    Object.assign(this.state, seed);
+    this.encryptedProviderKey = undefined;
+    this.hydrated = false;
+    this.hydrating = null;
+    await this.ensureHydrated();
+  }
+
+  /**
+   * V84: Compare current runtime settings against the canonical environment seed.
+   */
+  diffFromSeed(setupCompleted: boolean): string[] {
+    const seed = buildEnvSeedState(this.cfg, setupCompleted);
+    const diffs: string[] = [];
+    const keysToCompare: Array<keyof RuntimeSettingsState> = [
+      'automatedAnsweringEnabled',
+      'calibrationFrozen',
+      'simulatedDegradationMode',
+      'tier1_floor',
+      'tier2_floor',
+      'facet_known_threshold',
+      'replyTimeEstimate',
+      'publicConfidenceDisclosure',
+      'dashboardChecklistDismissed',
+      'ownerDisplayName',
+      'hostingPreset',
+      'publicAddress',
+      'notificationChannel',
+      'notificationTarget',
+      'backupDestination',
+      'backupAgePublicKey',
+      'allowSearchIndexing',
+      'blockAiCrawlers',
+      'federationEnabled',
+      'selectedThemePreset',
+      'calibration',
+      'home',
+      'storage',
+      'activeProvider',
+    ];
+    for (const key of keysToCompare) {
+      const actual = JSON.stringify(this.state[key] ?? null);
+      const expected = JSON.stringify(seed[key] ?? null);
+      if (actual !== expected) {
+        diffs.push(`${String(key)}: actual=${actual} expected=${expected}`);
+      }
+    }
+    return diffs;
   }
 }

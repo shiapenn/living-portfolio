@@ -259,6 +259,16 @@ export const CONFIG_SETTINGS_METADATA: readonly SettingMetadata[] = [
     requiredInProduction: true,
   },
   {
+    key: 'SECRETS_MASTER_KEY',
+    category: 'secrets',
+    description: '256-bit master key for AES-256-GCM encryption of provider API keys at rest (required in production; ADR-026, V85)',
+    defaultValue: '',
+    exampleValue: '',
+    secret: true,
+    public: false,
+    requiredInProduction: true,
+  },
+  {
     key: 'ADMIN_API_TOKEN',
     category: 'secrets',
     description: 'Bootstrap personal access token for headless/API admin operations',
@@ -379,6 +389,7 @@ export const AppConfigSchema = z
       .string()
       .default('This is an unofficial fork and is not affiliated with the official project.'),
     SESSION_SECRET: z.string().default(''),
+    SECRETS_MASTER_KEY: z.string().default(''),
     ADMIN_API_TOKEN: z.string().default(''),
     TUNNEL_TOKEN: z.string().default(''),
     GROQ_API_KEY: z.string().default(''),
@@ -406,6 +417,13 @@ export const AppConfigSchema = z
           code: z.ZodIssueCode.custom,
           path: ['SESSION_SECRET'],
           message: 'SESSION_SECRET (min 16 chars) is required when DEPLOYMENT_CLASS=production',
+        });
+      }
+      if (!cfg.SECRETS_MASTER_KEY || cfg.SECRETS_MASTER_KEY.trim().length < 16) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SECRETS_MASTER_KEY'],
+          message: 'SECRETS_MASTER_KEY (min 16 chars) is required when DEPLOYMENT_CLASS=production (ADR-026, V85)',
         });
       }
       if (cfg.SEED_DEMO) {

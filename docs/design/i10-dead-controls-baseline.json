@@ -1,0 +1,68 @@
+{
+  "$schema": "living-portfolio.i10-dead-controls-baseline.v1",
+  "updated": "2026-12-02",
+  "note": "I10 ratchet baseline: dead controls and permanently disabled controls across manifest states; count may only decrease.",
+  "count": 24,
+  "firstTenOffenders": [
+    {
+      "state": "entries-paged-first",
+      "kind": "permanently-disabled",
+      "selector": "#btn-entries-prev",
+      "label": "Previous page"
+    },
+    {
+      "state": "entries-paged-last",
+      "kind": "permanently-disabled",
+      "selector": "#btn-entries-next",
+      "label": "Next page"
+    },
+    {
+      "state": "contradictions-found",
+      "kind": "permanently-disabled",
+      "selector": "button[5]",
+      "label": "Keep newer"
+    },
+    {
+      "state": "status",
+      "kind": "dead-control",
+      "selector": "#status-answering-toggle",
+      "label": "Pause"
+    },
+    {
+      "state": "import",
+      "kind": "dead-control",
+      "selector": "#btn-load-sample",
+      "label": "Load sample entries"
+    },
+    {
+      "state": "import-file-errors",
+      "kind": "dead-control",
+      "selector": "#btn-load-sample",
+      "label": "Load sample entries"
+    },
+    {
+      "state": "quick-log-error",
+      "kind": "dead-control",
+      "selector": "#btn-ql-save",
+      "label": "Save"
+    },
+    {
+      "state": "settings-appearance",
+      "kind": "dead-control",
+      "selector": "#preview-secondary-btn",
+      "label": "Sample action"
+    },
+    {
+      "state": "settings-appearance",
+      "kind": "dead-control",
+      "selector": "#preview-text-btn",
+      "label": "Sample link"
+    },
+    {
+      "state": "gallery",
+      "kind": "permanently-disabled",
+      "selector": "button[24]",
+      "label": "Disabled"
+    }
+  ]
+}

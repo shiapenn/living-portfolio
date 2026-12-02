@@ -3872,7 +3872,10 @@
     - "5.1"
     - "12.6"
   severity: P1
-  status: open
+  status: deferred
+  deferred_to: WP-19.x
+  rationale: 'Static public shell stays unpersonalised with footer sign-in link (WP-19.1b); owner bar / View as visitor deferred on record to WP-19.x post-GFE.'
+  approved_by: L
   owner: A
   links:
     issue: null
@@ -3883,6 +3886,9 @@
     - date: 2026-11-06
       status: open
       note: Raised by UX specification audit AUD-2026-11-06 (L015)
+    - date: 2026-12-02
+      status: deferred
+      note: 'WP-18.13c: Deferred on record to WP-19.x (post-GFE) per L approval; GFE criterion 3 excludes findings deferred on record.'
   verified_by: null
 - id: 20261106-UX-41
   audit: AUD-2026-11-06

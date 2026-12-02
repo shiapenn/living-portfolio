@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-14.5: Calibration defaults and mechanism gates (UX-08, Spec §11)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('1. Replaces Freeze checkbox with mechanism switches and shows gates when enabled', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/settings/answering');

@@ -1,0 +1,68 @@
+{
+  "$schema": "living-portfolio.i11-literals-baseline.v1",
+  "updated": "2026-12-02",
+  "note": "I11 ratchet baseline: hardcoded form values / data literals in page/settings/pattern modules; count may only decrease.",
+  "count": 27,
+  "firstTenOffenders": [
+    {
+      "file": "apps/web/src/pages/admin/audit.ts",
+      "line": 275,
+      "kind": "fallback-data-literal",
+      "snippet": "if (headlineEl) headlineEl.textContent = lastKnownHeadline || 'Not checked yet';"
+    },
+    {
+      "file": "apps/web/src/pages/admin/gallery-canary.ts",
+      "line": 99,
+      "kind": "input-value-literal",
+      "snippet": "<input type=\"text\" class=\"lp-input lp-canary-zero-margin\" value=\"Field\" />"
+    },
+    {
+      "file": "apps/web/src/pages/admin/import-script.ts",
+      "line": 105,
+      "kind": "fallback-data-literal",
+      "snippet": "if (paidEl) paidEl.textContent = plan.paidFastEstimate || 'Finish in minutes for ~$0.15';"
+    },
+    {
+      "file": "apps/web/src/pages/admin/login.ts",
+      "line": 191,
+      "kind": "fallback-data-literal",
+      "snippet": "showErr(data.message || data.error || 'Enter one code at a time');"
+    },
+    {
+      "file": "apps/web/src/pages/admin/login.ts",
+      "line": 199,
+      "kind": "fallback-data-literal",
+      "snippet": "showErr(data.message || data.error || 'Too many failed login attempts. Try again in 15 minutes.');"
+    },
+    {
+      "file": "apps/web/src/pages/admin/pages.ts",
+      "line": 126,
+      "kind": "fallback-data-literal",
+      "snippet": "setStatus(errData.message || 'Could not save page.', true);"
+    },
+    {
+      "file": "apps/web/src/pages/admin/section-page.ts",
+      "line": 88,
+      "kind": "fallback-data-literal",
+      "snippet": "purpose: options.purposeOverride ?? 'Configure this workspace area.',"
+    },
+    {
+      "file": "apps/web/src/pages/admin/settings-script.ts",
+      "line": 91,
+      "kind": "dom-value-literal",
+      "snippet": "if (tier1Input) { tier1Input.value = '0.82'; clearFieldInvalid(tier1Input); }"
+    },
+    {
+      "file": "apps/web/src/pages/admin/settings-script.ts",
+      "line": 92,
+      "kind": "dom-value-literal",
+      "snippet": "if (tier2Input) { tier2Input.value = '0.55'; clearFieldInvalid(tier2Input); }"
+    },
+    {
+      "file": "apps/web/src/pages/admin/settings-script.ts",
+      "line": 93,
+      "kind": "dom-value-literal",
+      "snippet": "if (facetInput) { facetInput.value = '0.9'; clearFieldInvalid(facetInput); }"
+    }
+  ]
+}

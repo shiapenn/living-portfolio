@@ -129,7 +129,7 @@ if (!Array.isArray(register)) {
   const seenIds = new Set();
   const coveredFixIds = new Set();
   const validSeverities = new Set(['P0', 'P1', 'P2', 'P3']);
-  const validStatuses = new Set(['open', 'in-progress', 'partial', 'fixed', 'accepted-risk', 'wont-fix']);
+  const validStatuses = new Set(['open', 'in-progress', 'partial', 'fixed', 'accepted-risk', 'wont-fix', 'deferred']);
   const findingMap = new Map();
 
   for (const item of register) {
@@ -155,10 +155,13 @@ if (!Array.isArray(register)) {
       for (const fId of item.fix_ids) coveredFixIds.add(fId);
     }
 
-    // AUD-10: accepted-risk and wont-fix require rationale and approved_by
-    if (item.status === 'accepted-risk' || item.status === 'wont-fix') {
+    // AUD-10: accepted-risk, wont-fix, and deferred require rationale and approved_by
+    if (item.status === 'accepted-risk' || item.status === 'wont-fix' || item.status === 'deferred') {
       if (!item.rationale || !item.approved_by) {
         fail(`[AUD-10] Finding ${item.id} is '${item.status}' but lacks rationale or approved_by.`);
+      }
+      if (item.status === 'deferred' && !item.deferred_to) {
+        fail(`[AUD-10] Finding ${item.id} is 'deferred' but lacks deferred_to.`);
       }
     }
 

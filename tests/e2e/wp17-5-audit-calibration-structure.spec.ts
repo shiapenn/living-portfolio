@@ -1,12 +1,16 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, safeGoto, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/admin/audit, /admin/calibration, /admin/structure)', () => {
+  test.afterAll(async () => {
+    await resetRuntimeSettings().catch(() => {});
+  });
+
   test('Contradictions tab runs check, Calibration applies and rolls back a change, and Structure saves exclusions', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 
     // 1. Audit > Contradictions
-    await page.goto('/admin/audit?status=contradictions');
+    await safeGoto(page, '/admin/audit?status=contradictions');
     await expect(page.locator('#audit-conflicts-section')).toBeVisible();
     await page.click('#btn-detect-conflicts');
     await expect(page.locator('#audit-contradictions-panel')).toHaveAttribute('data-contradictions-state', /clean|found/);
@@ -19,7 +23,7 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     });
     expect(applyRes.status()).toBe(200);
 
-    await page.goto('/admin/calibration');
+    await safeGoto(page, '/admin/calibration');
     await expect(page.locator('h1')).toContainText('Calibration');
     await expect(page.locator('#calibration-history-list')).toContainText('tier1_floor');
     const rollbackBtn = page.locator('#calibration-history-list button[data-rollback-id]').first();
@@ -28,10 +32,10 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     await expect(page.locator('h1')).toContainText('Calibration');
 
     // 3. Structure is read-only profiles reference; redaction exclusions live in Settings > Visibility (WP-18.11 V26)
-    await page.goto('/admin/structure', { waitUntil: 'networkidle' });
+    await safeGoto(page, '/admin/structure', { waitUntil: 'networkidle' });
     await expect(page.locator('h1')).toContainText('Structure');
     await expect(page.locator('#structure-profiles-list')).toBeVisible();
-    await page.goto('/admin/settings/visibility', { waitUntil: 'networkidle' });
+    await safeGoto(page, '/admin/settings/visibility', { waitUntil: 'networkidle' });
     await page.fill('#structure-redaction-exclusions', 'Project Falcon\nCodename Aurora');
     await page.click('#btn-save-visibility-exclusions');
     await expect(page.locator('#visibility-exclusions-status')).toContainText('Saved.');

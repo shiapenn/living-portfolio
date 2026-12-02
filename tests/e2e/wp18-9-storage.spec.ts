@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 import { getCsrfHeaders } from './wp17-manifest.js';
 
 const TINY_PNG = Buffer.from(
@@ -8,6 +8,7 @@ const TINY_PNG = Buffer.from(
 );
 
 test.describe('WP-18.9 Settings > Storage module E2E', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('shows usage, backend, editable limits, blocks deleting published-referenced asset, and deletes unreferenced asset via confirmation dialog', async ({
     page,
   }) => {

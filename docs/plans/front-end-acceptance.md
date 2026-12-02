@@ -13,7 +13,7 @@
 
 1. Fresh clone following `docs/START-HERE.md` Path B starts on port `4000` with zero skipped instructions.
 2. Every journey `J1`–`J11` passes by hand without developer tools or workarounds.
-3. Zero `P0` or `P1` open findings in `docs/audits/register.yml`.
+3. Zero `P0` or `P1` open findings in `docs/audits/register.yml` (excluding findings explicitly deferred on record).
 4. Zero `axe-core` critical or serious violations across all public and admin routes in light and dark mode at `1280 px` and `320 px`.
 5. `320 px` and `1280 px` pass with zero horizontal overflow, zero clipped text, and `>= 44 px` touch targets.
 6. Every interactive flow works keyboard-only (tab order, visible focus, Esc, arrow keys in menus/tabs/drawers, focus return).
@@ -44,12 +44,12 @@ Every observation from the owner's manual walkthrough is tracked below as a Gate
 | 1 | **Setup** | Settings written in Setup survive an API restart and match Settings read-back (same DB key for `notify_topic`, backup destination/folder path, theme preset, hosting, providers, calibration, pages, home). | `WP-18.13b` (V67) |
 | 2 | **Setup** | Provider API key is stored encrypted at rest, never echoed on GET, and `Test and save` runs a real provider check returning plain-language failure copy instead of accepting any non-empty string. | `WP-18.13b` (V68) |
 | 3 | **Setup** | Fresh browser context with session cookie and empty `sessionStorage` hydrates CSRF from `GET /api/auth/session` and retries once on CSRF 403 without showing a false permission error. | `WP-18.13b` (V69) |
-| 4 | **Setup** | Single-page Setup with progressive Providers reveal, Model rendered as `Choice`, `Test and save` as Secondary button, owner display name field in Setup and Settings > Site, and Step 4 dead control removed. | `WP-18.13d` (V56, V57, V58) |
+| 4 | **Setup** | Single-page Setup with progressive Providers reveal, Model rendered as `Choice`, `Test and save` as Secondary button, owner display name field in Setup and Settings > Site, and Step 4 dead control removed. | `WP-18.13e` (V56, V57, V58) |
 | 5 | **New entry** | Unified Entries model with Ventures removed, type filter on Entries list, and Build fields (cover, primary CTA, secondary CTA) on entry Settings. | `WP-18.14a` (V78) |
-| 6 | **New entry** | Editor chrome, feedback toasts (inserted, undo, draft restored, async failures), floating selection toolbar (Bold, Italic, Link), format bar / slash parity (Text, Heading 1/2/3, Button), clearer heading scale, and row model (row select/delete/drag, Cmd+A twice, Quote/Code/Columns at row level, Button block). | `WP-18.13c` (V65), `WP-18.14c` (V73–V76), `WP-18.15a`, `WP-18.15b` |
-| 7 | **Settings tab** | Owner display name in Settings > Site updates public header, About, and Home `<h1>` through one resolver with `PUBLIC_OWNER_NAME` fallback; unified origin resolver drives sitemap, RSS, `robots.txt`, and CORS. | `WP-18.13b` (V79, V80), `WP-18.13d` |
-| 8 | **Settings tab** | Visibility split into separate sections each with its own Save button; Choice selection logic and text-button hit box/hover consistent across all Settings modules. | `WP-18.13c` (V55/V70, V66), `WP-18.14b` |
-| 9 | **Import** | Import accessible as Secondary action on Entries; import-review status alignment and journey polish fixed without dead controls. | `WP-18.13c`, `WP-18.13d` (V77) |
-| 10 | **Media** | Media dialog z-ladder layering, error stacking directly under the field, and empty-state button specificity fixed. | `WP-18.13c` (V72) |
+| 6 | **New entry** | Editor chrome, feedback toasts (inserted, undo, draft restored, async failures), floating selection toolbar (Bold, Italic, Link), format bar / slash parity (Text, Heading 1/2/3, Button), clearer heading scale, and row model (row select/delete/drag, Cmd+A twice, Quote/Code/Columns at row level, Button block). | `WP-18.13d` (V65, V88), `WP-18.14c` (V73–V76), `WP-18.15a`, `WP-18.15b` |
+| 7 | **Settings tab** | Owner display name in Settings > Site updates public header, About, and Home `<h1>` through one resolver with `PUBLIC_OWNER_NAME` fallback; unified origin resolver drives sitemap, RSS, `robots.txt`, and CORS. | `WP-18.13b` (V79, V80), `WP-18.13c` (V86), `WP-18.13e` |
+| 8 | **Settings tab** | Visibility split into separate sections each with its own Save button; Choice selection logic and text-button hit box/hover consistent across all Settings modules. | `WP-18.13d` (V55/V70, V66), `WP-18.14b` |
+| 9 | **Import** | Import accessible as Secondary action on Entries; import-review status alignment and journey polish fixed without dead controls. | `WP-18.13d`, `WP-18.13e` (V77) |
+| 10 | **Media** | Media dialog z-ladder layering, error stacking directly under the field, and empty-state button specificity fixed. | `WP-18.13d` (V72) |
 | 11 | **Public header / footer / panels** | `/ask`, `/timeline`, and `timeline-asof` retired (redirecting to Home with panel open, removed from sitemap; `/ask/status/:token` stays); footer, header, mobile sheet, `pub-404` buttons, full-height equal-width panels (icon in strip, no close button, vertical strata timeline, Ask When/Where/What/textarea/distinct answer block), and `UX-44` strata query fix. | `WP-19.1b` (V61–V64, V71, UX-44) |
 | 12 | **Pages tabs** | Six Pages tabs (`Home`, `About` with three fields, `Work`, `Writing`, `Build`, `Book`) persisted and wired into public renderers (including Build masonry 1–4); `/now` and `/uses` removed everywhere. | `WP-18.14b` (V60), `WP-19.2` |

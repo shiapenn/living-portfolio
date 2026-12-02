@@ -1,3 +1,5 @@
+import { getCachedCsrfToken } from './api-request.js';
+
 export interface MediaUploadResponse {
   id?: string;
   uri?: string;
@@ -8,12 +10,7 @@ export interface MediaUploadResponse {
 }
 
 export function getCsrfToken(): string {
-  try {
-    const m = document.cookie.match(/(?:^|;\s*)lp_csrf=([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : (sessionStorage.getItem('lp_csrf_token') || '');
-  } catch {
-    return '';
-  }
+  return getCachedCsrfToken();
 }
 
 export function isAllowedClientEmbedUrl(rawUrl: string, allowedHosts: string[]): { ok: boolean; url: string; host: string } {

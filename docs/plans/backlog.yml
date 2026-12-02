@@ -404,21 +404,38 @@ items:
     status: done
 
   - id: WP-18.13c
-    title: Design-system carry-over and check hardening (V55/V70 Choice, V65 Toast, V66 text-button, V72 z-ladder, V81, V82 I10-I12, harness fixes)
-    track: admin
-    type: visual
+    title: Hygiene and ratchets (V83 CSS contract, V84 test isolation & flake gate, V85 secrets, V86 single access paths, V87 release, V89 renumber; no UI diff)
+    track: core
+    type: infra
     depends_on: [WP-18.13b]
     size: M
     expected_minutes: 60
-    gate: L-review
-    acceptance: "V55/V70 Choice logic, V65 Toast component (inserted, undo, draft restored, async failures; stacked; bottom-right >=1024, top-centre below), V66 text-button hit box and hover, V72 z-ladder, media dialog layering and error stacking under field, empty-state button specificity, import-review status alignment, V81, V82 (I10-I12), harness fixes"
-    status: ready
+    gate: none
+    release:
+      by: L
+      block: "2026-12-02"
+    acceptance: "V83 CSS architecture contract ratchet with css-baseline.json and docs/design/css-architecture.md; V84 per-spec state reset, global teardown seed check, navigation helper, and Playwright JSON flake gate; V85 production boot fails without SECRETS_MASTER_KEY and decrypt failure returns Key invalid; V86 [RAW-CSRF] lint, renderLayout owner-name resolution on all public routes, origin via resolver; V87 backlog release records; V89 renumber; UX-40 deferred; K83-K89 and I10-I11 ratchets green; zero markup/CSS/ui-* diff"
+    status: done
 
   - id: WP-18.13d
-    title: Setup and Import journeys (M-L; V56, V57 single-page setup, V58, owner-name field, Step 4 dead control removed, V77, Import secondary action on Entries)
+    title: Design-system carry-over and check hardening (V55/V70 Choice, V65/V88 Toast, V66 text-button, V72 z-ladder, V81, I12-I13, harness fixes)
     track: admin
     type: visual
     depends_on: [WP-18.13c]
+    size: L
+    expected_minutes: 90
+    gate: L-review
+    release:
+      by: L
+      block: "2026-12-02"
+    acceptance: "V55/V70 Choice logic (:has(:checked) only, no .is-selected), V65/V88 Toast component (inserted, undo, draft restored, async failures; stacked; bottom-right >=1024, top-centre below), V66 text-button hit box and hover, V72 z-ladder tokens, media dialog layering and error stacking under field, empty-state button specificity, import-review status alignment, V81 check hardening, K90-K100 & I12-I13 green, contact sheets zip delivered"
+    status: ready
+
+  - id: WP-18.13e
+    title: Setup and Import journeys (V56, V57 single-page setup, V58, owner-name field, Step 4 dead control removed, V77, Import secondary action on Entries)
+    track: admin
+    type: visual
+    depends_on: [WP-18.13d]
     size: L
     expected_minutes: 75
     gate: L-review
@@ -426,7 +443,7 @@ items:
     status: ready
 
   - id: WP-19.1b
-    title: Public frame completion (M-L; V61 retire /ask & /timeline, V62 footer, V63 header & mobile sheet, V64 & V71 panels, pub-404 buttons, UX-44 query fix)
+    title: Public frame completion (V61 retire /ask & /timeline, V62 footer, V63 header & mobile sheet, V64 & V71 panels, pub-404 buttons, UX-44 query fix)
     track: public
     type: visual
     depends_on: [WP-19.1a, WP-18.13b]
@@ -440,7 +457,7 @@ items:
     title: Unified Entries (UI+data; V78, Ventures removal, Build fields on entry Settings, type filter)
     track: admin
     type: visual
-    depends_on: [WP-18.13d]
+    depends_on: [WP-18.13e]
     size: L
     expected_minutes: 80
     gate: L-review
@@ -462,7 +479,7 @@ items:
     title: Editor chrome and behaviour (V73, V74, V75, V76)
     track: admin
     type: visual
-    depends_on: [WP-18.13c]
+    depends_on: [WP-18.13d]
     size: M
     expected_minutes: 60
     gate: L-review
@@ -528,7 +545,7 @@ items:
     title: Milestone Gate GFE — Owner Front-End Acceptance Walkthrough (J1-J11 + owner walkthrough checklist)
     track: core
     type: visual
-    depends_on: [WP-18.13b, WP-18.13c, WP-18.13d, WP-19.1b, WP-18.14a, WP-18.14b, WP-18.14c, WP-18.15a, WP-18.15b, WP-19.2]
+    depends_on: [WP-18.13b, WP-18.13c, WP-18.13d, WP-18.13e, WP-19.1b, WP-18.14a, WP-18.14b, WP-18.14c, WP-18.15a, WP-18.15b, WP-19.2]
     size: M
     expected_minutes: 45
     gate: owner

@@ -43,7 +43,7 @@ const ALLOWLIST = [
   },
 ];
 
-const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', '.turbo', 'coverage']);
+const IGNORED_DIRS = new Set(['.git', 'node_modules', 'dist', '.turbo', 'coverage', 'test-results', 'playwright-report']);
 
 export const RULES = [
   {

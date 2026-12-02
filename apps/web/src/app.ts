@@ -57,7 +57,6 @@ export function createWebApp(options?: WebAppOptions) {
   const cfg = loadConfig();
   const cspHeader = `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; frame-src ${buildEmbedFrameSrc(cfg.MEDIA_EMBED_ALLOWED_HOSTS)}; frame-ancestors 'none'; base-uri 'self'`;
   app.use('*', async (c, next) => { if (!c.res.headers.get('Content-Security-Policy')) c.header('Content-Security-Policy', cspHeader); await next(); });
-  const primarySiteOrigin = cfg.SITE_ORIGIN.split(',')[0].trim();
 
   const defaultPort = process.env.API_PORT || process.env.PORT || '4000';
   const defaultHost = process.env.API_HOST || 'localhost';
@@ -409,7 +408,7 @@ export function createWebApp(options?: WebAppOptions) {
     app.get(routePath, async (c) => c.html(renderAdminSectionPage(c.req.path)));
   }
   registerAdminDevRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, checkSession });
-  registerPublicRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, primarySiteOrigin, getSettings: options?.getSettings });
+  registerPublicRoutes(app, { client, siteName: cfg.PUBLIC_SITE_NAME, getSettings: options?.getSettings });
 
   return { app, client };
 }

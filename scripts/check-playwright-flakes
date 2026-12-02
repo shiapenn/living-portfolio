@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/**
+ * V84 / K87 Playwright JSON Flake Gate (`scripts/check-playwright-flakes`)
+ *
+ * Parses a Playwright JSON report and fails if any test has status === 'flaky'
+ * (or multiple attempts where a retry passed after a failure).
+ * When `--changed-specs` is provided (comma-separated or git diff), only specs
+ * touched by the PR are checked; with `--all`, every spec in the report is checked.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { execSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+function collectTests(suites, out = []) {
+  for (const suite of suites || []) {
+    for (const spec of suite.specs || []) {
+      const file = spec.file || suite.file || '';
+      for (const test of spec.tests || []) {
+        const results = test.results || [];
+        const hasFailedAttempt = results.some((r) => r.status === 'failed' || r.status === 'timedOut');
+        const hasPassedAttempt = results.some((r) => r.status === 'passed');
+        const isFlaky = test.status === 'flaky' || (results.length > 1 && hasFailedAttempt && hasPassedAttempt);
+        out.push({
+          file,
+          title: spec.title,
+          status: test.status,
+          attempts: results.length,
+          isFlaky,
+        });
+      }
+    }
+    collectTests(suite.suites, out);
+  }
+  return out;
+}
+
+export function evaluatePlaywrightFlakes(report, { touchedSpecs = null } = {}) {
+  const tests = collectTests(report?.suites || []);
+  const relevant = touchedSpecs && touchedSpecs.size > 0
+    ? tests.filter((t) => {
+        const norm = t.file.replace(/\\/g, '/');
+        for (const s of touchedSpecs) {
+          if (norm === s || norm.endsWith('/' + s) || s.endsWith('/' + norm)) return true;
+        }
+        return false;
+      })
+    : tests;
+
+  const flaky = relevant.filter((t) => t.isFlaky);
+  return {
+    ok: flaky.length === 0,
+    totalTests: tests.length,
+    checkedTests: relevant.length,
+    flaky,
+  };
+}
+
+function getTouchedSpecsFromGit(baseSha, headSha) {
+  try {
+    const out = execSync(`git diff --name-only ${baseSha}..${headSha}`, { encoding: 'utf8' });
+    return new Set(
+      out
+        .split('\n')
+        .map((s) => s.trim())
+        .filter((s) => s.startsWith('tests/e2e/') && s.endsWith('.spec.ts'))
+        .map((s) => s.replace(/^tests\/e2e\//, ''))
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const reportArgIdx = process.argv.indexOf('--report');
+  const reportPath = resolve(
+    reportArgIdx !== -1 && process.argv[reportArgIdx + 1]
+      ? process.argv[reportArgIdx + 1]
+      : 'test-results/playwright-report.json'
+  );
+  if (!existsSync(reportPath)) {
+    console.log(`ℹ [V84 Flake Gate] No Playwright JSON report found at ${reportPath}; skipping.`);
+    process.exit(0);
+  }
+
+  const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+  const checkAll = process.argv.includes('--all');
+  const baseIdx = process.argv.indexOf('--base');
+  const headIdx = process.argv.indexOf('--head');
+  const specsIdx = process.argv.indexOf('--specs');
+
+  let touchedSpecs = null;
+  if (!checkAll) {
+    if (specsIdx !== -1 && process.argv[specsIdx + 1]) {
+      touchedSpecs = new Set(
+        process.argv[specsIdx + 1]
+          .split(',')
+          .map((s) => s.trim().replace(/^tests\/e2e\//, ''))
+          .filter(Boolean)
+      );
+    } else if (baseIdx !== -1 && headIdx !== -1 && process.argv[baseIdx + 1] && process.argv[headIdx + 1]) {
+      touchedSpecs = getTouchedSpecsFromGit(process.argv[baseIdx + 1], process.argv[headIdx + 1]);
+      if (touchedSpecs.size === 0) {
+        console.log('✓ [V84 Flake Gate] No E2E specs touched in PR range (0 flaky tests).');
+        process.exit(0);
+      }
+    }
+  }
+
+  const res = evaluatePlaywrightFlakes(report, { touchedSpecs });
+  if (!res.ok) {
+    console.error(`✗ [V84 Flake Gate] Detected ${res.flaky.length} flaky test(s):`);
+    for (const f of res.flaky) {
+      console.error(`  - ${f.file}: ${f.title} (status=${f.status}, attempts=${f.attempts})`);
+    }
+    process.exit(1);
+  }
+  console.log(`✓ [V84 Flake Gate] PASSED (${res.checkedTests}/${res.totalTests} tests checked, 0 flaky).`);
+}

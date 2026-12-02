@@ -511,11 +511,12 @@
     },
     "GFE": {
       "name": "Milestone Gate GFE (Front-End Complete)",
-      "description": "Entry criteria: all WPs from WP-18.13b through WP-19.2 merged (WP-18.13b, WP-18.13c, WP-18.13d, WP-19.1b, WP-18.14a, WP-18.14b, WP-18.14c, WP-18.15a, WP-18.15b, WP-19.2). Single owner hands-on acceptance walkthrough on fresh clone on port 4000 across journeys J1-J11 and the owner walkthrough checklist (docs/plans/front-end-acceptance.md), positioned after WP-19.2 and before WP-20.",
+      "description": "Entry criteria: all WPs from WP-18.13b through WP-19.2 merged (WP-18.13b, WP-18.13c, WP-18.13d, WP-18.13e, WP-19.1b, WP-18.14a, WP-18.14b, WP-18.14c, WP-18.15a, WP-18.15b, WP-19.2). Single owner hands-on acceptance walkthrough on fresh clone on port 4000 across journeys J1-J11 and the owner walkthrough checklist (docs/plans/front-end-acceptance.md), positioned after WP-19.2 and before WP-20.",
       "requiredTaskIds": [
         "WP-18.13b",
         "WP-18.13c",
         "WP-18.13d",
+        "WP-18.13e",
         "WP-19.1b",
         "WP-18.14a",
         "WP-18.14b",

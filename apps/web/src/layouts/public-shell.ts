@@ -8,6 +8,7 @@ import {
 } from "@living-portfolio/ui-core";
 import { PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
 import { escapeHtml, sanitizeHttpUrl } from "../lib/html.js";
+import { CSRF_CLEAR_SCRIPT } from "../lib/admin-api-client.js";
 import { resolveOwnerDisplayName } from "../lib/owner-name.js";
 import {
   ICON_ASK,
@@ -26,7 +27,6 @@ export interface RenderLayoutOptions {
   headerSlot?: string;
   footerSlot?: string;
   clientScript?: string;
-  ownerDisplayName?: string;
 }
 
 export function renderLayout(
@@ -53,10 +53,7 @@ export function renderLayout(
     .join('\n          ');
 
   const safeLogoUrl = sanitizeHttpUrl(cfg.PUBLIC_SITE_LOGO_URL);
-  const ownerName = resolveOwnerDisplayName(
-    options?.ownerDisplayName ? { ownerDisplayName: options.ownerDisplayName } : undefined,
-    cfg.PUBLIC_OWNER_NAME
-  );
+  const ownerName = resolveOwnerDisplayName(undefined, cfg.PUBLIC_OWNER_NAME);
   const brandHtml = safeLogoUrl
     ? `<img src="${escapeHtml(safeLogoUrl)}" alt="${escapeHtml(ownerName)}" width="24" height="24" class="pub-brand-logo" />${escapeHtml(ownerName)}`
     : escapeHtml(ownerName);
@@ -157,7 +154,7 @@ ${footerSlotHtml}        <div class="pub-footer-row">
             }
           } catch (_) {}
           try {
-            sessionStorage.removeItem('lp_csrf_token');
+            ${CSRF_CLEAR_SCRIPT}
             sessionStorage.removeItem('lp_legacy_recovery_used');
           } catch (_) {}
           window.location.href = '/admin/login';
