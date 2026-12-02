@@ -5,7 +5,7 @@ title: Design Invariants & K-Check Mapping
 status: active
 owner: Engineering
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Design Invariants & K-Check Mapping
@@ -24,6 +24,13 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | **I4** | Admin | `contract/vocabulary.json` | Closed `StatusLabel` vocabulary from one source; zero static identical statuses across `>= 3` sibling items |
 | **I5** | Admin | `contract/feedback.json` | ADR-025 feedback placement: inline field/file errors, no tall Notice inside media dialog, `aria-busy` without `disabled` |
 | **I6** | Admin | `contract/vocabulary.json`, `contract/components.json` | Content census: canonical action verbs, forbidden generic verb rejection (`Submit`, `OK`, `Proceed`, `Erase`) |
+| **I7** | Admin | `tests/e2e/wp18-12-admin-carryover.spec.ts` | Delivered in WP-18.12 (`K68`–`K74` admin carry-over invariants) |
+| **I8** | Admin | `tests/e2e/wp18-12-admin-carryover.spec.ts` | Delivered in WP-18.12 (`K68`–`K74` admin carry-over invariants) |
+| **I9** | Admin | `tests/e2e/wp18-12-admin-carryover.spec.ts` | Delivered in WP-18.12 (`K68`–`K74` admin carry-over invariants) |
+| **I10** | Admin + Public | *planned (`WP-18.13c`, V82)* | Planned: Choice selection logic & visual state invariant (`V55`/`V70`, `V82`) |
+| **I11** | Admin + Public | *planned (`WP-18.13c`, V82)* | Planned: Overlay / dialog z-ladder & toast stacking placement invariant (`V65`, `V72`, `V82`) |
+| **I12** | Admin + Public | *planned (`WP-18.13c`, V82)* | Planned: Interactive hit-box, hover target, and empty-state button specificity invariant (`V66`, `V82`) |
+| **I13** | Public | *planned (`WP-19.1b`)* | Planned: Public frame panel geometry (full height, equal width, icon-in-strip, no close button) & header/footer/mobile-sheet invariant (`V61`–`V64`, `V71`) |
 
 ## Complete K-Check to Invariant Mapping
 
@@ -48,6 +55,17 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | `K65` (V29 irreversible `text-danger` + `data-consequence`) | WP-18.11 (V29) | `I3`, `contract/buttons.json` | Covered by `I3` |
 | `K66` (Feedback placement: quick-log-error & import-file-errors) | WP-18.11 (V23) | `I5` | Covered by `I5` |
 | `K67` (Public video decoded frame, no spinner) | WP-18.11 (V30) | `V35` baselines + `wp18-4-editor-media.spec.ts` | Covered by `V35` pixel baseline |
+| `K68`–`K74` (Admin carry-over & Linux pixel baseline checks) | WP-18.12 (V37–V47) | `I7`–`I9` + `wp18-12-admin-carryover.spec.ts` | Delivered in WP-18.12 |
+| `K75` (Setting written -> API restarted -> read back equal across all groups) | WP-18.13b (V67) | *planned (`WP-18.13b`)* | Planned: Postgres settings persistence |
+| `K76` (Setup-to-Settings round-trip equality for every setup field) | WP-18.13b (V67) | *planned (`WP-18.13b`)* | Planned: single key per fact across Setup & Settings |
+| `K77` (Fresh browser context with session cookie & empty `sessionStorage` mutating call succeeds) | WP-18.13b (V69) | *planned (`WP-18.13b`)* | Planned: CSRF hydration from `GET /api/auth/session` + single 403 retry |
+| `K78` (CSRF failure copy differs from permission 403 copy; real permission 403 preserved) | WP-18.13b (V69) | *planned (`WP-18.13b`)* | Planned: `formatters.ts` CSRF vs permission error separation |
+| `K79` (Provider API key never in any GET response or plaintext DB dump — sentinel test) | WP-18.13b (V68) | *planned (`WP-18.13b`)* | Planned: AES-256-GCM encryption at rest & `hasKey`-only GET |
+| `K80` (Provider test adapter 401 -> `ok:false` with reason; success -> `ok:true`; no "any non-empty string" path) | WP-18.13b (V68) | *planned (`WP-18.13b`)* | Planned: injected-fetch provider test adapter |
+| `K81` (Origin resolver: sitemap, RSS, `robots.txt`, CORS contain configured origin; empty falls back to request origin) | WP-18.13b (V79) | *planned (`WP-18.13b`)* | Planned: unified origin resolver (`setting > env > request`) |
+| `K82` (Owner-name setting changes public header text; fallback to `PUBLIC_OWNER_NAME` when unset) | WP-18.13b (V80) | *planned (`WP-18.13b`)* | Planned: single owner display-name reader across header/About/Home |
+| `K83`–`K88` (Choice logic, Toast V65, text-button hit-box V66, z-ladder V72, media dialog, empty-state, import status, V81–V82) | WP-18.13c | *planned (`WP-18.13c`, `I10`–`I12`)* | Planned: design-system carry-over & check hardening |
+| `K89`+ (Setup/Import journeys, Public frame V61–V64/V71/UX-44, Unified Entries, Pages/Site, Editor, Public pages) | WP-18.13d..WP-19.2 | *planned (`WP-18.13d`..`WP-19.2`, `I13`)* | Planned: reserved for post-18.13c slices through Gate `GFE` |
 
 ## Public Intake Allowlist (`docs/design/contract/public-intake-allowlist.json`)
 

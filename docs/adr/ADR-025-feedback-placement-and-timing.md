@@ -7,7 +7,7 @@ supersedes: null
 area: feedback
 rules:
   - id: R-025-1
-    text: "Admin uses no toasts; all feedback follows the 9 closed scenarios in docs/design/feedback.md: field-invalid inline replacing helper (aria-invalid + aria-describedby, focus first invalid), action-error danger Notice directly below the trigger section ActionBar (aria-live=assertive, scrolled into view), action-success without follow-up as StatusLine below ActionBar (not a green Notice, cleared on dirty), secret-bearing success as a single Credential container with its own header line ('Shown once. Save it now.', warning icon + secondary text) in trigger section (amended WP-17.14 D7), state-derived warning Notice directly above ActionBar, destructive confirmation via Overlay dialog, page-level failure as page-top danger Notice with Retry, in-progress disabling trigger with Saving…/Checking… + aria-busy, and empty/idle via EmptyState"
+    text: "Amended by V65 (WP-18.13p / WP-18.13c): Admin uses transient stacked Toasts ONLY for four closed transient events — (1) inserted confirmation, (2) undo action, (3) draft restored notice, and (4) async background failures — positioned bottom-right at >= 1024 px and top-centre below 1024 px. All other feedback continues to follow the 9 closed scenarios in docs/design/feedback.md: field-invalid inline replacing helper (aria-invalid + aria-describedby, focus first invalid), action-error danger Notice directly below the trigger section ActionBar (aria-live=assertive, scrolled into view), action-success without follow-up as StatusLine below ActionBar (not a green Notice, cleared on dirty), secret-bearing success as a single Credential container with its own header line ('Shown once. Save it now.', warning icon + secondary text) in trigger section (amended WP-17.14 D7), state-derived warning Notice directly above ActionBar, destructive confirmation via Overlay dialog, page-level failure as page-top danger Notice with Retry, in-progress disabling trigger with Saving…/Checking… + aria-busy, and empty/idle via EmptyState"
     enforced_by: tests/e2e/wp17-9-content-and-ink-census.spec.ts
   - id: R-025-2
     text: "All Notices span full container width (within 1px of container width); server validation errors are mapped to concise copy (at most 3 lines, each <= 12 words, with 'and N more' if truncated; no raw validator dumps); errors never auto-dismiss and clear only on next edit or retry"
@@ -34,3 +34,16 @@ During L-review of `wp17-10-contact-sheets.zip`, inconsistent feedback placement
 ## Consequences
 - All admin screens (Account, Answering, Appearance, Backups, Home, Pages, Contradictions, Bookings, Ventures, Structure, Calibration) adopt the 9-scenario feedback contract.
 - Automated Playwright checks (`K1`–`K5` in `tests/e2e/wp17-9-content-and-ink-census.spec.ts`) enforce overflow, placement, Item v2 container queries, accent coverage, and Credential rendering across 320, 1280, and 1920 widths.
+
+## Amendment — V65 Toast Component (2026-12-02, WP-18.13p / WP-18.13c)
+
+**Supersedes the blanket "No toasts in admin" clause in Decision #1 and `R-025-1` for four explicit transient events.**
+
+- **Allowed Toast scenarios (closed list of 4):**
+  1. **Inserted** (e.g. media/block inserted into editor).
+  2. **Undo** (reversible destructive/visibility/draft action with inline `Undo` control).
+  3. **Draft restored** (local draft buffer restored after reload).
+  4. **Async failures** (background/non-form async operation failures that have no local `ActionBar`).
+- **Stacking & Placement:** Toasts stack vertically without overlapping (`--lp-z-toast` in the V72 z-ladder); positioned **bottom-right at `>= 1024 px`** and **top-centre below `1024 px`**.
+- **Unchanged rules:** Form validation errors remain inline under the field, section action errors remain full-width danger `Notice` below `ActionBar`, and non-secret form saves remain `StatusLine` below `ActionBar`. Errors inside toasts never silently swallow actionable failure context.
+- **Owning implementation slice:** `WP-18.13c` (`V65`, `V72`, `I11`).

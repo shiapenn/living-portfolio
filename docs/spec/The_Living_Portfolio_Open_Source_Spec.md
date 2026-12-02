@@ -1238,3 +1238,46 @@ Documentation set: `README.md`; `docs/self-hosting.md`; `docs/hosting-free-tier.
 - **Free-tier data policies:** whether the project should refuse by default any provider that may train on inputs, or keep gating by data class as specified.
 - **Edge-light viability:** whether the API, retrieval, and verification fit within free edge-runtime limits, or the profile should require a paid plan.
 - **Cost transparency:** how to present the "pay a little, finish today" import option without nudging owners toward spending they don't need.
+
+---
+
+## 22. Specification Amendments (`A-01`–`A-09` and `V55`–`V82`)
+
+Registered in `WP-18.13p` (2026-12-02). Earlier dated audits (including `docs/audits/2026-11-06-ux-specification-audit/report.md`) remain immutable historical records; where an amendment below resolves a contradiction or updates behaviour, this section governs.
+
+### 22.1 Audit Amendments (`A-01`–`A-09`)
+
+| ID | Amended Spec Section | Normative Amendment | Owning WP |
+| --- | --- | --- | --- |
+| **A-01** | §5.1 Site map, §12.6 Home nav | Main public navigation consists of `About`, `Work`, `Writing`, `Build`, a `Book` call to action, and shared theme-toggle and RSS icons. | `WP-19.1a`, `WP-19.1b`, `WP-19.2` |
+| **A-02** | §5.1 Site map | Standalone `/timeline`, `timeline-asof`, and `/ask` pages are retired and redirect to Home (`/`) with the corresponding left **Time rail** or right **Conversation panel** open (`?timeline=1`, `?ask=1`, preserving `q` and `as_of`), and are omitted from `sitemap.xml`. Answer permalinks under `/ask/status/:token` remain active. | `WP-19.1a`, `WP-19.1b` (`V61`) |
+| **A-03** | §5.1 Site map | Amended further by `V60` below: `/now` and `/uses` were initially slated to redirect to About anchors; per `V60`, `/now` and `/uses` are removed everywhere (routes, admin Pages tabs, sitemap, and navigation) and About is edited as three structured fields under Pages > About. | `WP-18.14b` (`V60`), `WP-19.2` |
+| **A-04** | §12.6 Home | Home comprises a one-sentence statement, a curated **Featured** list (configurable count, default 3, drawn from Work, Writing, and Build), and a **Recent** list (configurable count, default 10, including revisions labelled "Revised"), configured from Admin Pages > Home. | `WP-18.14b`, `WP-19.2` |
+| **A-05** | §12.6 Admin entry workspace | The entries list is its own route (`/admin/entries`), while the editor and Inspector operate as the working pair on `/admin/entries/:id` and `/admin/entries/new`. | `WP-16.3`–`WP-16.5` (done) |
+| **A-06** | §4.4 Authoring modes | Quick Log has its own mobile-first four-field route at `/admin/quick-log` (alias `/quick-log`). | `WP-18.8` (done) |
+| **A-07** | §12.10 Theme contract | Adds a **Frame** contract (`header`, `ownerBar`, `timelineRail`, `main`, `askPanel`, `footer`) and updates Home slots to `statement`, `featured`, `recent`. | `WP-19.1a`, `WP-19.1b`, `WP-19.2` |
+| **A-08** | §12.2 Design principles, §12.3 Tokens | Adds theme shape presets for radius and border; content surfaces remain flat or outlined and raised surfaces are reserved for overlays. | `WP-20.1` |
+| **A-09** | §12.6 Ask widget | Automated-answer disclosure uses the author's first-person voice ("Automated answer from my records") to match the site's first-person narrative. | `WP-20.4` |
+
+### 22.2 Panel Geometry Contradiction Fix (`280/380 vs 640`, `V64` / `V71`)
+
+- **Historical contradiction:** The dated 2026-11-06 audit (`report.md` §6.11) simultaneously stated that the left Time rail opens to `280 px`, the right Conversation panel opens to `380 px`, both can be open at `>= 1280 px`, and the centre Story never falls below `640 px`. At `1280 px`, `1280 - 280 - 380 = 620 px < 640 px`.
+- **Normative resolution (`V64`, `V71`):** Both panels are **full height** and **equal width** (`--pub-panel-w`, capped at `320 px` at `1280 px`), so when both panels are open simultaneously at `1280 px`, `1280 - 320 - 320 = 640 px >= 640 px`. Between `1024 px` and `1279 px`, at most one panel opens at a time (keeping Story `>= 640 px`). Below `1024 px`, panels open as full-height overlay sheets with the Conversation panel elevated above the Time rail and Story. Both panels toggle via their edge-strip icon with no internal close button (`Esc` closes overlay sheets).
+
+### 22.3 Post-Walkthrough Specification Amendments (`V55`–`V82`)
+
+| Decision(s) | Affected Spec Area | Normative Amendment | Owning WP |
+| --- | --- | --- | --- |
+| **V55, V70** | §12.3 / Admin controls | `Choice` primitive enforces deterministic single/multi selection state and visual indicators across Setup, Settings, and dialogs. | `WP-18.13c` |
+| **V56, V57, V58, V77** | §10 Onboarding & Import | Setup is a single-page flow with progressive Providers reveal, Model rendered as `Choice`, `Test and save` as a Secondary button performing a real adapter check, an owner display-name field shared with Settings > Site, and Step 4's dead control removed. Import is surfaced as a Secondary action on Entries with aligned review statuses. | `WP-18.13d` |
+| **V60** | §5.1 Site map, §12.6 Pages | `/now` and `/uses` routes, redirects, and Pages tabs are removed everywhere. Pages configuration exposes six tabs: `Home`, `About` (three fields), `Work`, `Writing`, `Build`, and `Book`; Visibility settings split into separate sections each with its own Save action. | `WP-18.14b` |
+| **V61, V62, V63, V64, V71** | §5.1, §5.3, §12.6 Public frame | Retires `/ask`, `/timeline`, and `timeline-asof` (redirecting to Home with panel open; removed from sitemap; `/ask/status/:token` kept); specifies public footer (`V62`), header & mobile sheet (`V63`), full-height equal-width panels toggled by strip icon with no close button, vertical strata timeline (with `UX-44` revision resolution fix), Ask panel When/Where/What/textarea/distinct answer block (`V64`, `V71`), and canonical `pub-404` recovery buttons. | `WP-19.1b` |
+| **V65, V66, V72** | §12.6 Admin feedback & layering (`ADR-025`) | Introduces stacked `Toast` component strictly for four transient events (inserted, undo, draft restored, async failures; bottom-right `>= 1024 px`, top-centre below); normalises text-button hit boxes and hover states (`V66`); establishes a formal z-index ladder (`V72`) covering dialogs, sheets, popovers, and toasts. | `WP-18.13c` |
+| **V67** | §9 Storage & Settings | All `RuntimeSettingsState` (setup, hosting, providers, notifications, backups, theme preset, calibration, pages, home) persists in PostgreSQL via a reversible migration seeded from environment defaults; the in-memory settings source of truth is deleted; Setup and Settings read and write the exact same key per fact. | `WP-18.13b` |
+| **V68** | §9.3 / §13.5 Providers & Secrets | Provider API keys are encrypted at rest (AES-256-GCM with an environment master key); `GET` returns `hasKey` only and never echoes secret material; `PUT` validates via an injected-fetch provider test adapter and returns `ok: true` only when the adapter succeeds, mapping failures to plain-language reason codes. | `WP-18.13b` |
+| **V69** | §11 / §14 Auth & CSRF | Client API helpers hydrate the CSRF token from `GET /api/auth/session` when absent (e.g. fresh `sessionStorage` with valid session cookie) and perform one retry on CSRF `403`; user-facing error formatters separate CSRF failure copy from permission `403` copy without weakening CSRF verification. | `WP-18.13b` |
+| **V73–V76** | §4.4 / §12.6 Authoring canvas | Refines editor chrome, toolbar, and authoring interactions (`WP-18.14c`), followed by floating selection toolbar & format/slash parity (`WP-18.15a`) and row-level selection/drag/Quote/Code/Columns/Button blocks (`WP-18.15b`). | `WP-18.14c`, `WP-18.15a`, `WP-18.15b` |
+| **V78** | §3 Content model | Unified Entries model removes the separate Ventures construct, adds Build fields (cover, primary CTA, secondary CTA) to entry Settings, and adds a type filter to Entries. | `WP-18.14a` |
+| **V79** | §5 / §14 Discovery & CORS | A single origin resolver (`setting > env > request origin`) governs `sitemap.xml`, RSS feeds, `robots.txt`, and CORS headers. | `WP-18.13b` |
+| **V80** | §5.1 / §12.6 Identity | Owner display name is stored as a runtime setting with `PUBLIC_OWNER_NAME` fallback and read through one shared function by the public header, About page, and Home `<h1>`. | `WP-18.13b` |
+| **V81, V82** | §18 Verification & Invariants | Hardens design-system verification checks and adds generic invariants `I10`–`I12` (followed by `I13` in `WP-19.1b`). | `WP-18.13c` |
