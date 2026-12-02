@@ -324,6 +324,28 @@ items:
     acceptance: "Import review cards as Item with stripped 2-line excerpt and leading accent bar + auto-width Include/Leave out + no Prev/Next buttons + regular-width legend (V10), Storage rows as Item with In use/Unused status (ADR-024) + ui-core date/plural + danger-text Delete and Remove N unused files S4 below list + hand-built .lp-item-* deleted (V11), Dialog top-anchored + Choice visible selected state + Describe the image placeholder + viewport-sized full-scrim sheets with body focus and off-page pointer (V12), ui-core plural helper + Import Done copy and Back to Today link + no stray URL quote (V13), public-entry-media merged with real <=20KB PNG and playable <=100KB MP4 fixtures + WP-19 intake & WP-20 captions exit blocker recorded (V14), 7 new manifest states with DOM markers and sheets (V15), freshly seeded DB per state capture (V16), K44-K54 failing on de379ba canary and green on HEAD, 1x+2x+before/after contact-sheet zip + PIL measurements; CI + CodeQL green"
     status: done
 
+  - id: WP-18.11
+    title: WP-18.11 corrective slice (V17-V30, K55-K67; Media dialog, Decorative choice, Busy buttons, Storage/Media split, Public video)
+    track: admin
+    type: visual
+    depends_on: [WP-18.10]
+    size: L
+    expected_minutes: 90
+    gate: L-review
+    acceptance: V17-V30 delivered with K55-K67 green (merged via A197)
+    status: done
+
+  - id: WP-18.12
+    title: Admin carry-over fixes, I7-I9/K68-K74, and Linux pixel baseline gate (V37-V47)
+    track: admin
+    type: visual
+    depends_on: [WP-19.0]
+    size: L
+    expected_minutes: 90
+    gate: L-review
+    acceptance: V37-V47 delivered with I7-I9/K68-K74 and Linux pixel baselines green (merged via PR #299)
+    status: done
+
   # ── WP-19: Design framework unification & Public frame (ADR-023 + Report §7.10) ──
   - id: P-1
     title: Build chosen public direction (decided in ADR-007; delivered by WP-16.N N3)
@@ -345,95 +367,151 @@ items:
     expected_minutes: 90
     gate: L-review
     acceptance: "Audit both packs against ADR-023 contract, define contract schema implemented by admin & public packs, extract shared components into ui-core, systematise public type/space/radius/colour scales + rhythm relation tokens & census checks, fix visible public defects (UX-218..UX-226; WP-18.10 intake: meta line +8px stray left edge x=32 vs 24 at 320 and 72 vs 64 at 1280, heading->input gap ~2px, extend HA checks to cover public pages; timeline component P-4 out of scope)"
-    status: ready
+    status: done
 
-  - id: WP-19.1
-    title: Owner bar and View as visitor (UX-40)
+  - id: WP-19.1a
+    title: Public shell, shared ThemeToggle, Time rail & Conversation panels (V48-V54)
     track: public
     type: visual
-    depends_on: [WP-19.0]
+    depends_on: [WP-18.12]
+    size: L
+    expected_minutes: 90
+    gate: L-review
+    acceptance: V48-V54 delivered with shared ThemeToggle, lazy-hydrated Time rail and Conversation panel, and empty public intake allowlist (merged via PR #300)
+    status: done
+
+  # ── Post-walkthrough remediation & Public completion plan (registered in WP-18.13p) ──
+  - id: WP-18.13p
+    title: Docs-only plan registration (backlog, P004, gates, acceptance, public-frame brief, ADR-025, spec amendments A-01..A-09 & V55-V82, invariants mapping)
+    track: core
+    type: docs
+    depends_on: [WP-19.1a]
     size: M
     expected_minutes: 45
     gate: none
-    acceptance: Owner bar injected only when authenticated; View as visitor hides bar with Back to admin pill; identical static HTML + E2E
+    acceptance: All superseded incomplete entries replaced with P004 changelog lines, WP-19.1..19.8 reconciled, A-01..A-09 and V55-V82 spec amendments written, docs:check/receipt:check/audit:check pass, backlog:next returns WP-18.13b
+    status: done
+
+  - id: WP-18.13b
+    title: Foundations — settings persistence, encrypted provider keys, CSRF hydration, origin resolver, owner name (V67, V68, V69, V79, V80; API/data only)
+    track: core
+    type: functional
+    depends_on: [WP-18.13p]
+    size: M
+    expected_minutes: 60
+    gate: none
+    acceptance: "RuntimeSettingsState moved to Postgres with reversible migration seeded from env (V67); provider API keys encrypted at rest with real test adapter and plain reason codes (V68); CSRF token hydrated from GET /api/auth/session with one 403 retry and separated copy (V69); unified origin resolver for sitemap/RSS/robots/CORS (V79); owner display name setting with PUBLIC_OWNER_NAME fallback read by public header/About/Home h1 without markup change (V80); K75-K82 fail on e6ebd12 and pass on HEAD"
+    status: ready
+
+  - id: WP-18.13c
+    title: Design-system carry-over and check hardening (V55/V70 Choice, V65 Toast, V66 text-button, V72 z-ladder, V81, V82 I10-I12, harness fixes)
+    track: admin
+    type: visual
+    depends_on: [WP-18.13b]
+    size: M
+    expected_minutes: 60
+    gate: L-review
+    acceptance: "V55/V70 Choice logic, V65 Toast component (inserted, undo, draft restored, async failures; stacked; bottom-right >=1024, top-centre below), V66 text-button hit box and hover, V72 z-ladder, media dialog layering and error stacking under field, empty-state button specificity, import-review status alignment, V81, V82 (I10-I12), harness fixes"
+    status: ready
+
+  - id: WP-18.13d
+    title: Setup and Import journeys (M-L; V56, V57 single-page setup, V58, owner-name field, Step 4 dead control removed, V77, Import secondary action on Entries)
+    track: admin
+    type: visual
+    depends_on: [WP-18.13c]
+    size: L
+    expected_minutes: 75
+    gate: L-review
+    acceptance: "V56, V57 (single page, progressive Providers, Model as Choice, Test and save as Secondary and real), V58, owner-name field in Setup and Settings > Site, Step 4 dead control removed, V77, Import secondary action on Entries"
+    status: ready
+
+  - id: WP-19.1b
+    title: Public frame completion (M-L; V61 retire /ask & /timeline, V62 footer, V63 header & mobile sheet, V64 & V71 panels, pub-404 buttons, UX-44 query fix)
+    track: public
+    type: visual
+    depends_on: [WP-19.1a, WP-18.13b]
+    size: L
+    expected_minutes: 75
+    gate: L-review
+    acceptance: "V61 (retire /ask, /timeline, timeline-asof; redirects to Home with panel open; sitemap; /ask/status/:token stays), V62 footer, V63 header and mobile sheet, V64 and V71 panels (full height, equal width, icon in strip, no close button, vertical strata timeline, Ask When/Where/What/textarea/distinct answer block), pub-404 buttons, UX-44 currentRevision-only strata/list query fix"
+    status: ready
+
+  - id: WP-18.14a
+    title: Unified Entries (UI+data; V78, Ventures removal, Build fields on entry Settings, type filter)
+    track: admin
+    type: visual
+    depends_on: [WP-18.13d]
+    size: L
+    expected_minutes: 80
+    gate: L-review
+    acceptance: "V78 unified entries model, Ventures removal, Build fields on entry Settings (cover, primary CTA, secondary CTA), type filter on Entries list"
+    status: ready
+
+  - id: WP-18.14b
+    title: Pages and Site config (UI+data; six tabs Home/About/Work/Writing/Build/Book, public renderer wiring, V60 /now & /uses removed, Visibility split)
+    track: admin
+    type: visual
+    depends_on: [WP-18.14a]
+    size: L
+    expected_minutes: 80
+    gate: L-review
+    acceptance: "Six tabs Home, About (three fields), Work, Writing, Build, Book; persistence wired into public renderers; /now and /uses removed everywhere (V60); Visibility split into separate sections each with its own Save"
+    status: ready
+
+  - id: WP-18.14c
+    title: Editor chrome and behaviour (V73, V74, V75, V76)
+    track: admin
+    type: visual
+    depends_on: [WP-18.13c]
+    size: M
+    expected_minutes: 60
+    gate: L-review
+    acceptance: "V73, V74, V75, V76 editor chrome and interaction fixes verified across admin manifest and E2E"
+    status: ready
+
+  - id: WP-18.15a
+    title: Text-editing parity (floating selection toolbar, format bar and slash parity, clearer heading scale)
+    track: admin
+    type: visual
+    depends_on: [WP-18.14c]
+    size: M
+    expected_minutes: 60
+    gate: L-review
+    acceptance: "Floating selection toolbar (Bold, Italic, Link), format bar and slash parity (Text, Heading 1/2/3, Button entry), clearer heading scale"
+    status: ready
+
+  - id: WP-18.15b
+    title: Row model (row select/delete/drag, Cmd+A twice, Quote/Code/Columns at row level, Button block)
+    track: admin
+    type: visual
+    depends_on: [WP-18.15a]
+    size: L
+    expected_minutes: 85
+    gate: L-review
+    acceptance: "Row select/delete/drag, Cmd+A twice, Quote/Code/Columns at row level, Button block with lossless Markdown round-trip"
     status: ready
 
   - id: WP-19.2
-    title: Public shell, About and Home (A-01, A-03, A-04; UX-17, UX-19, UX-20; absorbs P-2)
+    title: Public pages from config (Home, About, Work, Writing, Build masonry 1-4, Book rendered from Pages config)
     track: public
     type: visual
-    depends_on: [WP-19.0, WP-17.7]
+    depends_on: [WP-19.1b, WP-18.14b]
     size: L
-    expected_minutes: 60
+    expected_minutes: 80
     gate: L-review
-    acceptance: Header About/Work/Writing/Build + Book CTA + theme/RSS icons, About composed from pages resource with /now & /uses redirects, Home statement + Featured/Recent counts from settings, all public templates on ui-public with zero inline styles + E2E
+    acceptance: "Home, About, Work, Writing, Build (masonry 1-4), and Book rendered live from Pages config with zero hardcoded placeholders"
     status: ready
 
-  - id: WP-19.3
-    title: Three-region layout and Frame slot contract (A-02, A-07, §5.4.5)
+  - id: WP-19.2d
+    title: Detail-page IA brief (docs only, ON HOLD until the owner asks)
     track: public
-    type: visual
-    depends_on: [WP-19.2, P-5]
-    size: L
-    expected_minutes: 60
-    gate: L-review
-    acceptance: Time rail, Story, and Conversation panel extruding grid across 1440/1100/800/390px, URL flags as_of/ask/timeline, /ask & /timeline redirects, reading page JS <= 70 KB gzip + E2E
-    status: ready
-
-  - id: WP-19.4
-    title: Conversation panel (Ask panel extraction, sessionStorage persistence; §5.4.4, D-03)
-    track: public
-    type: visual
-    depends_on: [WP-19.3]
-    size: M
-    expected_minutes: 50
-    gate: none
-    acceptance: Shared Ask panel component with entry/site scope switch, date chip, sessionStorage persistence, live region, Book hand-off, /ask/status/:token preserved + E2E
-    status: ready
-
-  - id: WP-19.5
-    title: Time travel correctness (resolveRevisionAsOf across lists, detail, timeline, Ask; UX-44, UX-45, D-04)
-    track: public
-    type: functional
-    depends_on: [WP-19.0]
-    size: M
-    expected_minutes: 55
-    gate: none
-    acceptance: Shared resolveRevisionAsOf in packages/core applied across Work/Writing/Home/detail/timeline/Ask; owner scenario fixture passes at both dates with zero private/draft leakage + E2E
-    status: ready
-
-  - id: WP-19.6
-    title: Time rail integration (vertical strata timeline + text-equivalent list view; §5.4.4, P-4)
-    track: public
-    type: visual
-    depends_on: [WP-19.3, WP-19.5, P-4]
-    size: M
-    expected_minutes: 50
-    gate: none
-    acceptance: Time rail integrated with as_of re-render, Return to now banner, keyboard navigation, text-equivalent list view, /timeline page retired + E2E
-    status: ready
-
-  - id: WP-19.7
-    title: Public discovery (robots.txt from settings, sitemap, RSS link, canonical URLs, noindex on as-of; UX-42)
-    track: public
-    type: functional
+    type: docs
     depends_on: [WP-19.2]
     size: S
-    expected_minutes: 35
-    gate: none
-    acceptance: Dynamic robots.txt, visibility-respecting sitemap without /ask & /timeline, RSS head link, canonical URLs, noindex on as_of variants + unit/E2E
-    status: ready
-
-  - id: WP-19.8
-    title: Compare mode (parallel Story columns ?as_of=A&compare=B; D-18)
-    track: public
-    type: visual
-    depends_on: [WP-19.6]
-    size: M
-    expected_minutes: 50
-    gate: none
-    acceptance: Side-by-side Story columns at >=1440px, stacked switcher below, independent revision resolution, Ask follows focused column + E2E
-    status: ready
+    expected_minutes: 30
+    gate: owner
+    acceptance: "ON HOLD until the owner explicitly asks; docs-only IA brief for public detail pages"
+    status: blocked-on-owner
 
   - id: P-3
     title: Public performance budget enforcement (LCP/CLS/INP/font/gzip CI gate)
@@ -446,37 +524,15 @@ items:
     acceptance: Non-blocking public budget report promoted to blocking CI gate after L approval
     status: ready
 
-  - id: P-4
-    title: Time travel component (the timeline) - design and build
-    track: public
-    type: visual
-    depends_on: [WP-16.N]
-    size: L
-    expected_minutes: 90
-    gate: owner-direction
-    acceptance: Owner direction gate before design; component delivered on ui-public with census and UX-44 fixed
-    status: blocked-on-owner
-
-  - id: P-5
-    title: Three-column public frame (time travel left collapsed by default, content centre, Ask right)
-    track: public
-    type: visual
-    depends_on: [P-4]
-    size: L
-    expected_minutes: 90
-    gate: owner-direction
-    acceptance: Frame built on ui-public once P-4 exists; current public pages keep their structure until then
-    status: blocked-on-owner
-
   - id: GATE-GFE
-    title: Milestone Gate GFE — Owner Front-End Acceptance Walkthrough (J1-J11)
+    title: Milestone Gate GFE — Owner Front-End Acceptance Walkthrough (J1-J11 + owner walkthrough checklist)
     track: core
     type: visual
-    depends_on: [WP-17.8, WP-18.8, WP-18.9, WP-19.8]
+    depends_on: [WP-18.13b, WP-18.13c, WP-18.13d, WP-19.1b, WP-18.14a, WP-18.14b, WP-18.14c, WP-18.15a, WP-18.15b, WP-19.2]
     size: M
     expected_minutes: 45
     gate: owner
-    acceptance: Owner completes front-end-acceptance.md journeys J1-J11 on fresh clone
+    acceptance: All WPs through WP-19.2 merged and owner completes front-end-acceptance.md journeys J1-J11 and walkthrough checklist on fresh clone
     status: ready
 
   # ── WP-20: Shape system, locale readiness, accessibility & release (Report §7.11) ──
