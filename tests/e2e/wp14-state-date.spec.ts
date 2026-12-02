@@ -37,9 +37,9 @@ test.describe.serial('WP-14.2: State badge and date correctness (UX-10, UX-11, U
     await expect(page.locator('#ref-status-line')).toContainText(/now public/i);
     await expect(visRadio('public')).toBeChecked();
 
-    // Unlist via Visibility choice (D-EDITOR-4)
+    // Unlist via Visibility choice (D-EDITOR-4, V65/V88 Toast)
     await page.check('input[name="ref-visibility-choice"][value="unlisted"]');
-    await expect(page.locator('#ref-status-line')).toContainText(/unlisted/i);
+    await expect(page.locator('[data-c="toast"]').filter({ hasText: /unlisted/i })).toBeVisible();
     await expect(visRadio('unlisted')).toBeChecked();
   });
 

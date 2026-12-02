@@ -2,7 +2,7 @@ import { renderButton, renderIconButton } from './button.js';
 import { renderBadge, renderChip, renderStatusDot } from './chip.js';
 import { renderField } from './field.js';
 import { renderSwitch } from './switch.js';
-import { renderPageNotice, renderStatusLine, renderToast } from '../components/feedback.js';
+import { renderPageNotice, renderStatusLine } from '../components/feedback.js';
 import {
   renderDialog,
   renderDisclosure,
@@ -234,12 +234,6 @@ export function renderFoundationsComponentsSection(
           { id: 'gal-menu-delete', label: 'Delete entry…', danger: true },
         ],
       })}
-    </div>
-    <div data-specimen-group="toast">
-      <h3>Toast Specimens (Neutral, Success, Danger)</h3>
-      ${renderToast({ id: 'gal-toast-neutral', message: 'Entry is now unlisted.', tone: 'neutral', actionLabel: 'Undo' })}
-      ${renderToast({ id: 'gal-toast-success', message: 'Inserted.', tone: 'success' })}
-      ${renderToast({ id: 'gal-toast-danger', message: 'Could not save entry.', tone: 'danger' })}
     </div>
     <div data-specimen-group="empty-state">
       <h3>EmptyState Specimen</h3>

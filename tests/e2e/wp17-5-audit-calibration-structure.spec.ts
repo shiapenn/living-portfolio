@@ -28,7 +28,11 @@ test.describe.serial('WP-17.5: Audit Contradictions, Calibration & Structure (/a
     await expect(page.locator('#calibration-history-list')).toContainText('tier1_floor');
     const rollbackBtn = page.locator('#calibration-history-list button[data-rollback-id]').first();
     await expect(rollbackBtn).toBeVisible();
-    await rollbackBtn.click();
+    await Promise.all([
+      page.waitForLoadState('networkidle'),
+      rollbackBtn.click(),
+    ]);
+    await page.waitForTimeout(300);
     await expect(page.locator('h1')).toContainText('Calibration');
 
     // 3. Structure is read-only profiles reference; redaction exclusions live in Settings > Visibility (WP-18.11 V26)

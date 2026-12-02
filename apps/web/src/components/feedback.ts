@@ -20,10 +20,11 @@ export function renderToast(props: ToastProps): string {
   const role = tone === 'danger' ? 'alert' : 'status';
   const ariaLive = tone === 'danger' ? 'assertive' : 'polite';
   const idAttr = props.id ? ` id="${escapeHtml(props.id)}"` : '';
+  const btnClass = tone === 'danger' ? 'lp-btn lp-btn-text lp-btn-text-danger' : 'lp-btn lp-btn-text';
   const actionBtn = props.actionLabel
-    ? `<button type="button" data-c="Button"${props.actionId ? ` id="${escapeHtml(props.actionId)}"` : ''} class="lp-btn lp-btn-text lp-toast-action"><span>${escapeHtml(props.actionLabel)}</span></button>`
+    ? `<button type="button" data-c="Button"${props.actionId ? ` id="${escapeHtml(props.actionId)}"` : ''} class="${btnClass} lp-toast-action"><span>${escapeHtml(props.actionLabel)}</span></button>`
     : '';
-  const dismissBtn = `<button type="button" data-c="Button" class="lp-btn lp-btn-text lp-toast-dismiss" aria-label="Dismiss notification"><span>Dismiss</span></button>`;
+  const dismissBtn = `<button type="button" data-c="Button" class="${btnClass} lp-toast-dismiss" aria-label="Dismiss notification"><span>Dismiss</span></button>`;
   return `<div${idAttr} data-c="toast" data-tone="${tone}" role="${role}" aria-live="${ariaLive}" aria-atomic="true" class="lp-toast"><span class="lp-toast-message" data-purpose="feedback">${escapeHtml(props.message)}</span><div class="lp-toast-actions">${actionBtn}${dismissBtn}</div></div>`;
 }
 

@@ -546,6 +546,11 @@
   color: var(--lp-color-role-danger-fg);
 }
 
+[data-tone="danger"] .lp-toast-dismiss,
+[data-tone="danger"] .lp-toast-action {
+  color: var(--lp-color-role-danger-fg);
+}
+
 .lp-toast[data-exiting="true"] {
   animation: lp-toast-exit var(--lp-motion-duration-fast) var(--lp-motion-easing-standard) forwards;
 }
@@ -561,6 +566,13 @@
   align-items: center;
   gap: var(--lp-space-inline-button-button);
   flex-shrink: 0;
+}
+
+@media (max-width: __LP_BP_SM_MAX__) {
+  .lp-toast-action,
+  .lp-toast-dismiss {
+    min-height: var(--lp-size-target-min);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
