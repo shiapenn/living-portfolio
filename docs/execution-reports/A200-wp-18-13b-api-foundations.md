@@ -6,7 +6,7 @@
 | Date | 2026-12-02 |
 | Author | A (Implementer) |
 | Task ID | `WP-18.13b` |
-| Evidence SHA | `3e92ecd0e1a84691cbca4121c6c20292279282ab` |
+| Evidence SHA | `c9d20f2f203a9b70f8fb04a94208b4edb394c6a9` |
 | CI run | Pending PR creation (local `pnpm test` 23/23 packages 415/415 API tests green, K75-K82 8/8 failed on e6ebd12 canary and 8/8 passed on HEAD, `pnpm verify:fast` green) |
 
 ---
@@ -60,6 +60,7 @@ Delivered `WP-18.13b` (API/data only; zero markup, CSS, or `ui-*` diff):
 - `docs/adr/ADR-026-provider-secrets-encryption.md`
 - `docs/doc-registry.json`
 - `docs/execution-reports/A199-wp-18-13p-plan-registration.md`
+- `docs/execution-reports/A200-wp-18-13b-api-foundations.md`
 - `docs/plans/backlog.yml`
 - `packages/core/src/index.ts`
 - `packages/core/src/origin.ts`
@@ -71,6 +72,7 @@ Delivered `WP-18.13b` (API/data only; zero markup, CSS, or `ui-*` diff):
 - `packages/db/src/postgres.test.ts`
 - `packages/db/src/repository.ts`
 - `packages/db/src/settings-store.ts`
+- `tests/e2e/auth.spec.ts`
 
 ## 5. Register and Backlog Changes
 
@@ -90,8 +92,8 @@ None. All `WP-18.13b` API/data foundations (`V67`–`V69`, `V79`, `V80`, `K75`�
 ```text
 node scripts/receipt-check A200 --offline
 ✓ [HEADER-CHECK] Mandatory headers verified (6/6 present).
-✓ [ANCESTOR-CHECK] Evidence SHA '3e92ecd0e1a84691cbca4121c6c20292279282ab' is an ancestor of HEAD.
-✓ [FILES-TOUCHED] Matches git diff d2de37f7bd677d7f86521f29e2ed5dc94067bcc9..3e92ecd0e1a84691cbca4121c6c20292279282ab (37 files verified).
+✓ [ANCESTOR-CHECK] Evidence SHA 'c9d20f2f203a9b70f8fb04a94208b4edb394c6a9' is an ancestor of HEAD.
+✓ [FILES-TOUCHED] Matches git diff d2de37f7bd677d7f86521f29e2ed5dc94067bcc9..c9d20f2f203a9b70f8fb04a94208b4edb394c6a9 (39 files verified).
 ✓ [SECTIONS-CHECK] Mandatory sections 1 through 9 verified for A200-wp-18-13b-api-foundations.md.
 🎉 All receipt checks PASSED for A200-wp-18-13b-api-foundations.md.
 ```
