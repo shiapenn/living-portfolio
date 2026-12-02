@@ -6,11 +6,15 @@ import {
   InMemoryPortfolioRepository,
   PostgresPortfolioRepository,
   DualWritePortfolioRepository,
+  InMemoryRuntimeSettingsStore,
   seedDemoPortfolio,
   type IPortfolioRepository,
+  type IRuntimeSettingsStore,
 } from '@living-portfolio/db';
 import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider, resolveConfiguredProviders, AnswerCache, type ModelProvider } from '@living-portfolio/ai';
-import { DEFAULT_STRATA_THEME, buildOpenApiDocument, type NotificationChannel } from '@living-portfolio/core';
+import { DEFAULT_STRATA_THEME, buildOpenApiDocument, resolveSiteOrigin, normalizeOrigin, type NotificationChannel } from '@living-portfolio/core';
+import { RuntimeSettingsService } from './settings/runtime-settings-service.js';
+import type { ProviderTestFetch } from './settings/provider-test-adapter.js';
 import { AuthManager, createAuthRoutes } from './auth/security.js';
 import { MetricsCollector } from './observability/metrics.js';
 import { createHealthRoutes } from './routes/health.js';
@@ -47,6 +51,8 @@ export function createApp(
     worker?: PortfolioWorker;
     queueManager?: WorkerQueueManager;
     mediaStorage?: MediaStorageAdapter;
+    settingsStore?: IRuntimeSettingsStore;
+    providerTestFetch?: ProviderTestFetch;
   }
 ) {
   const app = new Hono();
@@ -116,29 +122,27 @@ export function createApp(
     storagePath: options?.authStoragePath,
   });
 
+  const envOriginRaw = process.env.SITE_ORIGIN || '';
   const configuredOrigins = [
     ...cfg.SITE_ORIGIN.split(',').map((s: string) => s.trim()),
     ...cfg.ADMIN_ORIGIN.split(',').map((s: string) => s.trim()),
   ].filter(Boolean);
-  const primarySiteOrigin = configuredOrigins[0] || cfg.SITE_ORIGIN;
-  const allowedOrigins = new Set(options?.allowedOrigins ?? configuredOrigins);
+  const explicitAllowedOrigins = options?.allowedOrigins ? new Set(options.allowedOrigins) : null;
+  const envAllowedOrigins = new Set(configuredOrigins);
 
-  const runtimeState: RuntimeSettingsState = {
-    automatedAnsweringEnabled: true,
-    calibrationFrozen: false,
-    simulatedDegradationMode: 'normal',
-    tier1_floor: 0.82,
-    tier2_floor: 0.55,
-    facet_known_threshold: 0.9,
-    setupWizardCompleted: auth.isConfigured(),
-    theme: structuredClone(DEFAULT_STRATA_THEME),
-    calibration: {
-      suggestion_thresholds: cfg.calibration?.suggestion_thresholds ?? false,
-      routing_calibration: cfg.calibration?.routing_calibration ?? false,
-      topology_audit: cfg.calibration?.topology_audit ?? true,
-      scoped_constraint_mining: cfg.calibration?.scoped_constraint_mining ?? true,
-    },
-  };
+  const settingsStore: IRuntimeSettingsStore =
+    options?.settingsStore ??
+    (typeof (repo as any).getRuntimeSettingsStore === 'function'
+      ? (repo as any).getRuntimeSettingsStore()
+      : new InMemoryRuntimeSettingsStore());
+  const settingsService = new RuntimeSettingsService(settingsStore, cfg, auth.isConfigured());
+  const runtimeState: RuntimeSettingsState = settingsService.state;
+
+  // Hydrate persisted runtime settings before any route or CORS check runs (WP-18.13b, V67)
+  app.use('*', async (_c, next) => {
+    await settingsService.ensureHydrated();
+    await next();
+  });
 
   // Global middleware: logging, security headers + CSP (S5), origin-restricted CORS (S5), and observability metrics (§13.5, §13.9, OSR-21)
   app.use('*', logger());
@@ -162,9 +166,31 @@ export function createApp(
   app.use(
     '*',
     cors({
-      origin: (requestOrigin) => {
-        if (!requestOrigin) return primarySiteOrigin;
-        return allowedOrigins.has(requestOrigin) ? requestOrigin : null;
+      origin: (requestOrigin, c) => {
+        const settingOrigin = normalizeOrigin(runtimeState.publicAddress);
+        const resolved = resolveSiteOrigin({
+          settingOrigin,
+          envOrigin: envOriginRaw || undefined,
+          requestOrigin: requestOrigin || undefined,
+          requestUrl: c?.req?.url,
+        });
+        if (!requestOrigin) return resolved;
+        if (explicitAllowedOrigins) {
+          return explicitAllowedOrigins.has(requestOrigin) ? requestOrigin : null;
+        }
+        if (settingOrigin) {
+          return requestOrigin === settingOrigin || envAllowedOrigins.has(requestOrigin) ? requestOrigin : null;
+        }
+        if (envOriginRaw) {
+          return envAllowedOrigins.has(requestOrigin) ? requestOrigin : null;
+        }
+        // Empty setting and empty SITE_ORIGIN env -> fall back to request origin (V79, K81)
+        const normalizedReq = normalizeOrigin(requestOrigin);
+        const reqUrlOrigin = normalizeOrigin(c?.req?.url);
+        if (normalizedReq && (normalizedReq === reqUrlOrigin || envAllowedOrigins.has(normalizedReq))) {
+          return normalizedReq;
+        }
+        return null;
       },
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
@@ -269,7 +295,7 @@ export function createApp(
   apiV1.route('/import', createImportRoutes(repo, auth, cfg.DEPLOYMENT_CLASS, mediaStorage, cfg));
   apiV1.use('/settings', auth.requireAdminMiddleware());
   apiV1.use('/settings/*', auth.requireAdminMiddleware());
-  apiV1.route('/settings', createSettingsRoutes(repo, runtimeState, auth, governor, providers));
+  apiV1.route('/settings', createSettingsRoutes(repo, runtimeState, auth, governor, providers, settingsService, options?.providerTestFetch));
 
   // Consultation booking routes (§6.1, UX-11) - public POST, admin GET
   apiV1.use('/book', (c, next) => (c.req.method === 'GET' ? auth.requireAdminMiddleware()(c, next) : next()));
@@ -355,7 +381,13 @@ export function createApp(
         lines.push('', `User-agent: ${bot}`, 'Disallow: /');
       }
     }
-    lines.push('');
+    const siteOrigin = resolveSiteOrigin({
+      settingOrigin: runtimeState.publicAddress,
+      envOrigin: process.env.SITE_ORIGIN || undefined,
+      requestOrigin: c.req.header('origin') || undefined,
+      requestUrl: c.req.url,
+    });
+    lines.push('', `Sitemap: ${siteOrigin}/sitemap.xml`, '');
     return c.text(lines.join('\n'), 200, {
       'Content-Type': 'text/plain; charset=utf-8',
     });

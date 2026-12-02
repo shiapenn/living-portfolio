@@ -1,4 +1,5 @@
 import type { Hono } from 'hono';
+import { resolveSiteOrigin } from '@living-portfolio/core';
 import {
   renderHomePage,
   renderWorkOrWritingPage,
@@ -18,15 +19,38 @@ export interface PublicRoutesDeps {
   client: WebDataClient;
   siteName: string;
   primarySiteOrigin: string;
+  getSettings?: () => Promise<Record<string, unknown>> | Record<string, unknown>;
 }
 
-export function registerPublicRoutes(app: Hono, { client, siteName, primarySiteOrigin }: PublicRoutesDeps): void {
+export function registerPublicRoutes(app: Hono, { client, siteName, getSettings }: PublicRoutesDeps): void {
+  const loadSettings = async (): Promise<Record<string, unknown>> => {
+    try {
+      if (getSettings) return (await getSettings()) || {};
+    } catch {
+      // Ignore settings fetch errors on public read paths
+    }
+    return {};
+  };
+
+  const resolveOriginForReq = async (reqUrl: string, reqOrigin?: string): Promise<string> => {
+    const settings = await loadSettings();
+    const hosting = (settings.hosting && typeof settings.hosting === 'object' ? settings.hosting : {}) as Record<string, unknown>;
+    const settingOrigin = typeof hosting.publicAddress === 'string'
+      ? hosting.publicAddress
+      : (typeof settings.publicAddress === 'string' ? settings.publicAddress : undefined);
+    return resolveSiteOrigin({
+      settingOrigin,
+      envOrigin: process.env.SITE_ORIGIN || undefined,
+      requestOrigin: reqOrigin,
+      requestUrl: reqUrl,
+    });
+  };
   // Public visitor booking & escalation status routes
   app.get('/book', (c) => c.html(renderBookPage(c.req.query('q'), c.req.query('facets'))));
   app.get('/ask/status/:token', async (c) => c.html(await renderAskStatusPage(client, c.req.param('token'))));
 
   // Public Site & Content Routes
-  app.get('/home', async (c) => c.html(await renderHomePage(client)));
+  app.get('/home', async (c) => c.html(await renderHomePage(client, await loadSettings())));
   app.get('/work', async (c) =>
     c.html(await renderWorkOrWritingPage(client, 'work', c.req.query('outcome'), c.req.query('as_of')))
   );
@@ -63,32 +87,38 @@ export function registerPublicRoutes(app: Hono, { client, siteName, primarySiteO
   app.get('/ask', async (c) =>
     c.html(await renderAskPage(client, c.req.query('q'), c.req.query('scope') || c.req.query('entry'), c.req.query('as_of')))
   );
-  app.get('/now', (c) => c.html(renderStaticPage('now')));
-  app.get('/about', (c) => c.html(renderStaticPage('about')));
-  app.get('/uses', (c) => c.html(renderStaticPage('uses')));
+  app.get('/now', async (c) => c.html(renderStaticPage('now', undefined, await loadSettings())));
+  app.get('/about', async (c) => c.html(renderStaticPage('about', undefined, await loadSettings())));
+  app.get('/uses', async (c) => c.html(renderStaticPage('uses', undefined, await loadSettings())));
 
-  // RSS Feed (§5.1)
+  // RSS Feed (§5.1, WP-18.13b V79 unified origin resolver)
   app.get('/rss.xml', async (c) => {
-    const res = await (client.entries?.list({ visibility: 'public' }) || client.listEntries({ visibility: ['public'] }).then((entries) => ({ entries })));
+    const origin = await resolveOriginForReq(c.req.url, c.req.header('origin'));
+    const res = await (typeof (client as any).entries?.list === 'function'
+      ? (client as any).entries.list({ visibility: 'public' })
+      : client.listEntries({ visibility: ['public'] }).then((entries) => ({ entries })));
     const entries = res.entries || [];
     const items = entries
       .map(
         (e: any) =>
-          `    <item>\n      <title>${e.title}</title>\n      <link>${primarySiteOrigin}/writing/${e.slug}</link>\n      <pubDate>${new Date(e.created_at).toUTCString()}</pubDate>\n    </item>`
+          `    <item>\n      <title>${e.title}</title>\n      <link>${origin}/writing/${e.slug}</link>\n      <pubDate>${new Date(e.created_at).toUTCString()}</pubDate>\n    </item>`
       )
       .join('\n');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${siteName}</title>\n    <link>${primarySiteOrigin}</link>\n    <description>Time-aware personal portfolio and engineering log</description>\n${items}\n  </channel>\n</rss>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${siteName}</title>\n    <link>${origin}</link>\n    <description>Time-aware personal portfolio and engineering log</description>\n${items}\n  </channel>\n</rss>`;
     return c.text(xml, 200, { 'Content-Type': 'application/rss+xml; charset=utf-8' });
   });
 
-  // Sitemap XML (§5.1)
+  // Sitemap XML (§5.1, WP-18.13b V79 unified origin resolver)
   app.get('/sitemap.xml', async (c) => {
-    const res = await (client.entries?.list({ visibility: 'public' }) || client.listEntries({ visibility: ['public'] }).then((entries) => ({ entries })));
+    const origin = await resolveOriginForReq(c.req.url, c.req.header('origin'));
+    const res = await (typeof (client as any).entries?.list === 'function'
+      ? (client as any).entries.list({ visibility: 'public' })
+      : client.listEntries({ visibility: ['public'] }).then((entries) => ({ entries })));
     const entries = res.entries || [];
     const urls = entries
-      .map((e: any) => `  <url><loc>${primarySiteOrigin}/work/${e.slug}</loc></url>`)
+      .map((e: any) => `  <url><loc>${origin}/work/${e.slug}</loc></url>`)
       .join('\n');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${primarySiteOrigin}/</loc></url>\n  <url><loc>${primarySiteOrigin}/work</loc></url>\n  <url><loc>${primarySiteOrigin}/writing</loc></url>\n  <url><loc>${primarySiteOrigin}/build</loc></url>\n  <url><loc>${primarySiteOrigin}/timeline</loc></url>\n  <url><loc>${primarySiteOrigin}/ask</loc></url>\n${urls}\n</urlset>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n  <url><loc>${origin}/work</loc></url>\n  <url><loc>${origin}/writing</loc></url>\n  <url><loc>${origin}/build</loc></url>\n  <url><loc>${origin}/timeline</loc></url>\n  <url><loc>${origin}/ask</loc></url>\n${urls}\n</urlset>`;
     return c.text(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8' });
   });
 
@@ -98,7 +128,7 @@ export function registerPublicRoutes(app: Hono, { client, siteName, primarySiteO
     if (accept.includes('application/json')) {
       return next ? next() : c.json({ name: `${siteName} Web`, status: 'online' });
     }
-    return c.html(await renderHomePage(client));
+    return c.html(await renderHomePage(client, await loadSettings()));
   });
 
   // 404 Not Found handler

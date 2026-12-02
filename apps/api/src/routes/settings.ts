@@ -20,6 +20,8 @@ import {
 } from '@living-portfolio/core';
 import { getDefaultExclusions, type BudgetGovernor, type ModelProvider, runEvaluation } from '@living-portfolio/ai';
 import { registerWp17SettingsRoutes } from './settings-wp17.js';
+import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
+import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
 
 export interface RuntimeSettingsState {
   automatedAnsweringEnabled: boolean;
@@ -32,6 +34,7 @@ export interface RuntimeSettingsState {
   publicConfidenceDisclosure?: boolean;
   setupWizardCompleted: boolean;
   dashboardChecklistDismissed?: boolean;
+  ownerDisplayName?: string;
   theme: typeof DEFAULT_STRATA_THEME;
   redactionExclusions?: string[];
   hostingPreset?: string;
@@ -47,6 +50,7 @@ export interface RuntimeSettingsState {
   pages?: Record<string, { slug: string; title: string; body_md: string; updatedAt: string; revisions: Array<{ id: string; body_md: string; savedAt: string }> }>;
   appearanceV2?: Record<string, unknown>;
   selectedThemePreset?: string;
+  storage?: { maxImageMb: number; maxVideoMb: number; quotaGb: number };
   activeProvider?: {
     id: string;
     name: string;
@@ -69,9 +73,14 @@ export function createSettingsRoutes(
   sharedState?: RuntimeSettingsState,
   auth?: { isConfigured: () => boolean },
   governor?: BudgetGovernor,
-  providers?: ModelProvider[]
+  providers?: ModelProvider[],
+  settingsService?: RuntimeSettingsService,
+  providerTestFetch?: ProviderTestFetch
 ) {
   const router = new Hono();
+  const persist = async (group: string) => {
+    if (settingsService) await settingsService.persistGroup(group);
+  };
 
   const state: RuntimeSettingsState = sharedState ?? {
     automatedAnsweringEnabled: true,
@@ -174,8 +183,14 @@ export function createSettingsRoutes(
         channel: state.notificationChannel || null,
         topic: state.notificationTarget || null,
         target: state.notificationTarget || null,
+        notify_topic: state.notificationTarget || null,
         testStatus: state.notificationChannel ? 'configured' : 'not_configured',
       },
+      notify_topic: state.notificationTarget || '',
+      backupDestination: state.backupDestination || '',
+      site: { ownerDisplayName: state.ownerDisplayName || '' },
+      ownerDisplayName: state.ownerDisplayName || '',
+      appearanceV2: state.appearanceV2,
       backups: (() => {
         const backupDir = process.env.BACKUP_DIR;
         const status = {
@@ -214,22 +229,13 @@ export function createSettingsRoutes(
     });
   });
 
-  // Update redaction exclusion list (§4.3, UX-03)
-  // [partial]: Persists in memory (RuntimeSettingsState) for current process lifetime.
-  // Full persistence across server restarts will be backed by Postgres in the database persistence task (Findings M1 / M8).
   router.patch('/redaction', async (c) => {
     const body = await c.req.json();
     if (Array.isArray(body.exclusions)) {
-      state.redactionExclusions = body.exclusions
-        .map((s: unknown) => String(s).trim())
-        .filter(Boolean);
+      state.redactionExclusions = body.exclusions.map((s: unknown) => String(s).trim()).filter(Boolean);
+      await persist('redaction');
     }
-    return c.json({
-      updated: true,
-      redaction: {
-        exclusions: state.redactionExclusions ?? [],
-      },
-    });
+    return c.json({ updated: true, redaction: { exclusions: state.redactionExclusions ?? [] } });
   });
 
   // Update routing & kill-switch settings (§1, §10.5)
@@ -244,6 +250,8 @@ export function createSettingsRoutes(
     if (typeof body.facet_known_threshold === 'number') state.facet_known_threshold = Math.max(0.5, Math.min(1.0, body.facet_known_threshold));
     if (typeof body.replyTimeEstimate === 'string' && body.replyTimeEstimate.trim()) state.replyTimeEstimate = body.replyTimeEstimate.trim();
     if (typeof body.publicConfidenceDisclosure === 'boolean') state.publicConfidenceDisclosure = body.publicConfidenceDisclosure;
+    await persist('routing');
+    if (body.calibration) await persist('calibration');
 
     const warning =
       state.tier1_floor < 0.82
@@ -298,120 +306,107 @@ export function createSettingsRoutes(
   });
 
   // Update hosting settings (WP-13.4, UX-27)
+  // Update hosting, notifications, backups, and theme settings (WP-13.4, WP-18.13b V67 single key)
   router.patch('/hosting', async (c) => {
     const body = await c.req.json();
     if (body.preset !== undefined) state.hostingPreset = String(body.preset);
     if (body.publicAddress !== undefined) state.publicAddress = String(body.publicAddress);
-    return c.json({
-      updated: true,
-      hosting: {
-        preset: state.hostingPreset || 'free-cloud',
-        publicAddress: state.publicAddress || '',
-      },
-    });
+    await persist('hosting');
+    return c.json({ updated: true, hosting: { preset: state.hostingPreset || 'free-cloud', publicAddress: state.publicAddress || '' } });
   });
-
-  // Update notification settings (WP-13.4, UX-27)
   router.patch('/notifications', async (c) => {
     const body = await c.req.json();
     if (body.channel !== undefined) state.notificationChannel = String(body.channel);
-    if (body.target !== undefined) state.notificationTarget = String(body.target);
-    if (body.topic !== undefined) state.notificationTarget = String(body.topic);
+    const targetVal = body.notify_topic ?? body.target ?? body.topic;
+    if (targetVal !== undefined) state.notificationTarget = String(targetVal);
+    await persist('notifications');
     return c.json({
       updated: true,
-      notifications: {
-        channel: state.notificationChannel || null,
-        target: state.notificationTarget || null,
-        topic: state.notificationTarget || null,
-      },
+      notify_topic: state.notificationTarget || null,
+      notifications: { channel: state.notificationChannel || null, target: state.notificationTarget || null, topic: state.notificationTarget || null, notify_topic: state.notificationTarget || null },
     });
   });
-
-  // Update backup settings (WP-13.4, UX-27)
   router.patch('/backups', async (c) => {
     const body = await c.req.json();
-    if (body.destination !== undefined) state.backupDestination = String(body.destination);
+    const destVal = body.destination ?? body.destinationDir ?? body.folder;
+    if (destVal !== undefined) state.backupDestination = String(destVal);
     if (body.agePublicKey !== undefined) state.backupAgePublicKey = String(body.agePublicKey);
-    return c.json({ updated: true, backups: { destination: state.backupDestination || null, agePublicKey: state.backupAgePublicKey || null } });
+    await persist('backups');
+    return c.json({ updated: true, backupDestination: state.backupDestination || null, backups: { destination: state.backupDestination || null, agePublicKey: state.backupAgePublicKey || null } });
   });
-
-  // Update theme tokens & theme preset (§12.3, §12.10, WP-13.4)
   router.patch('/theme', async (c) => {
     const body = await c.req.json();
     if (body.preset !== undefined) {
-      state.selectedThemePreset = String(body.preset);
+      if (settingsService) settingsService.syncThemePresetToAppearanceV2(String(body.preset));
+      else state.selectedThemePreset = String(body.preset);
     }
-    if (body.lightTokens) {
-      state.theme.lightTokens = { ...state.theme.lightTokens, ...body.lightTokens };
-    }
-    if (body.darkTokens) {
-      state.theme.darkTokens = { ...state.theme.darkTokens, ...body.darkTokens };
-    }
-    const conformance = verifyThemeConformance(state.theme);
-    return c.json({ theme: state.theme, themePreset: state.selectedThemePreset || 'editorial-classic', conformance });
+    if (body.lightTokens) state.theme.lightTokens = { ...state.theme.lightTokens, ...body.lightTokens };
+    if (body.darkTokens) state.theme.darkTokens = { ...state.theme.darkTokens, ...body.darkTokens };
+    await persist('theme');
+    return c.json({ theme: state.theme, themePreset: state.selectedThemePreset || 'editorial-classic', appearanceV2: state.appearanceV2, conformance: verifyThemeConformance(state.theme) });
   });
 
-  // General settings patch endpoint (WP-13.4)
+  // General settings patch endpoint (WP-13.4, WP-18.13b V67/V80)
   router.patch('/', async (c) => {
     const body = await c.req.json();
     if (body.hosting) {
       if (body.hosting.preset !== undefined) state.hostingPreset = String(body.hosting.preset);
       if (body.hosting.publicAddress !== undefined) state.publicAddress = String(body.hosting.publicAddress);
+      await persist('hosting');
     }
-    if (body.notifications) {
-      if (body.notifications.channel !== undefined) state.notificationChannel = String(body.notifications.channel);
-      if (body.notifications.target !== undefined) state.notificationTarget = String(body.notifications.target);
+    if (body.notifications || body.notify_topic !== undefined) {
+      if (body.notifications?.channel !== undefined) state.notificationChannel = String(body.notifications.channel);
+      const t = body.notify_topic ?? body.notifications?.notify_topic ?? body.notifications?.target ?? body.notifications?.topic;
+      if (t !== undefined) state.notificationTarget = String(t);
+      await persist('notifications');
     }
     if (body.backups) {
-      if (body.backups.destination !== undefined) state.backupDestination = String(body.backups.destination);
+      const d = body.backups.destination ?? body.backups.destinationDir ?? body.backups.folder;
+      if (d !== undefined) state.backupDestination = String(d);
       if (body.backups.agePublicKey !== undefined) state.backupAgePublicKey = String(body.backups.agePublicKey);
+      await persist('backups');
     }
     if (body.themePreset !== undefined) {
-      state.selectedThemePreset = String(body.themePreset);
+      if (settingsService) settingsService.syncThemePresetToAppearanceV2(String(body.themePreset));
+      else state.selectedThemePreset = String(body.themePreset);
+      await persist('theme');
+    }
+    const ownerName = body.ownerDisplayName ?? body.site?.ownerDisplayName;
+    if (typeof ownerName === 'string') {
+      state.ownerDisplayName = ownerName.trim();
+      await persist('site');
     }
     return c.json({
       updated: true,
       hosting: { preset: state.hostingPreset, publicAddress: state.publicAddress },
-      notifications: { channel: state.notificationChannel, target: state.notificationTarget },
+      notifications: { channel: state.notificationChannel, target: state.notificationTarget, topic: state.notificationTarget },
+      notify_topic: state.notificationTarget,
       backups: { destination: state.backupDestination, agePublicKey: state.backupAgePublicKey },
       themePreset: state.selectedThemePreset,
+      site: { ownerDisplayName: state.ownerDisplayName || '' },
+      ownerDisplayName: state.ownerDisplayName || '',
       activeProvider: state.activeProvider ?? null,
     });
   });
 
-  // Configure answering provider (write-only API key; never returned on GET)
+  // Configure answering provider (WP-18.13b V68: real adapter check + AES-256-GCM encrypted at rest)
   router.put('/', async (c) => {
     const body = await c.req.json();
     const providerId = typeof body.provider === 'string' ? body.provider.trim() : '';
-    if (!providerId) {
-      return c.json({ error: 'Provider is required' }, 400);
-    }
-    const labels: Record<string, string> = {
-      local: 'Local only',
-      openai: 'OpenAI Compatible',
-      anthropic: 'Anthropic',
-      ollama: 'Ollama',
-    };
+    if (!providerId) return c.json({ ok: false, reason: 'unsupported_provider', error: 'Provider is required', message: 'Choose a provider before saving.' }, 400);
+    const labels: Record<string, string> = { local: 'Local only', openai: 'OpenAI Compatible', anthropic: 'Anthropic', ollama: 'Ollama' };
     const label = labels[providerId] ?? providerId;
-    const requiresKey = providerId === 'openai' || providerId === 'anthropic';
     const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
-    if (requiresKey && !apiKey) {
-      return c.json({ error: 'API key is required for external provider' }, 400);
-    }
     const model = typeof body.model === 'string' && body.model.trim() ? body.model.trim() : undefined;
-    state.activeProvider = {
-      id: providerId,
-      name: label,
-      label,
-      model,
-      enabled: providerId !== 'local',
-      configured: providerId !== 'local',
-      hasKey: Boolean(apiKey),
-    };
-    return c.json({
-      updated: true,
-      activeProvider: state.activeProvider,
-    });
+    const baseUrl = typeof body.baseUrl === 'string' && body.baseUrl.trim() ? body.baseUrl.trim() : undefined;
+    const testResult = await testProviderConnection({ providerId, apiKey, model, baseUrl, fetchFn: providerTestFetch });
+    if (!testResult.ok) {
+      return c.json({ ok: false, updated: false, reason: testResult.reason, error: testResult.message, message: testResult.message }, 400);
+    }
+    const nextProvider = { id: providerId, name: label, label, model, enabled: providerId !== 'local', configured: providerId !== 'local', hasKey: Boolean(apiKey) };
+    if (settingsService) await settingsService.saveProvider(nextProvider, apiKey || undefined);
+    else state.activeProvider = nextProvider;
+    return c.json({ ok: true, updated: true, activeProvider: state.activeProvider });
   });
 
   // Test notification channel (§13.9, §14, Fix 21)
@@ -632,9 +627,12 @@ export function createSettingsRoutes(
 
   router.patch('/dashboard', async (c) => {
     const body = await c.req.json().catch(() => ({}));
-    if (typeof body.checklistDismissed === 'boolean') state.dashboardChecklistDismissed = body.checklistDismissed;
+    if (typeof body.checklistDismissed === 'boolean') {
+      state.dashboardChecklistDismissed = body.checklistDismissed;
+      await persist('setup');
+    }
     return c.json({ ok: true, dashboardChecklistDismissed: Boolean(state.dashboardChecklistDismissed) });
   });
-  registerWp17SettingsRoutes(router, state);
+  registerWp17SettingsRoutes(router, state, settingsService, providerTestFetch);
   return router;
 }

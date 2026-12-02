@@ -401,7 +401,7 @@ items:
     expected_minutes: 60
     gate: none
     acceptance: "RuntimeSettingsState moved to Postgres with reversible migration seeded from env (V67); provider API keys encrypted at rest with real test adapter and plain reason codes (V68); CSRF token hydrated from GET /api/auth/session with one 403 retry and separated copy (V69); unified origin resolver for sitemap/RSS/robots/CORS (V79); owner display name setting with PUBLIC_OWNER_NAME fallback read by public header/About/Home h1 without markup change (V80); K75-K82 fail on e6ebd12 and pass on HEAD"
-    status: ready
+    status: done
 
   - id: WP-18.13c
     title: Design-system carry-over and check hardening (V55/V70 Choice, V65 Toast, V66 text-button, V72 z-ladder, V81, V82 I10-I12, harness fixes)

@@ -9,32 +9,13 @@ import { EDITOR_STRINGS } from '../../strings/admin/editor.js';
 import { mountTiptapEditor, type MountedTiptapController } from './tiptap-editor.js';
 import { initEditorMedia } from './editor-media.js';
 import { formatActionableError } from '../../strings/formatters.js';
+// Attaches X-CSRF-Token with automatic hydration + single retry on CSRF 403 (V69)
+import { apiRequest } from './api-request.js';
 
 type Visibility = 'draft' | 'unlisted' | 'public';
 
 function toApiVisibility(vis: Visibility): 'private' | 'unlisted' | 'public' {
   return vis === 'draft' ? 'private' : vis;
-}
-
-async function apiRequest<T = any>(url: string, options: RequestInit = {}): Promise<{ ok: boolean; status: number; data: T }> {
-  const headers = new Headers(options.headers || {});
-  try {
-    const csrf = sessionStorage.getItem('lp_csrf_token');
-    if (csrf) headers.set('X-CSRF-Token', csrf);
-  } catch {
-    // Ignore storage errors
-  }
-  if (!headers.has('Content-Type') && options.body && typeof options.body === 'string') {
-    headers.set('Content-Type', 'application/json');
-  }
-  const res = await fetch(url, { credentials: 'same-origin', ...options, headers });
-  let data: any = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
-  }
-  return { ok: res.ok, status: res.status, data };
 }
 
 function slugifyTitle(text: string): string {

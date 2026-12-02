@@ -22,13 +22,14 @@ export function formatTitleWithCount(
 
 export interface ActionableErrorInput {
   status?: number;
+  code?: string;
   message?: string;
   action?: string;
   fix?: string;
 }
 
 export function formatActionableError(input: ActionableErrorInput): string {
-  const { status, message, action, fix } = input;
+  const { status, code, message, action, fix } = input;
   if (!status || status === 0) {
     return fix
       ? `Could not reach the server. ${fix}`
@@ -38,6 +39,12 @@ export function formatActionableError(input: ActionableErrorInput): string {
     return 'Your session has expired. Sign in again to continue.';
   }
   if (status === 403) {
+    const isCsrf =
+      code === 'CSRF_INVALID' ||
+      (typeof message === 'string' && message.toLowerCase().includes('csrf'));
+    if (isCsrf) {
+      return 'Your security token expired. Refresh the page and try again.';
+    }
     return "You don't have permission to perform this action. Sign in as the site owner.";
   }
   if (status === 404) {

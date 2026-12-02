@@ -9,6 +9,8 @@ import {
   type ThemeScope,
 } from '@living-portfolio/ui-core';
 import type { RuntimeSettingsState } from './settings.js';
+import type { RuntimeSettingsService } from '../settings/runtime-settings-service.js';
+import { testProviderConnection, type ProviderTestFetch } from '../settings/provider-test-adapter.js';
 
 export type StaticPageSlug = 'about' | 'now' | 'uses' | 'home';
 const PAGE_TITLES: Record<StaticPageSlug, string> = {
@@ -46,13 +48,48 @@ function ensurePagesState(state: RuntimeSettingsState) {
 /**
  * Modular WP-17 settings routes (keeps apps/api/src/routes/settings.ts within its shrinking-only line cap).
  */
-export function registerWp17SettingsRoutes(router: Hono, state: RuntimeSettingsState): void {
+export function registerWp17SettingsRoutes(
+  router: Hono,
+  state: RuntimeSettingsState,
+  settingsService?: RuntimeSettingsService,
+  providerTestFetch?: ProviderTestFetch
+): void {
+  const persist = async (group: string) => {
+    if (settingsService) await settingsService.persistGroup(group);
+  };
+
+  // Owner display name / site identity (WP-18.13b, V80)
+  router.patch('/site', async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    if (typeof body.ownerDisplayName === 'string') {
+      state.ownerDisplayName = body.ownerDisplayName.trim();
+      await persist('site');
+    }
+    return c.json({
+      updated: true,
+      site: { ownerDisplayName: state.ownerDisplayName || '' },
+      ownerDisplayName: state.ownerDisplayName || '',
+    });
+  });
+
+  // Real provider connection test adapter (WP-18.13b, V68)
+  router.post('/providers/test', async (c) => {
+    const body = await c.req.json().catch(() => ({}));
+    const providerId = typeof body.providerId === 'string' ? body.providerId : (typeof body.provider === 'string' ? body.provider : '');
+    const apiKey = typeof body.apiKey === 'string' ? body.apiKey : '';
+    const model = typeof body.model === 'string' ? body.model : undefined;
+    const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl : undefined;
+    const result = await testProviderConnection({ providerId, apiKey, model, baseUrl, fetchFn: providerTestFetch });
+    return c.json(result, result.ok ? 200 : 400);
+  });
+
   // Visibility & crawler policy (WP-17.3, UX-42)
   router.patch('/visibility', async (c) => {
     const body = await c.req.json();
     if (typeof body.allowSearchIndexing === 'boolean') state.allowSearchIndexing = body.allowSearchIndexing;
     if (typeof body.blockAiCrawlers === 'boolean') state.blockAiCrawlers = body.blockAiCrawlers;
     if (typeof body.federationEnabled === 'boolean') state.federationEnabled = body.federationEnabled;
+    await persist('visibility');
     return c.json({
       updated: true,
       visibility: {
@@ -98,6 +135,8 @@ export function registerWp17SettingsRoutes(router: Hono, state: RuntimeSettingsS
     if (typeof body.statement === 'string') home.statement = body.statement.trim();
     const pages = ensurePagesState(state);
     pages.home.body_md = home.statement;
+    await persist('home');
+    await persist('pages');
     return c.json({ updated: true, home });
   });
 
@@ -122,7 +161,9 @@ export function registerWp17SettingsRoutes(router: Hono, state: RuntimeSettingsS
     prev.updatedAt = savedAt;
     if (slug === 'home') {
       ensureHomeState(state).statement = bodyMd.trim();
+      await persist('home');
     }
+    await persist('pages');
     return c.json({ updated: true, page: prev, revisionId: revId });
   });
 
@@ -159,12 +200,14 @@ export function registerWp17SettingsRoutes(router: Hono, state: RuntimeSettingsS
     const scopes = ensureAppearanceV2();
     scopes[scope] = check.pack;
     if (scope === 'admin') {
+      state.selectedThemePreset = check.pack.id;
       state.theme = {
         ...state.theme,
         lightTokens: { ...state.theme.lightTokens, '--accent': check.pack.accent.light },
         darkTokens: { ...state.theme.darkTokens, '--accent': check.pack.accent.dark },
       };
     }
+    await persist('theme');
     const adminAsset = resolveAdminThemeCssAsset(scopes.admin);
     return c.json({
       updated: true,
@@ -226,6 +269,7 @@ export function registerWp17SettingsRoutes(router: Hono, state: RuntimeSettingsS
       }
       st.quotaGb = Math.round(v);
     }
+    await persist('storage');
     return c.json({ updated: true, storage: st });
   });
 }

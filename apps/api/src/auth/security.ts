@@ -544,7 +544,8 @@ export class AuthManager {
         if (check.csrfFailed) {
           return c.json({
             error: 'Forbidden: missing or invalid CSRF token',
-            message: 'Your session expired. Reload the page and sign in again.',
+            code: 'CSRF_INVALID',
+            message: 'Your security token expired. Refresh the page and try again.',
           }, 403);
         }
         const accept = c.req.header('accept') || c.req.header('Accept') || '';

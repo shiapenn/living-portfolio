@@ -33,7 +33,9 @@ export const SETUP_SCRIPT_PART_1 = `
                 body: JSON.stringify({ channel: channel, target: target })
               });
             } else if (stepNum === 5) {
-              const destination = (document.getElementById('setup-backup-dest') || {}).value || 'local';
+              const dirEl = document.getElementById('setup-backup-dir');
+              const destEl = document.getElementById('setup-backup-dest');
+              const destination = (dirEl && dirEl.value && dirEl.value.trim()) || (destEl && destEl.value) || './data/backups';
               const agePublicKey = (document.getElementById('setup-age-key') || {}).value || '';
               await apiClient('/api/settings/backups', {
                 method: 'PATCH',
@@ -95,6 +97,8 @@ export const SETUP_SCRIPT_PART_1 = `
             }
             if (data.backups) {
               if (data.backups.destination) {
+                const dirInput = document.getElementById('setup-backup-dir');
+                if (dirInput) dirInput.value = data.backups.destination;
                 const destSelect = document.getElementById('setup-backup-dest');
                 if (destSelect) destSelect.value = data.backups.destination;
               }

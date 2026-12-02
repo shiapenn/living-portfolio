@@ -983,6 +983,16 @@ export class DualWritePortfolioRepository implements IPortfolioRepository {
       return false;
     }
   }
+
+  getRuntimeSettingsStore() {
+    return typeof (this.shadow as any).getRuntimeSettingsStore === 'function'
+      ? (this.shadow as any).getRuntimeSettingsStore()
+      : (this.primary as any).getRuntimeSettingsStore?.();
+  }
+  async dumpRuntimeSettingsRows() {
+    const store = this.getRuntimeSettingsStore();
+    return store ? store.dumpRawRows() : [];
+  }
 }
 
 function summarizeEntity(val: any): any {
