@@ -59,6 +59,21 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
   });
 
   test.afterAll(async () => {
+    try {
+      if (sharedPage && !sharedPage.isClosed()) {
+        await sharedPage.evaluate(async () => {
+          const csrf = sessionStorage.getItem('lp_csrf_token') || '';
+          await fetch('/api/settings/backups', {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+            body: JSON.stringify({ destination: 'local' }),
+          });
+        });
+      }
+    } catch {
+      // Best-effort restore for shared E2E server baseline determinism (tracked for WP-18.13c harness fixes)
+    }
     if (sharedPage) await sharedPage.close();
     if (sharedContext) await sharedContext.close();
   });
@@ -532,16 +547,16 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
     await page.unroute(/\/api\/entries/);
 
-    // 2. Forced 403: CSRF security check failure recovery message shown, success message suppressed
+    // 2. Forced 403: CSRF security check failure recovery message shown (V69/K78), success message suppressed
     await page.route(/\/api\/entries/, (route) =>
       route.fulfill({
         status: 403,
         contentType: 'application/json',
-        body: JSON.stringify({ error: 'CSRF token invalid or missing' }),
+        body: JSON.stringify({ error: 'CSRF token invalid or missing', code: 'CSRF_INVALID' }),
       })
     );
     await saveBtn.click();
-    await expect(statusLine).toContainText("You don't have permission to perform this action");
+    await expect(statusLine).toContainText('Your security token expired');
     await expect(statusLine).not.toContainText('Saved');
 
     await page.unroute(/\/api\/entries/);
