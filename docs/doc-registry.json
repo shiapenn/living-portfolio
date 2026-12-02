@@ -2353,5 +2353,13 @@
     "path": "docs/execution-reports/A198-wp-19-0-contract-invariants-baselines.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "A199",
+    "title": "WP-18.13p Docs-Only Plan Registration",
+    "class": "A",
+    "path": "docs/execution-reports/A199-wp-18-13p-plan-registration.md",
+    "status": "active",
+    "supersedes": null
   }
 ]
