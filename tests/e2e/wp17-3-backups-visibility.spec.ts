@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-17.3: Backups, Export & Visibility (/admin/settings/backups, /admin/settings/visibility)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('Backups shows honest availability, named archive export, and Visibility updates /robots.txt', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 

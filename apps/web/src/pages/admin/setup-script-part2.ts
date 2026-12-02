@@ -36,8 +36,8 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
               });
               const data = await res.json();
               if (res.ok) {
-                if (data.csrfToken) {
-                  sessionStorage.setItem('lp_csrf_token', data.csrfToken);
+                if (data.csrfToken && typeof window.setLpCsrfToken === 'function') {
+                  window.setLpCsrfToken(data.csrfToken);
                 }
                 const enrolBox = document.getElementById('totp-enrolment-container');
                 if (enrolBox) enrolBox.classList.add('lp-is-hidden');

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec §10.8, §13.5, 20261021-AI-01)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('1. Ask page displays query input and example question buttons', async ({ page }) => {
     await page.goto('/ask');
     await expect(page.locator('h1')).toContainText('Ask about my work');

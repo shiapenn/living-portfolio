@@ -321,4 +321,5 @@
 | `L067` | Public Frame Brief (Deliverable G — Docs Only) | `active` | [public-frame-brief.md](design/public-frame-brief.md) | — |
 | `L068` | Design Invariants & K-Check Mapping | `active` | [invariants-mapping.md](design/invariants-mapping.md) | — |
 | `L069` | ADR-026: Provider Secrets Encryption at Rest | `active` | [ADR-026-provider-secrets-encryption.md](adr/ADR-026-provider-secrets-encryption.md) | — |
+| `L070` | CSS Architecture Contract (V83) | `active` | [css-architecture.md](design/css-architecture.md) | — |
 

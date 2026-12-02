@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-17.7: Pages & Home settings (/admin/pages, /admin/settings/home)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('editing About creates an immutable revision; Home settings persist Featured/Recent counts and statement', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 

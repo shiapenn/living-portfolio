@@ -40,8 +40,33 @@ export function computeTotp(secretHex: string, timestampMs = Date.now()): string
   return (binary % 1_000_000).toString().padStart(6, '0');
 }
 
+/**
+ * V84: Navigation helper that waits for document readiness before any subsequent
+ * page.evaluate(), eliminating "Execution context was destroyed" races.
+ */
+export async function safeGoto(
+  page: Page,
+  url: string,
+  options?: { waitUntil?: 'load' | 'domcontentloaded' | 'networkidle' | 'commit'; timeout?: number }
+): Promise<void> {
+  await page.goto(url, { waitUntil: options?.waitUntil ?? 'domcontentloaded', timeout: options?.timeout ?? 15000 });
+  await page.waitForLoadState('load', { timeout: options?.timeout ?? 15000 }).catch(() => {});
+}
+
+/**
+ * V84: Reset runtime settings back to environment seed via the test-only isolation endpoint.
+ */
+export async function resetRuntimeSettings(baseURL = process.env.PW_BASE_URL || 'http://127.0.0.1:3100'): Promise<void> {
+  const res = await fetch(`${baseURL}/api/v1/__test__/reset-runtime-settings`, {
+    method: 'POST',
+  });
+  if (!res.ok) {
+    throw new Error(`resetRuntimeSettings failed (HTTP ${res.status}): ${await res.text().catch(() => '')}`);
+  }
+}
+
 export async function ensureAdminLoggedIn(page: Page) {
-  await page.goto('/admin');
+  await safeGoto(page, '/admin');
   if (page.url().includes('/admin/setup')) {
     await page.fill('#setup-username', TEST_USERNAME);
     await page.fill('#setup-password', TEST_PASSWORD);
@@ -53,7 +78,7 @@ export async function ensureAdminLoggedIn(page: Page) {
     await page.click('#btn-confirm-totp');
     await expect(page.locator('#setup-status')).toBeVisible();
     saveSharedTotp(TEST_TOTP_SECRET);
-    await page.goto('/admin/login');
+    await safeGoto(page, '/admin/login');
   }
   if (page.url().includes('/admin/login')) {
     const totpSecret = getSharedTotp() || TEST_TOTP_SECRET;

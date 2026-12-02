@@ -229,6 +229,7 @@ describe('Staging Safeguards & DEPLOYMENT_CLASS Handling (OSR-19, Gate G3, Spec 
             DEPLOYMENT_CLASS: 'production',
             DATABASE_URL: 'postgresql://postgres:pass@localhost:5432/portfolio',
             SESSION_SECRET: 'super-secret-random-key-at-least-16-bytes',
+            SECRETS_MASTER_KEY: 'super-secret-master-key-at-least-16-bytes',
             G4_SIGNOFF_PATH: tempG4Path,
           },
         });

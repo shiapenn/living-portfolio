@@ -164,6 +164,9 @@ jobs:
       - name: Run UI Contract & Size-Budget Guard Check (WP-15.6, D-CONTRACT-5)
         run: node scripts/verify-ui-guards
 
+      - name: Run V83 CSS Architecture Contract & I11 Literals Ratchets (WP-18.13c)
+        run: node scripts/verify-css-architecture && node scripts/verify-no-form-literals && node scripts/backlog-next --check
+
       - name: Run Design System Boundary, Namespace & Drift Guard (WP-16.M D-M1/D-M6)
         run: node scripts/verify-design-boundaries && node scripts/generate-registry --check
 
@@ -209,6 +212,20 @@ jobs:
     if: ${{ needs.detect-changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: living_portfolio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     strategy:
       fail-fast: false
       matrix:
@@ -254,7 +271,21 @@ jobs:
       - name: Run Playwright E2E Tests (shard ${{ matrix.shard }}/4)
         env:
           CENSUS_STATES: ${{ needs.detect-changes.outputs.census_states }}
+          PW_JSON_OUTPUT: test-results/playwright-report-shard-${{ matrix.shard }}.json
+          K88_DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/living_portfolio_test
         run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
+
+      - name: Check Playwright JSON Report for Flaky Tests in Touched Specs (V84 / K87)
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ] && [ -n "$HEAD_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            node scripts/check-playwright-flakes --report test-results/playwright-report-shard-${{ matrix.shard }}.json --base "$BASE_SHA" --head "$HEAD_SHA"
+          else
+            node scripts/check-playwright-flakes --report test-results/playwright-report-shard-${{ matrix.shard }}.json --all
+          fi
 
       - name: Upload Playwright Report & Traces on Failure
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1

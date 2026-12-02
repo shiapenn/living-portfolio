@@ -2,7 +2,7 @@ import { test, expect, type Page, type BrowserContext } from '@playwright/test';
 import { createServer } from 'node:http';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { saveSharedTotp } from './helpers.js';
+import { saveSharedTotp, resetRuntimeSettings } from './helpers.js';
 
 /**
  * RFC 6238 TOTP helper matching server implementation in apps/api/src/auth/security.ts
@@ -60,19 +60,9 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
 
   test.afterAll(async () => {
     try {
-      if (sharedPage && !sharedPage.isClosed()) {
-        await sharedPage.evaluate(async () => {
-          const csrf = sessionStorage.getItem('lp_csrf_token') || '';
-          await fetch('/api/settings/backups', {
-            method: 'PATCH',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-            body: JSON.stringify({ destination: 'local' }),
-          });
-        });
-      }
+      await resetRuntimeSettings();
     } catch {
-      // Best-effort restore for shared E2E server baseline determinism (tracked for WP-18.13c harness fixes)
+      // Best-effort reset if server was started externally without LP_TEST_ISOLATION=1
     }
     if (sharedPage) await sharedPage.close();
     if (sharedContext) await sharedContext.close();

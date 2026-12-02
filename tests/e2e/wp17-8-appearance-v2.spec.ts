@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-17.8: Appearance v2 (/admin/settings/appearance & /admin/theme)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('Selectable packs, live preview, AA contrast rejection, admin theme.<hash>.css, public scope persistence without restyle, and JSON import/export', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 

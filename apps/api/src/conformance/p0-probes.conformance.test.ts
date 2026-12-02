@@ -455,8 +455,10 @@ describe('AUD-2026-10-19 P0 Regression Probes (Bound to docs/audits/register.yml
       const origEnv = process.env.NODE_ENV;
       const origUrl = process.env.DATABASE_URL;
       const origMode = process.env.PORTFOLIO_DB_MODE;
+      const origMasterKey = process.env.SECRETS_MASTER_KEY;
       try {
         process.env.NODE_ENV = 'production';
+        process.env.SECRETS_MASTER_KEY = 'p1-probe-master-key-at-least-16-chars';
         delete process.env.DATABASE_URL;
         delete process.env.PORTFOLIO_DB_MODE;
         const prodApp = createApp();
@@ -467,6 +469,8 @@ describe('AUD-2026-10-19 P0 Regression Probes (Bound to docs/audits/register.yml
         else delete process.env.DATABASE_URL;
         if (origMode !== undefined) process.env.PORTFOLIO_DB_MODE = origMode;
         else delete process.env.PORTFOLIO_DB_MODE;
+        if (origMasterKey !== undefined) process.env.SECRETS_MASTER_KEY = origMasterKey;
+        else delete process.env.SECRETS_MASTER_KEY;
       }
     }
   );

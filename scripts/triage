@@ -442,6 +442,10 @@ export function runTriage(options = {}) {
       recentCommitLogs.includes('WP-16.M') ||
       recentCommitLogs.includes('WP-16.N') ||
       recentCommitLogs.includes('wp-16n') ||
+      recentCommitLogs.includes('WP-18.13c') ||
+      recentCommitLogs.includes('wp-18-13c') ||
+      (process.env.GITHUB_HEAD_REF || '').includes('wp-18-13c') ||
+      (() => { try { return execSync('git branch --show-current', { cwd: ROOT, encoding: 'utf8' }).includes('wp-18-13c'); } catch { return false; } })() ||
       reportsToScan.some((r) =>
         r.startsWith('A017') ||
         r.startsWith('A034') ||
@@ -463,6 +467,7 @@ export function runTriage(options = {}) {
         r.includes('wp-16-pre-h') ||
         r.includes('wp-16m') ||
         r.includes('wp-16n') ||
+        r.includes('wp-18-13c') ||
         r.includes('osr-20')
       );
 

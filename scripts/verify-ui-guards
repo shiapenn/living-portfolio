@@ -117,6 +117,18 @@ export function evaluateUiGuards({ rootDir = DEFAULT_ROOT, allowlist } = {}) {
       }
     }
 
+    // 3b. [RAW-CSRF] (WP-18.13c V86 / K84): ban direct lp_csrf_token access outside canonical hydrated helpers
+    const CSRF_HELPER_ALLOWLIST = new Set([
+      'apps/web/src/lib/admin-api-client.ts',
+      'apps/web/src/client/admin/api-request.ts',
+    ]);
+    if (!CSRF_HELPER_ALLOWLIST.has(relPath) && /\blp_csrf_token\b/.test(content)) {
+      const hits = (content.match(/\blp_csrf_token\b/g) || []).length;
+      errors.push(
+        `[RAW-CSRF] ${relPath}: found ${hits} direct lp_csrf_token reference(s) outside hydrated CSRF helpers (apps/web/src/lib/admin-api-client.ts, apps/web/src/client/admin/api-request.ts).`
+      );
+    }
+
     // 4. Cross-page module imports (D-UI-6 / D-CONTRACT-3)
     const callerGroup = getPageGroup(relPath);
     if (callerGroup) {

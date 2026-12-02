@@ -1,6 +1,6 @@
 import { pluralize } from '@living-portfolio/ui-core/plural';
 import { mountTiptapEditor } from './tiptap-editor.js';
-import { hydrateCsrfToken } from './api-request.js';
+import { fetchWithCsrf } from './api-request.js';
 
 function initImportFileUpload(): void {
   const fileInput = document.getElementById('import-files-input') as HTMLInputElement | null;
@@ -59,30 +59,11 @@ function initImportFileUpload(): void {
     try {
       const fd = new FormData();
       for (let i = 0; i < files.length; i++) fd.append('files', files[i]);
-      let csrf =
-        sessionStorage.getItem('lp_csrf_token') ||
-        (document.cookie.match(/(?:^|;\s*)lp_csrf=([^;]+)/) || [])[1] ||
-        '';
-      if (!csrf) csrf = await hydrateCsrfToken();
-      let res = await window.fetch('/api/import/files', {
+      const res = await fetchWithCsrf('/api/import/files', {
         method: 'POST',
-        credentials: 'same-origin',
-        headers: csrf ? { 'X-CSRF-Token': decodeURIComponent(csrf) } : {},
         body: fd,
       });
-      let data = await res.json().catch(() => ({}));
-      if (res.status === 403 && (data.code === 'CSRF_INVALID' || String(data.error || '').toLowerCase().includes('csrf'))) {
-        const fresh = await hydrateCsrfToken();
-        if (fresh) {
-          res = await window.fetch('/api/import/files', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'X-CSRF-Token': fresh },
-            body: fd,
-          });
-          data = await res.json().catch(() => ({}));
-        }
-      }
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setFileErrors([{ filename: files[0]?.name || 'Upload', error: data.error || `File import failed (HTTP ${res.status}).` }]);
         if (fileStatusEl) fileStatusEl.textContent = 'Upload failed';

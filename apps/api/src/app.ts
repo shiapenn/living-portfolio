@@ -14,6 +14,7 @@ import {
 import { BudgetGovernor, MockModelProvider, OpenAICompatibleProvider, resolveConfiguredProviders, AnswerCache, type ModelProvider } from '@living-portfolio/ai';
 import { DEFAULT_STRATA_THEME, buildOpenApiDocument, resolveSiteOrigin, normalizeOrigin, type NotificationChannel } from '@living-portfolio/core';
 import { RuntimeSettingsService } from './settings/runtime-settings-service.js';
+import { assertSecretsMasterKeyInProduction, isProductionSecretsEnv } from './settings/secrets.js';
 import type { ProviderTestFetch } from './settings/provider-test-adapter.js';
 import { AuthManager, createAuthRoutes } from './auth/security.js';
 import { MetricsCollector } from './observability/metrics.js';
@@ -57,6 +58,8 @@ export function createApp(
 ) {
   const app = new Hono();
   const cfg = options?.config ?? loadConfig();
+  // V85: Production boot fails fast without SECRETS_MASTER_KEY (ADR-026)
+  assertSecretsMasterKeyInProduction(cfg.SECRETS_MASTER_KEY);
   const defaultDbKind =
     process.env.NODE_ENV === 'test'
       ? 'in-memory'
@@ -143,6 +146,19 @@ export function createApp(
     await settingsService.ensureHydrated();
     await next();
   });
+
+  // V84: Test-only runtime settings reset & seed-check endpoints (strictly guarded by test env; never active in production)
+  if (process.env.LP_TEST_ISOLATION === '1' && !isProductionSecretsEnv() && cfg.DEPLOYMENT_CLASS !== 'production') {
+    app.post('/api/v1/__test__/reset-runtime-settings', async (c) => {
+      await settingsService.resetToSeed(auth.isConfigured());
+      return c.json({ ok: true, reset: true });
+    });
+    app.get('/api/v1/__test__/seed-diff', async (c) => {
+      await settingsService.ensureHydrated();
+      const diffs = settingsService.diffFromSeed(auth.isConfigured());
+      return c.json({ matchesSeed: diffs.length === 0, diffs });
+    });
+  }
 
   // Global middleware: logging, security headers + CSP (S5), origin-restricted CORS (S5), and observability metrics (§13.5, §13.9, OSR-21)
   app.use('*', logger());

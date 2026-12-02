@@ -59,6 +59,7 @@ export interface RuntimeSettingsState {
     enabled: boolean;
     configured: boolean;
     hasKey: boolean;
+    status?: 'Connected' | 'Key invalid' | 'Not set up';
   };
   calibration?: {
     suggestion_thresholds: boolean;
@@ -115,6 +116,10 @@ export function createSettingsRoutes(
 
   // Get current settings
   router.get('/', (c) => {
+    // V85: Re-verify encrypted provider key so key rotation yields "Key invalid" without 500
+    if (settingsService) {
+      settingsService.resolveProviderApiKey();
+    }
     const tier1Warning =
       state.tier1_floor < 0.82
         ? `Warning: Tier 1 floor (${state.tier1_floor}) is set below the shipped default (0.82). Unverified advisory answers may be served without owner review.`

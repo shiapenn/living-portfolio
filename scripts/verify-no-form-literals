@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/**
+ * I11 Ratchet: No Literals Injected as Form Values or Data in Page/Pattern Modules
+ * (`scripts/verify-no-form-literals`, WP-18.13c)
+ *
+ * Scans `apps/web/src/pages/`, `apps/web/src/settings/`, and `apps/web/src/patterns/`
+ * for hardcoded literal values injected into form inputs, textareas, or data fallbacks.
+ * Compares total count against `docs/design/i11-literals-baseline.json` (ratchet: count may only decrease).
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const DEFAULT_ROOT = resolve(import.meta.dirname, '..');
+
+function walkTs(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...walkTs(full));
+    } else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) {
+      out.push(full);
+    }
+  }
+  return out.sort();
+}
+
+export function evaluateFormLiterals({ rootDir = DEFAULT_ROOT, baseline } = {}) {
+  const dirs = [
+    join(rootDir, 'apps/web/src/pages'),
+    join(rootDir, 'apps/web/src/settings'),
+    join(rootDir, 'apps/web/src/patterns'),
+  ];
+  const files = dirs.flatMap(walkTs);
+  const offenders = [];
+
+  for (const fullPath of files) {
+    const relPath = relative(rootDir, fullPath).replace(/\\/g, '/');
+    const content = readFileSync(fullPath, 'utf8');
+    const lines = content.split('\n');
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue;
+
+      // 1. <input ... value="literal"> on text-like inputs (excluding radio, checkbox, hidden, submit, button)
+      if (/<input\b/i.test(line) && !/type\s*=\s*["'](?:radio|checkbox|hidden|submit|button)["']/i.test(line)) {
+        const valMatch = line.match(/\bvalue\s*=\s*["']([^"'$]+)["']/);
+        if (valMatch && valMatch[1].trim().length > 0) {
+          offenders.push({
+            file: relPath,
+            line: i + 1,
+            kind: 'input-value-literal',
+            snippet: trimmed.slice(0, 110),
+          });
+        }
+      }
+
+      // 2. Hardcoded fallback string literals injected as form/page data (e.g. || 'Within 24 hours', || 'http://...')
+      const fallbackMatch = line.match(
+        /(?:\|\||\?\?)\s*['"]((?:https?:\/\/|Within\s+\d+|Independent\s+builder|\/var\/|\/tmp\/|\/data\/|[A-Z][a-z]+\s+[a-z]+\s+[a-z]+)[^'"]*)['"]/
+      );
+      if (fallbackMatch) {
+        offenders.push({
+          file: relPath,
+          line: i + 1,
+          kind: 'fallback-data-literal',
+          snippet: trimmed.slice(0, 110),
+        });
+      }
+
+      // 3. Direct DOM .value = 'literal' assignment (non-empty static string) in client scripts
+      const domValMatch = line.match(/\.value\s*=\s*['"]([^'"]+)['"]/);
+      if (domValMatch && domValMatch[1].trim().length > 0 && !/^(?:true|false|0|1|local|none|auto|light|dark|system|admin|public)$/i.test(domValMatch[1].trim())) {
+        offenders.push({
+          file: relPath,
+          line: i + 1,
+          kind: 'dom-value-literal',
+          snippet: trimmed.slice(0, 110),
+        });
+      }
+    }
+  }
+
+  const baselinePath = join(rootDir, 'docs/design/i11-literals-baseline.json');
+  const loadedBaseline = baseline ?? (existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : null);
+  const errors = [];
+  if (!loadedBaseline) {
+    errors.push('Missing docs/design/i11-literals-baseline.json.');
+  } else if (offenders.length > (loadedBaseline.count ?? 0)) {
+    errors.push(
+      `[I11] Form/data literal count ${offenders.length} exceeds baseline ${loadedBaseline.count} (+${offenders.length - loadedBaseline.count} regression).`
+    );
+  }
+
+  return {
+    ok: errors.length === 0,
+    filesScanned: files.length,
+    count: offenders.length,
+    offenders,
+    errors,
+    baseline: loadedBaseline,
+  };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const update = process.argv.includes('--update-baseline');
+  const verbose = process.argv.includes('--verbose');
+  const rootIdx = process.argv.indexOf('--root');
+  const rootDir = rootIdx !== -1 && process.argv[rootIdx + 1] ? resolve(process.argv[rootIdx + 1]) : DEFAULT_ROOT;
+
+  if (update) {
+    const res = evaluateFormLiterals({ rootDir, baseline: { count: 999999 } });
+    const obj = {
+      $schema: 'living-portfolio.i11-literals-baseline.v1',
+      updated: new Date().toISOString().slice(0, 10),
+      note: 'I11 ratchet baseline: hardcoded form values / data literals in page/settings/pattern modules; count may only decrease.',
+      count: res.count,
+      firstTenOffenders: res.offenders.slice(0, 10),
+    };
+    writeFileSync(join(rootDir, 'docs/design/i11-literals-baseline.json'), JSON.stringify(obj, null, 2) + '\n', 'utf8');
+    console.log(`✓ Updated docs/design/i11-literals-baseline.json: ${res.count} offender(s) across ${res.filesScanned} files.`);
+    for (const o of res.offenders.slice(0, 10)) {
+      console.log(`  - ${o.file}:${o.line} [${o.kind}] ${o.snippet}`);
+    }
+    process.exit(0);
+  }
+
+  const res = evaluateFormLiterals({ rootDir });
+  console.log(`=== I11 Form/Data Literals Ratchet (${res.filesScanned} files scanned) ===`);
+  console.log(`  Count: ${res.count} (baseline <= ${res.baseline?.count ?? 0})`);
+  if (verbose || !res.ok) {
+    for (const o of res.offenders.slice(0, 10)) {
+      console.log(`  - ${o.file}:${o.line} [${o.kind}] ${o.snippet}`);
+    }
+  }
+  if (!res.ok) {
+    console.error('\n✗ I11 Ratchet FAILED:');
+    for (const e of res.errors) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+  console.log('✓ I11 Form/Data Literals Ratchet PASSED.');
+}

@@ -35,8 +35,7 @@ export function renderStaticPage(
         <h2>Verified credentials</h2>
         <p>A badge appears only when it can be proved: signed commits checked against GitHub, or ownership of this domain.</p>
         <p class="neutral-empty-note"><em>Nothing has been verified yet.</em></p>
-      </div>`,
-      { ownerDisplayName }
+      </div>`
     );
   }
   if (page === 'uses') {

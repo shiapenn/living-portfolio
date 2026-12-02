@@ -52,6 +52,12 @@ export const ADMIN_API_CLIENT_SCRIPT = `
           return res;
         }
         window.apiClient = apiClient;
+        window.setLpCsrfToken = function(token) {
+          try { if (token) sessionStorage.setItem('lp_csrf_token', token); } catch (_) {}
+        };
+        window.clearLpCsrfToken = function() {
+          try { sessionStorage.removeItem('lp_csrf_token'); } catch (_) {}
+        };
         window.formatAdminApiError = function(status, message, code) {
           if (!status) {
             return 'Network error connecting to server.';
@@ -72,6 +78,8 @@ export const ADMIN_API_CLIENT_SCRIPT = `
           return message || ('Request failed (HTTP ' + status + ').');
         };
 `;
+
+export const CSRF_CLEAR_SCRIPT = "sessionStorage.removeItem('lp_csrf_token');";
 
 export interface AdminSettingsState {
   automatedAnsweringEnabled?: boolean;

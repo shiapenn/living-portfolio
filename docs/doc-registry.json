@@ -2377,5 +2377,13 @@
     "path": "docs/execution-reports/A200-wp-18-13b-api-foundations.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L070",
+    "title": "CSS Architecture Contract (V83)",
+    "class": "L",
+    "path": "docs/design/css-architecture.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

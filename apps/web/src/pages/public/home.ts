@@ -103,5 +103,5 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
     </section>
   `;
 
-  return renderLayout('Home', '/', content, { ownerDisplayName });
+  return renderLayout('Home', '/', content);
 }

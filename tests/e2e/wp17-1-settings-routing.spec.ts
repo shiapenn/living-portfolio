@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe.serial('WP-17.1: Settings templates & Routing (/admin/settings/answering, /admin/routing)', () => {
+  test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
   test('renders Explain block, zero jargon, consequence warning + restore, reply time, and pause confirm updating /admin/status', async ({ page }) => {
     await ensureAdminLoggedIn(page);
 

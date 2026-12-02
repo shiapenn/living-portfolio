@@ -246,14 +246,11 @@ export function renderAppearanceV2Script(adminPack: ThemePackV2, publicPack: The
     }
     return Promise.resolve();
   }
-  function getCsrf() {
-    var m = document.cookie.match(/(?:^|;\\s*)lp_csrf=([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : (sessionStorage.getItem('lp_csrf_token') || '');
-  }
   async function savePack(scope, payload, targetEl, successLabel) {
-    var res = await fetch('/api/settings/appearance-v2', {
+    var req = window.apiClient || fetch;
+    var res = await req('/api/settings/appearance-v2', {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ scope: scope, pack: payload }),
     });
     var data = await res.json().catch(function () { return {}; });

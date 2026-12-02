@@ -1,0 +1,397 @@
+#!/usr/bin/env node
+/**
+ * V83 CSS Architecture Contract Ratchet (`scripts/verify-css-architecture`)
+ *
+ * Enforces docs/design/css-architecture.md rules (a)–(f):
+ *  (a) layer-order-and-wrapping: layer order declared once in packages/ui-core/src/layers.css,
+ *      and every other CSS file wraps its rules inside `@layer <name> { ... }`.
+ *  (b) no-bare-element-outside-base: no bare element selectors (standalone or descendant)
+ *      outside the `reset` or `base` layers.
+ *  (c) component-ownership: a component CSS file may style only its own classes or documented
+ *      `[data-slot]` hooks, never another component's classes.
+ *  (d) specificity-and-important: selector specificity <= (0,2,0) (no #id, <= 2 class/attr/pseudo-class)
+ *      and no `!important` (allowlist <= 10 with reasons).
+ *  (e) no-baked-is-state: no `.is-*` / `.lp-is-*` state classes where a native/ARIA equivalent exists.
+ *  (f) no-literal-z-index: no literal numeric `z-index` (must use `var(--z-*)`, `0`, or `auto`).
+ *
+ * Ratchet mode: compares per-rule counts against `docs/design/css-baseline.json`.
+ * Counts may only stay equal or decrease; any increase fails CI.
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const DEFAULT_ROOT = resolve(import.meta.dirname, '..');
+const LAYERS_ENTRY = 'packages/ui-core/src/layers.css';
+
+const COMPONENT_OWN_PREFIXES = {
+  'action-bar': ['.lp-action-bar', '.lp-actions'],
+  choice: ['.lp-choice'],
+  credential: ['.lp-cred', '.lp-credential'],
+  feedback: ['.lp-notice', '.lp-status', '.lp-toast', '.lp-feedback', '.lp-empty-state', '.lp-banner', '.lp-inline-feedback'],
+  'form-section': ['.lp-form-section', '.lp-fieldset', '.lp-section'],
+  item: ['.lp-item'],
+  overlay: ['.lp-dialog', '.lp-drawer', '.lp-popover', '.lp-menu', '.lp-overlay', '.lp-modal', '.lp-scrim'],
+  'page-header': ['.lp-page-header', '.lp-back-link'],
+  'tabs-stepper': ['.lp-tabs', '.lp-tab', '.lp-stepper', '.lp-step'],
+  media: ['.pub-media', '.lp-media', '.pub-video', '.pub-figure'],
+  shell: ['.pub-', '.site-', '.nav-', '.skip-link', '.as-of-banner', '.unofficial-fork-slot'],
+};
+
+const BAKED_STATE_RE = /\.(?:lp-)?is-(?:selected|active|checked|open|expanded|disabled|invalid|busy|hidden|current|pressed|focused)\b/g;
+
+const HTML_TAGS = new Set([
+  'a', 'abbr', 'address', 'article', 'aside', 'audio', 'b', 'blockquote', 'body', 'br', 'button',
+  'canvas', 'caption', 'cite', 'code', 'col', 'colgroup', 'data', 'datalist', 'dd', 'del', 'details',
+  'dfn', 'dialog', 'div', 'dl', 'dt', 'em', 'fieldset', 'figcaption', 'figure', 'footer', 'form',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'header', 'hgroup', 'hr', 'html', 'i', 'iframe', 'img',
+  'input', 'ins', 'kbd', 'label', 'legend', 'li', 'main', 'mark', 'menu', 'meter', 'nav', 'ol',
+  'optgroup', 'option', 'output', 'p', 'picture', 'pre', 'progress', 'q', 's', 'samp', 'section',
+  'select', 'small', 'span', 'strong', 'sub', 'summary', 'sup', 'svg', 'table', 'tbody', 'td',
+  'textarea', 'tfoot', 'th', 'thead', 'time', 'tr', 'u', 'ul', 'var', 'video',
+]);
+
+function walkCssFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'dist' || entry.name === 'node_modules') continue;
+      out.push(...walkCssFiles(full));
+    } else if (entry.name.endsWith('.css')) {
+      out.push(full);
+    }
+  }
+  return out.sort();
+}
+
+function stripComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+}
+
+function parseBlocks(css) {
+  const clean = stripComments(css);
+  const rules = [];
+  const layerDeclarations = [];
+  const stack = [];
+  let buf = '';
+  let line = 1;
+  let bufStartLine = 1;
+
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (ch === '\n') line++;
+
+    if (ch === ';' && stack.every((s) => s.type !== 'rule')) {
+      const stmt = buf.trim();
+      if (/^@layer\s+[^{;]+$/.test(stmt)) {
+        layerDeclarations.push({ stmt, line: bufStartLine });
+      }
+      buf = '';
+      bufStartLine = line;
+      continue;
+    }
+
+    if (ch === '{') {
+      const header = buf.trim();
+      const parentLayer = [...stack].reverse().find((s) => s.type === 'layer')?.name || null;
+      const inKeyframes = stack.some((s) => s.type === 'keyframes');
+      if (/^@layer\b/.test(header)) {
+        const m = header.match(/^@layer\s+([a-zA-Z0-9_-]+)/);
+        stack.push({ type: 'layer', name: m ? m[1] : 'anonymous', line: bufStartLine });
+      } else if (/^@keyframes\b|^-webkit-keyframes\b/.test(header)) {
+        stack.push({ type: 'keyframes', header, line: bufStartLine });
+      } else if (/^@(media|supports|container|scope|starting-style)\b/.test(header)) {
+        stack.push({ type: 'at-rule', header, line: bufStartLine });
+      } else if (!inKeyframes) {
+        stack.push({ type: 'rule', selector: header, layer: parentLayer, line: bufStartLine, body: '' });
+      } else {
+        stack.push({ type: 'keyframe-stop', header, line: bufStartLine });
+      }
+      buf = '';
+      bufStartLine = line;
+      continue;
+    }
+
+    if (ch === '}') {
+      const top = stack.pop();
+      if (top && top.type === 'rule') {
+        top.body = buf;
+        rules.push(top);
+      }
+      buf = '';
+      bufStartLine = line;
+      continue;
+    }
+
+    if (buf === '' && /\s/.test(ch)) {
+      bufStartLine = line;
+      continue;
+    }
+    buf += ch;
+  }
+
+  return { rules, layerDeclarations };
+}
+
+function splitSelectors(selectorList) {
+  const parts = [];
+  let cur = '';
+  let depth = 0;
+  for (let i = 0; i < selectorList.length; i++) {
+    const ch = selectorList[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+function computeSpecificity(selector) {
+  // Remove :where(...) completely (0 specificity)
+  let s = selector.replace(/:where\([^()]*\)/g, '');
+  // Remove pseudo-elements ::before, ::after, etc.
+  s = s.replace(/::[a-zA-Z0-9_-]+(?:\([^()]*\))?/g, '');
+  // Unwrap :is(...), :not(...), :has(...) by taking highest-weight branch
+  s = s.replace(/:(?:is|not|has)\(([^()]*)\)/g, (_, inner) => {
+    const branches = splitSelectors(inner);
+    let best = '';
+    let bestScore = -1;
+    for (const b of branches) {
+      const ids = (b.match(/#[a-zA-Z_-][a-zA-Z0-9_-]*/g) || []).length;
+      const cls =
+        (b.match(/\.[a-zA-Z_-][a-zA-Z0-9_-]*/g) || []).length +
+        (b.match(/\[[^\]]+\]/g) || []).length +
+        (b.match(/:[a-zA-Z-]+(?:\([^()]*\))?/g) || []).length;
+      const score = ids * 100 + cls;
+      if (score > bestScore) {
+        bestScore = score;
+        best = b;
+      }
+    }
+    return best;
+  });
+
+  const ids = (s.match(/#[a-zA-Z_-][a-zA-Z0-9_-]*/g) || []).length;
+  const classes = (s.match(/\.[a-zA-Z_-][a-zA-Z0-9_-]*/g) || []).length;
+  const attrs = (s.match(/\[[^\]]+\]/g) || []).length;
+  const pseudos = (s.match(/:[a-zA-Z-]+(?:\([^()]*\))?/g) || []).length;
+  return { a: ids, b: classes + attrs + pseudos };
+}
+
+function hasBareElementSelector(selector) {
+  // Strip functional pseudos like :has(...), :not(...), :is(...), :where(...)
+  const stripped = selector
+    .replace(/::[a-zA-Z0-9_-]+(?:\([^()]*\))?/g, '')
+    .replace(/:(?:where|is|not|has|nth-child|nth-of-type)\([^()]*\)/g, '');
+  // Split by combinators
+  const compounds = stripped.split(/[\s>+~]+/).filter(Boolean);
+  for (const comp of compounds) {
+    // Extract tag name at start of compound selector
+    const m = comp.match(/^([a-zA-Z][a-zA-Z0-9]*)/);
+    if (!m) continue;
+    const tag = m[1].toLowerCase();
+    if (!HTML_TAGS.has(tag)) continue;
+    // Check if the compound has NO class or id (attribute like input[type=checkbox] still targets bare element)
+    if (!comp.includes('.') && !comp.includes('#')) {
+      return tag;
+    }
+  }
+  return null;
+}
+
+export function evaluateCssArchitecture({ rootDir = DEFAULT_ROOT, baseline } = {}) {
+  const packagesDir = join(rootDir, 'packages');
+  const cssFiles = walkCssFiles(packagesDir);
+
+  const violations = {
+    'layer-order-and-wrapping': [],
+    'no-bare-element-outside-base': [],
+    'component-ownership': [],
+    'specificity-and-important': [],
+    'no-baked-is-state': [],
+    'no-literal-z-index': [],
+  };
+
+  for (const fullPath of cssFiles) {
+    const relPath = relative(rootDir, fullPath).replace(/\\/g, '/');
+    const content = readFileSync(fullPath, 'utf8');
+    const { rules, layerDeclarations } = parseBlocks(content);
+
+    // (a) layer-order-and-wrapping
+    if (relPath !== LAYERS_ENTRY) {
+      for (const decl of layerDeclarations) {
+        violations['layer-order-and-wrapping'].push({
+          file: relPath,
+          line: decl.line,
+          detail: `Duplicate @layer order declaration outside ${LAYERS_ENTRY}: ${decl.stmt}`,
+        });
+      }
+      const unwrapped = rules.filter((r) => !r.layer);
+      if (unwrapped.length > 0) {
+        violations['layer-order-and-wrapping'].push({
+          file: relPath,
+          line: unwrapped[0].line,
+          detail: `${unwrapped.length} rule(s) outside @layer block`,
+        });
+      }
+    }
+
+    const compMatch = relPath.match(/^packages\/ui-(?:admin|public)\/src\/components\/([^/]+)\//);
+    const compName = compMatch ? compMatch[1] : null;
+    const ownPrefixes = compName ? COMPONENT_OWN_PREFIXES[compName] || [`.lp-${compName}`, `.pub-${compName}`] : null;
+
+    for (const rule of rules) {
+      const selectors = splitSelectors(rule.selector);
+      const isBaseOrResetOrTokens =
+        rule.layer === 'reset' ||
+        rule.layer === 'base' ||
+        rule.layer === 'tokens' ||
+        relPath.startsWith('packages/design-tokens/') ||
+        relPath.includes('/base/');
+
+      for (const sel of selectors) {
+        // (b) no-bare-element-outside-base
+        if (!isBaseOrResetOrTokens) {
+          const bareTag = hasBareElementSelector(sel);
+          if (bareTag) {
+            violations['no-bare-element-outside-base'].push({
+              file: relPath,
+              line: rule.line,
+              detail: `Bare element "${bareTag}" in selector "${sel}"`,
+            });
+          }
+        }
+
+        // (c) component-ownership
+        if (compName && ownPrefixes) {
+          const classMatches = sel.match(/\.[a-zA-Z_-][a-zA-Z0-9_-]*/g) || [];
+          for (const cls of classMatches) {
+            // Skip state helpers handled by rule (e)
+            if (/^\.(?:lp-)?is-/.test(cls)) continue;
+            const isOwn = ownPrefixes.some((p) => cls === p || cls.startsWith(`${p}-`) || cls.startsWith(`${p}__`) || cls.startsWith(p));
+            if (!isOwn) {
+              violations['component-ownership'].push({
+                file: relPath,
+                line: rule.line,
+                detail: `Component "${compName}" styles foreign class "${cls}" in "${sel}"`,
+              });
+            }
+          }
+        }
+
+        // (d) specificity <= (0,2,0)
+        const spec = computeSpecificity(sel);
+        if (spec.a > 0 || spec.b > 2) {
+          violations['specificity-and-important'].push({
+            file: relPath,
+            line: rule.line,
+            detail: `Specificity (${spec.a},${spec.b},x) exceeds (0,2,0): "${sel}"`,
+          });
+        }
+
+        // (e) no-baked-is-state
+        const bakedMatches = sel.match(BAKED_STATE_RE) || [];
+        for (const bm of bakedMatches) {
+          violations['no-baked-is-state'].push({
+            file: relPath,
+            line: rule.line,
+            detail: `Baked state class "${bm}" in "${sel}"`,
+          });
+        }
+      }
+
+      // (d) no !important
+      const importantMatches = rule.body.match(/!important\b/gi) || [];
+      if (importantMatches.length > 0) {
+        violations['specificity-and-important'].push({
+          file: relPath,
+          line: rule.line,
+          detail: `${importantMatches.length} !important declaration(s) in "${rule.selector}"`,
+        });
+      }
+
+      // (f) no literal z-index
+      const zMatches = [...rule.body.matchAll(/\bz-index\s*:\s*([^;}\n]+)/gi)];
+      for (const zm of zMatches) {
+        const val = zm[1].trim().replace(/\s*!important$/i, '').trim();
+        if (val !== '0' && val !== 'auto' && !/^var\(--(?:lp-(?:core-)?)?z-/.test(val)) {
+          violations['no-literal-z-index'].push({
+            file: relPath,
+            line: rule.line,
+            detail: `Literal z-index: ${val} in "${rule.selector}"`,
+          });
+        }
+      }
+    }
+  }
+
+  const counts = Object.fromEntries(Object.entries(violations).map(([k, v]) => [k, v.length]));
+  const baselinePath = join(rootDir, 'docs/design/css-baseline.json');
+  const loadedBaseline = baseline ?? (existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : null);
+
+  const errors = [];
+  if (loadedBaseline) {
+    if (Array.isArray(loadedBaseline.importantAllowlist) && loadedBaseline.importantAllowlist.length > 10) {
+      errors.push(`importantAllowlist exceeds cap of 10 (${loadedBaseline.importantAllowlist.length}).`);
+    }
+    for (const [rule, count] of Object.entries(counts)) {
+      const maxAllowed = loadedBaseline.rules?.[rule] ?? 0;
+      if (count > maxAllowed) {
+        errors.push(`[V83:${rule}] count ${count} exceeds baseline ${maxAllowed} (+${count - maxAllowed} regression).`);
+      }
+    }
+  } else {
+    errors.push('Missing docs/design/css-baseline.json.');
+  }
+
+  return { ok: errors.length === 0, filesScanned: cssFiles.length, counts, violations, errors, baseline: loadedBaseline };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const update = process.argv.includes('--update-baseline');
+  const verbose = process.argv.includes('--verbose');
+  const rootIdx = process.argv.indexOf('--root');
+  const rootDir = rootIdx !== -1 && process.argv[rootIdx + 1] ? resolve(process.argv[rootIdx + 1]) : DEFAULT_ROOT;
+
+  if (update) {
+    const res = evaluateCssArchitecture({ rootDir, baseline: { rules: {}, importantAllowlist: [] } });
+    const baselineObj = {
+      $schema: 'living-portfolio.css-architecture-baseline.v1',
+      updated: new Date().toISOString().slice(0, 10),
+      note: 'V83 ratchet baseline: per-rule counts may only decrease or stay equal; planting any new violation fails CI.',
+      importantAllowlist: [],
+      rules: res.counts,
+    };
+    writeFileSync(join(rootDir, 'docs/design/css-baseline.json'), JSON.stringify(baselineObj, null, 2) + '\n', 'utf8');
+    console.log(`✓ Updated docs/design/css-baseline.json (${res.filesScanned} CSS files scanned):`);
+    console.log(JSON.stringify(res.counts, null, 2));
+    process.exit(0);
+  }
+
+  const res = evaluateCssArchitecture({ rootDir });
+  console.log(`=== V83 CSS Architecture Contract (${res.filesScanned} CSS files scanned) ===`);
+  for (const [rule, count] of Object.entries(res.counts)) {
+    const base = res.baseline?.rules?.[rule] ?? 0;
+    const mark = count <= base ? '✓' : '✗';
+    console.log(`  ${mark} ${rule}: ${count} (baseline <= ${base})`);
+    if (verbose && res.violations[rule].length > 0) {
+      for (const v of res.violations[rule].slice(0, 10)) {
+        console.log(`      - ${v.file}:${v.line} ${v.detail}`);
+      }
+    }
+  }
+  if (!res.ok) {
+    console.error('\n✗ V83 CSS Architecture Contract FAILED:');
+    for (const e of res.errors) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+  console.log('\n✓ V83 CSS Architecture Contract PASSED.');
+}

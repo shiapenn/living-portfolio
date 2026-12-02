@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import { resolveSiteOrigin } from '@living-portfolio/core';
+import { runWithPublicSettings } from '../lib/owner-name.js';
 import {
   renderHomePage,
   renderWorkOrWritingPage,
@@ -18,7 +19,6 @@ import {
 export interface PublicRoutesDeps {
   client: WebDataClient;
   siteName: string;
-  primarySiteOrigin: string;
   getSettings?: () => Promise<Record<string, unknown>> | Record<string, unknown>;
 }
 
@@ -45,6 +45,12 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
       requestUrl: reqUrl,
     });
   };
+  // V86: Populate request-scoped public settings so renderLayout resolves owner display name on EVERY public route
+  app.use('*', async (_c, next) => {
+    const settings = await loadSettings();
+    return runWithPublicSettings(settings, () => next());
+  });
+
   // Public visitor booking & escalation status routes
   app.get('/book', (c) => c.html(renderBookPage(c.req.query('q'), c.req.query('facets'))));
   app.get('/ask/status/:token', async (c) => c.html(await renderAskStatusPage(client, c.req.param('token'))));
@@ -131,6 +137,9 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     return c.html(await renderHomePage(client, await loadSettings()));
   });
 
-  // 404 Not Found handler
-  app.notFound((c) => c.html(renderNotFoundPage('Page not found', c.req.path), 404));
+  // 404 Not Found handler (V86: also runs inside public settings scope so header brand matches setting)
+  app.notFound(async (c) => {
+    const settings = await loadSettings();
+    return runWithPublicSettings(settings, () => c.html(renderNotFoundPage('Page not found', c.req.path), 404));
+  });
 }
