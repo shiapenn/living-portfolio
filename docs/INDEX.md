@@ -206,6 +206,7 @@
 | `A198` | WP-19.0 Contract-as-Data, Single Renderer, Invariants I1-I6 & Pixel Baselines | `active` | [A198-wp-19-0-contract-invariants-baselines.md](execution-reports/A198-wp-19-0-contract-invariants-baselines.md) | — |
 | `A199` | WP-18.13p Docs-Only Plan Registration | `active` | [A199-wp-18-13p-plan-registration.md](execution-reports/A199-wp-18-13p-plan-registration.md) | — |
 | `A200` | WP-18.13b API/Data Foundations (V67–V69, V79, V80) | `active` | [A200-wp-18-13b-api-foundations.md](execution-reports/A200-wp-18-13b-api-foundations.md) | — |
+| `A201` | WP-18.13c Hygiene and Ratchets (V83–V87, V89; K83–K89, I10–I11) | `active` | [A201-wp-18-13c-hygiene-and-ratchets.md](execution-reports/A201-wp-18-13c-hygiene-and-ratchets.md) | — |
 
 ## Handover Snapshots (Class H)
 
