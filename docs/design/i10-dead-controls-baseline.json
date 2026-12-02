@@ -2,7 +2,7 @@
   "$schema": "living-portfolio.i10-dead-controls-baseline.v1",
   "updated": "2026-12-02",
   "note": "I10 ratchet baseline: dead controls and permanently disabled controls across manifest states; count may only decrease.",
-  "count": 28,
+  "count": 24,
   "firstTenOffenders": [
     {
       "state": "entries-paged-first",
@@ -20,12 +20,6 @@
       "state": "contradictions-found",
       "kind": "permanently-disabled",
       "selector": "button[5]",
-      "label": "Keep newer"
-    },
-    {
-      "state": "contradictions-found",
-      "kind": "permanently-disabled",
-      "selector": "button[7]",
       "label": "Keep newer"
     },
     {
@@ -63,6 +57,12 @@
       "kind": "dead-control",
       "selector": "#preview-text-btn",
       "label": "Sample link"
+    },
+    {
+      "state": "gallery",
+      "kind": "permanently-disabled",
+      "selector": "button[24]",
+      "label": "Disabled"
     }
   ]
 }

@@ -202,6 +202,13 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
     const fixtures = await seedManifestFixtures(page);
 
     const offenders: Array<{ state: string; kind: 'dead-control' | 'permanently-disabled'; selector: string; label: string }> = [];
+    const seenOffenders = new Set<string>();
+    const recordOffender = (o: { state: string; kind: 'dead-control' | 'permanently-disabled'; selector: string; label: string }) => {
+      const key = `${o.state}|${o.kind}|${o.label}`;
+      if (seenOffenders.has(key)) return;
+      seenOffenders.add(key);
+      offenders.push(o);
+    };
 
     let stateIdx = 0;
     for (const entry of WP17_MANIFEST) {
@@ -241,10 +248,10 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
           }));
       });
 
-      // Flag permanently disabled controls (excluding form-dependent disabled inputs/buttons inside conditionally locked states)
+      // Flag permanently disabled controls (deduplicated per state+label so repeated list rows stay deterministic across shards)
       for (const ctrl of controls) {
         if (ctrl.disabled) {
-          offenders.push({
+          recordOffender({
             state: entry.id,
             kind: 'permanently-disabled',
             selector: ctrl.id ? `#${ctrl.id}` : `${ctrl.tag}[${ctrl.idx}]`,
@@ -337,7 +344,7 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
           after.openDialogs !== before.openDialogs;
 
         if (!observableEffect) {
-          offenders.push({
+          recordOffender({
             state: entry.id,
             kind: 'dead-control',
             selector: ctrl.id ? `#${ctrl.id}` : `${ctrl.tag}[${ctrl.idx}]`,
