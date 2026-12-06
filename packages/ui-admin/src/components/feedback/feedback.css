@@ -498,10 +498,12 @@
 
 .lp-toast-region {
   position: fixed;
-  top: var(--lp-space-proximity-4);
+  top: calc(var(--lp-size-bar-top-height) + var(--lp-space-proximity-2));
   left: 50%;
   transform: translateX(-50%);
   width: min(var(--lp-size-toast-max-w), calc(100vw - 2 * var(--lp-space-proximity-3)));
+  max-width: calc(100vw - 2 * var(--lp-space-proximity-3));
+  box-sizing: border-box;
   z-index: var(--lp-z-toast);
   display: flex;
   flex-direction: column;
@@ -520,6 +522,9 @@
 }
 
 .lp-toast {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   pointer-events: auto;
   display: flex;
   align-items: center;

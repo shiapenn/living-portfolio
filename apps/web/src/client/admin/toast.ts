@@ -166,18 +166,22 @@ export function showToast(options: ShowToastOptions): { dismiss: () => void; ele
     actionsEl.appendChild(actionBtn);
   }
 
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.setAttribute('data-c', 'Button');
-  closeBtn.className = `${textBtnClass} lp-toast-dismiss`;
-  closeBtn.setAttribute('aria-label', 'Dismiss notification');
-  const closeSpan = document.createElement('span');
-  closeSpan.textContent = 'Dismiss';
-  closeBtn.appendChild(closeSpan);
-  closeBtn.addEventListener('click', () => dismissToast(entry));
-  actionsEl.appendChild(closeBtn);
+  if (persistent) {
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('data-c', 'Button');
+    closeBtn.className = `${textBtnClass} lp-toast-dismiss`;
+    closeBtn.setAttribute('aria-label', 'Dismiss notification');
+    const closeSpan = document.createElement('span');
+    closeSpan.textContent = 'Dismiss';
+    closeBtn.appendChild(closeSpan);
+    closeBtn.addEventListener('click', () => dismissToast(entry));
+    actionsEl.appendChild(closeBtn);
+  }
 
-  el.appendChild(actionsEl);
+  if (actionsEl.childElementCount > 0) {
+    el.appendChild(actionsEl);
+  }
   region.appendChild(el);
   activeToasts.push(entry);
 

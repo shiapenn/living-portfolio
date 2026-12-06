@@ -235,13 +235,36 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
               }
             }
 
-            // I6: Content census — no forbidden generic verbs on visible buttons
+            // I6: Content census — no forbidden generic verbs on visible buttons, no HTTP \d{3} or raw codes in visible copy
             const forbSet = new Set(forbidden.map((v) => v.toLowerCase()));
             for (const btn of Array.from(root.querySelectorAll<HTMLElement>('button[data-c="Button"], a[data-c="Button"]'))) {
               if (!isVis(btn)) continue;
               const txt = (btn.textContent ?? '').trim().toLowerCase();
               if (forbSet.has(txt)) {
                 issues.push(`[I6] ${sid}@${width}: forbidden button verb "${btn.textContent?.trim()}"`);
+              }
+            }
+            const rawHttpRe = /\bHTTP\s+\d{3}\b/i;
+            const rawCodeRe = /\b(?:ERR_[A-Z0-9_]+|CSRF_INVALID|FILE_TOO_LARGE|STORAGE_QUOTA_EXCEEDED|PROVIDER_[A-Z0-9_]+)\b/;
+            for (const feedbackEl of Array.from(document.querySelectorAll<HTMLElement>('[data-c="toast"], [data-c="Notice"], .lp-field-error, .lp-status-line'))) {
+              if (!isVis(feedbackEl)) continue;
+              const txt = (feedbackEl.textContent ?? '').trim();
+              if (rawHttpRe.test(txt) || rawCodeRe.test(txt)) {
+                issues.push(`[I6] ${sid}@${width}: raw HTTP/error code in feedback "${txt.slice(0, 80)}"`);
+              }
+            }
+
+            // I7b (V97): Containment invariant — every visible fixed/absolute element inside [0, viewport width]
+            for (const el of Array.from(document.querySelectorAll<HTMLElement>('*'))) {
+              const cs = getComputedStyle(el);
+              if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+              if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+              if (el.classList.contains('lp-sr-only') || el.classList.contains('sr-only') || el.classList.contains('pub-skip-link')) continue;
+              const r = el.getBoundingClientRect();
+              if (r.width <= 1 || r.height <= 1) continue;
+              if (r.left < -1 || r.right > width + 1) {
+                const desc = el.id ? `#${el.id}` : el.className ? `.${String(el.className).trim().split(/\s+/)[0]}` : el.tagName.toLowerCase();
+                issues.push(`[I7b] ${sid}@${width}: ${cs.position} ${desc} rect=[${Math.round(r.left)}, ${Math.round(r.right)}] outside [0, ${width}]`);
               }
             }
 

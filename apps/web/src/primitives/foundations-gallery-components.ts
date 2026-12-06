@@ -25,7 +25,7 @@ export function renderFoundationsComponentsSection(
       ${renderButton({ id: 'gal-btn-hover', label: 'Primary Hover', variant: 'primary', className: 'is-hover' })}
       ${renderButton({ id: 'gal-btn-focus', label: 'Primary Focus', variant: 'primary', className: 'is-focus-visible' })}
       ${renderButton({ id: 'gal-btn-active', label: 'Primary Active', variant: 'primary', className: 'is-active' })}
-      ${renderButton({ id: 'gal-btn-loading', label: 'Saving…', variant: 'primary', loading: true, disabledReason: 'Save in progress' })}
+      ${renderButton({ id: 'gal-btn-loading', label: 'Save', variant: 'primary', loading: true, disabledReason: 'Save in progress' })}
       <div id="gal-disabled-tooltip-wrap" class="lp-tooltip-wrap is-tooltip-open" tabindex="0" aria-describedby="gal-disabled-tooltip">
         ${renderButton({ id: 'gal-btn-disabled', label: 'Publish', variant: 'primary', disabled: true, disabledReason: 'Run privacy scan before publishing' })}
         <span id="gal-disabled-tooltip" role="tooltip" class="lp-tooltip-bubble">Run privacy scan before publishing</span>

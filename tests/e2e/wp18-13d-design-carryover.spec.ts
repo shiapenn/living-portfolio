@@ -166,18 +166,21 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     await expect(page.locator('[data-c="toast"][data-tone="danger"]')).toHaveAttribute('role', 'alert');
     await expect(page.locator('[data-c="toast"][data-tone="danger"]')).toHaveAttribute('aria-live', 'assertive');
 
-    // Mobile (< 1024): top-centre, offset 16px, width <= min(360, 320 - 2*12 = 296)
+    // Mobile (< 1024): top-centre below app bar (app-bar height + S2), width <= min(360, 320 - 2*S3 = 288)
     await page.setViewportSize({ width: 320, height: 640 });
     const mobileGeom = await page.locator('#lp-toast-region').evaluate((el) => {
       const r = el.getBoundingClientRect();
+      const bar = document.querySelector<HTMLElement>('.lp-admin-header');
+      const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 48;
       return {
         topGap: Math.round(r.top),
+        expectedTop: barH + 8,
         leftGap: Math.round(r.left),
         rightGap: Math.round(window.innerWidth - r.right),
         width: Math.round(r.width),
       };
     });
-    expect(Math.abs(mobileGeom.topGap - 24)).toBeLessThanOrEqual(2);
+    expect(Math.abs(mobileGeom.topGap - mobileGeom.expectedTop)).toBeLessThanOrEqual(2);
     expect(Math.abs(mobileGeom.leftGap - mobileGeom.rightGap)).toBeLessThanOrEqual(2);
     expect(mobileGeom.width).toBeLessThanOrEqual(288);
 

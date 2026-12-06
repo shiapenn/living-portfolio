@@ -33,6 +33,13 @@ export type ManifestStateAction =
   | 'storage-delete-confirm'
   | 'storage-error-in-use';
 
+export interface ManifestPrecondition {
+  selector: string;
+  description: string;
+  /** Optional selector that this element must stack above (z-index / paint order). */
+  aboveSelector?: string;
+}
+
 export interface ManifestEntry {
   id: string;
   route: string;
@@ -55,6 +62,8 @@ export interface ManifestEntry {
   markerSelector?: string;
   /** Optional additional DOM markers for merged states (e.g. public-entry-media). */
   extraMarkers?: string[];
+  /** V91: State preconditions verified by navigateToManifestEntry before capture or audit. */
+  preconditions?: ManifestPrecondition[];
   /** Whether this state captures an open modal dialog (viewport-sized full-scrim capture, V12/K52). */
   isDialog?: boolean;
 }
@@ -671,11 +680,15 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor (drawer + launcher open)',
-    assertion: 'Launcher panel sits above editor drawer on z-ladder (V72/K95)',
-    checkIds: ['K95'],
+    assertion: 'Launcher panel sits above editor drawer on z-ladder (V72/K95/V91)',
+    checkIds: ['K95', 'K104'],
     action: 'editor-drawer-launcher',
     fixtureKey: 'entryId',
     markerSelector: '#lp-launcher-panel:not([hidden])',
+    preconditions: [
+      { selector: '#ref-entries-drawer:not([hidden])', description: 'Editor entries drawer must be open and visible' },
+      { selector: '#lp-launcher-panel:not([hidden])', description: 'Launcher panel must be open and above the editor drawer', aboveSelector: '#ref-entries-drawer' },
+    ],
   },
   {
     id: 'toast-undo',
@@ -1203,10 +1216,13 @@ export async function navigateToManifestEntry(
     if (await settingsBtn.isVisible()) await settingsBtn.click();
     await page.locator('#ref-settings-view:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'editor-drawer-launcher') {
-    const drawerBtn = page.locator('#ref-btn-entries, #btn-editor-entries-drawer').first();
-    if (await drawerBtn.isVisible()) await drawerBtn.click();
+    const drawerBtn = page.locator('#ref-sidebar-toggle').first();
+    await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await drawerBtn.click();
+    await page.locator('#ref-entries-drawer:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
     const launcherBtn = page.locator('#lp-launcher-btn');
-    if (await launcherBtn.isVisible()) await launcherBtn.click();
+    await launcherBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await launcherBtn.click();
     await page.locator('#lp-launcher-panel:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'toast-undo') {
     await page.evaluate(() => {
@@ -1237,7 +1253,7 @@ export async function navigateToManifestEntry(
     await page.evaluate(() => {
       (window as any).clearAllToasts?.();
       (window as any).showToast?.({
-        message: 'Could not save changes (HTTP 500). Try again.',
+        message: 'Could not save entry. Try again.',
         tone: 'danger',
       });
     });
@@ -1250,6 +1266,40 @@ export async function navigateToManifestEntry(
   if (entry.extraMarkers) {
     for (const sel of entry.extraMarkers) {
       await page.locator(sel).first().waitFor({ state: 'attached', timeout: 5000 });
+    }
+  }
+  // V91: Enforce manifest state preconditions
+  if (entry.preconditions && entry.preconditions.length > 0) {
+    for (const pre of entry.preconditions) {
+      const check = await page.evaluate(
+        ({ selector, aboveSelector }) => {
+          const el = document.querySelector<HTMLElement>(selector);
+          if (!el) return { ok: false, reason: `missing selector ${selector}` };
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const vis = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && r.width > 0 && r.height > 0;
+          if (!vis) return { ok: false, reason: `selector ${selector} is not visible (rect=${Math.round(r.width)}x${Math.round(r.height)})` };
+          if (aboveSelector) {
+            const below = document.querySelector<HTMLElement>(aboveSelector);
+            if (!below) return { ok: false, reason: `missing aboveSelector ${aboveSelector}` };
+            const br = below.getBoundingClientRect();
+            const bcs = getComputedStyle(below);
+            if (br.width <= 0 || br.height <= 0 || bcs.display === 'none') {
+              return { ok: false, reason: `belowSelector ${aboveSelector} is not visible` };
+            }
+            const zEl = Number(cs.zIndex) || 0;
+            const zBelow = Number(bcs.zIndex) || 0;
+            if (!(zEl > zBelow)) {
+              return { ok: false, reason: `z-index(${selector})=${zEl} is not above z-index(${aboveSelector})=${zBelow}` };
+            }
+          }
+          return { ok: true, reason: '' };
+        },
+        { selector: pre.selector, aboveSelector: pre.aboveSelector }
+      );
+      if (!check.ok) {
+        throw new Error(`[V91 Precondition failed] ${entry.id}: ${pre.description} — ${check.reason}`);
+      }
     }
   }
   // V30: Wait for any visible <video> with a real src to decode and paint its first frame

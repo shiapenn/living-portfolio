@@ -73,9 +73,9 @@ export const ADMIN_API_CLIENT_SCRIPT = `
             return "You don't have permission to perform this action. Sign in as the site owner.";
           }
           if (status >= 500) {
-            return 'Server error (HTTP ' + status + '). Please try again.';
+            return 'Server error. Please try again.';
           }
-          return message || ('Request failed (HTTP ' + status + ').');
+          return message || 'Request failed. Please try again.';
         };
 `;
 

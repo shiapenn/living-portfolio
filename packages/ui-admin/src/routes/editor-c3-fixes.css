@@ -62,6 +62,6 @@
     max-height: calc(100vh - var(--lp-size-control-xs));
     overflow-y: auto;
     border-radius: var(--lp-radius-overlay) var(--lp-radius-overlay) 0 0;
-    z-index: var(--lp-z-overlay);
+    z-index: var(--lp-z-popover);
   }
 }
