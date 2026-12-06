@@ -71,7 +71,8 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
       expect(workRes.status).toBe(200);
 
       const timelineRes = await app.fetch(new Request('http://localhost/timeline'));
-      expect(timelineRes.status).toBe(200);
+      expect(timelineRes.status).toBe(301);
+      expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
       const adminLoginRes = await app.fetch(new Request('http://localhost/admin/login'));
       expect(adminLoginRes.status).toBe(200);
@@ -106,9 +107,10 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
       const entryHtml = await entryRes.text();
       expect(entryHtml).toContain('Advisory Locks, Revisited: Dropping Redis for Postgres 15');
 
-      // Timeline route
+      // Timeline route redirects (301) to /?timeline=1 (V61)
       const timelineRes = await webApp.fetch(new Request('http://localhost/timeline'));
-      expect(timelineRes.status).toBe(200);
+      expect(timelineRes.status).toBe(301);
+      expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
       // RSS feed
       const rssRes = await webApp.fetch(new Request('http://localhost/rss.xml'));

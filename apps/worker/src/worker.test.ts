@@ -155,9 +155,9 @@ describe('PortfolioWorker Pipeline (§8, §13.7, §13.9, §15)', () => {
     expect(publishResult.bundleSummary).toBeDefined();
 
     const summary = publishResult.bundleSummary!;
-    expect(summary.pagesCount).toBeGreaterThanOrEqual(13); // 11 base pages + 2 public entry detail pages
+    expect(summary.pagesCount).toBeGreaterThanOrEqual(11); // 9 base pages (retired /timeline & /ask) + 2 public entry detail pages
     expect(summary.keywordIndexEntries).toBe(2); // exactly 2 public entries
-    expect(summary.filesCount).toBeGreaterThanOrEqual(16);
+    expect(summary.filesCount).toBeGreaterThanOrEqual(14);
 
     // 5. Verify real files on disk
     // 5a. Home page
@@ -172,12 +172,9 @@ describe('PortfolioWorker Pipeline (§8, §13.7, §13.9, §15)', () => {
     const writingIndexHtml = await fs.readFile(path.join(tmpDir, 'writing/index.html'), 'utf8');
     expect(writingIndexHtml).toContain('Principles of Resilience');
 
-    // 5c. Core static views
-    const timelineHtml = await fs.readFile(path.join(tmpDir, 'timeline/index.html'), 'utf8');
-    expect(timelineHtml).toContain('Timeline');
-
-    const askHtml = await fs.readFile(path.join(tmpDir, 'ask/index.html'), 'utf8');
-    expect(askHtml).toContain('Ask');
+    // 5c. Core static views (V61: retired /timeline and /ask are no longer emitted as standalone pages)
+    await expect(fs.access(path.join(tmpDir, 'timeline/index.html'))).rejects.toThrow();
+    await expect(fs.access(path.join(tmpDir, 'ask/index.html'))).rejects.toThrow();
 
     const aboutHtml = await fs.readFile(path.join(tmpDir, 'about/index.html'), 'utf8');
     expect(aboutHtml).toContain('About');

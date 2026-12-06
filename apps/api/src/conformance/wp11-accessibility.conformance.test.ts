@@ -164,7 +164,7 @@ Use Redis distributed locks when you already run Redis at scale, but always pair
 
     it('renders strata timeline bands as semantic <a> navigation links instead of buttons', async () => {
       const { html } = await renderStrataTimelineSection(repo as any);
-      expect(html).toContain('<a href="/timeline?as_of=');
+      expect(html).toContain('<a href="/?as_of=');
       expect(html).toContain('class="strata-band"');
       expect(html).not.toMatch(/<button[^>]*class="strata-band"[^>]*onclick="window\.location\.href/);
     });

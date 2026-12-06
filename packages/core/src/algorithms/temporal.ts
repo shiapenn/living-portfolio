@@ -88,3 +88,40 @@ export function isTemporallyValid(
     decayWeight: 1.0,
   };
 }
+
+/**
+ * Resolves the latest revision of an entry that was valid as of query date t_q (UX-44).
+ * Ensures entries revised after t_q still appear at their historical revision rather than
+ * being dropped when currentRevision.written_at > t_q.
+ */
+export function resolveRevisionAsOf<T extends TemporalEntity>(
+  revisions: readonly T[],
+  t_q: Date | string
+): { revision: T; decayWeight: number } | null {
+  const validCandidates: { revision: T; decayWeight: number; sortTime: number; writtenTime: number }[] = [];
+
+  for (const rev of revisions) {
+    const check = isTemporallyValid(rev, t_q);
+    if (!check.valid) continue;
+    const sortTime = new Date(rev.valid_from || rev.written_at || 0).getTime();
+    const writtenTime = new Date(rev.written_at || rev.valid_from || 0).getTime();
+    validCandidates.push({
+      revision: rev,
+      decayWeight: check.decayWeight,
+      sortTime: Number.isFinite(sortTime) ? sortTime : 0,
+      writtenTime: Number.isFinite(writtenTime) ? writtenTime : 0,
+    });
+  }
+
+  if (validCandidates.length === 0) return null;
+
+  validCandidates.sort((a, b) => {
+    if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+    return b.writtenTime - a.writtenTime;
+  });
+
+  return {
+    revision: validCandidates[0].revision,
+    decayWeight: validCandidates[0].decayWeight,
+  };
+}

@@ -27,8 +27,6 @@ import {
   renderHomePage,
   renderWorkOrWritingPage,
   renderEntryDetailPage,
-  renderTimelinePage,
-  renderAskPage,
   renderStaticPage,
   renderBookPage,
   renderBuildPage,
@@ -535,12 +533,6 @@ export class PortfolioWorker {
 
     const writingHtml = await renderWorkOrWritingPage(this.repo as any, 'writing');
     await writeStaticFile('writing/index.html', writingHtml);
-
-    const timelineHtml = await renderTimelinePage(this.repo as any);
-    await writeStaticFile('timeline/index.html', timelineHtml);
-
-    const askHtml = await renderAskPage();
-    await writeStaticFile('ask/index.html', askHtml);
 
     const aboutHtml = renderStaticPage('about');
     await writeStaticFile('about/index.html', aboutHtml);

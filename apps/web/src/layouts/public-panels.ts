@@ -1,4 +1,6 @@
 import { escapeHtml } from '../lib/html.js';
+import type { AskEntryContext, PublicFrameContext } from '../lib/public-frame-context.js';
+import { renderVerticalStrataRailHtml } from '../components/strata-timeline.js';
 
 const ICON_CLOCK =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
@@ -9,71 +11,88 @@ const ICON_ASK =
 const ICON_MENU =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
 
-const ICON_CLOSE =
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-
 const ICON_RSS =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>';
 
-export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_CLOSE, ICON_RSS };
+export { ICON_CLOCK, ICON_ASK, ICON_MENU, ICON_RSS };
 
 export function extractEntryScopeSlug(activePath: string): string | null {
   const m = /^\/(?:work|writing|build)\/([^/?#]+)/.exec(activePath);
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-export function renderTimeRailPanelHtml(): string {
-  const todayIso = new Date().toISOString().slice(0, 10);
-  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" class="pub-side-panel pub-time-rail" aria-label="Time rail" hidden></aside>
-  <template id="pub-time-rail-tpl">
-    <div class="pub-side-panel-header">
+export function renderTimeRailPanelHtml(
+  frameCtx?: PublicFrameContext,
+  activePath: string = '/'
+): string {
+  const currentPath = frameCtx?.currentPath || activePath || '/';
+  const bodyHtml = renderVerticalStrataRailHtml(frameCtx?.strataTimelineData, currentPath);
+  return `<aside id="pub-time-rail" data-c="Panel" data-panel="timeline" data-open="false" class="pub-side-panel pub-time-rail" aria-label="Time rail">
+    <div class="pub-side-panel-top">
+      <button type="button" id="pub-timeline-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle time rail" aria-expanded="false" aria-controls="pub-time-rail-content" title="Time rail">${ICON_CLOCK}</button>
       <h2 class="pub-side-panel-title">Time rail</h2>
-      <button type="button" class="pub-icon-btn" data-panel-close="timeline" aria-label="Close time rail" title="Close time rail">${ICON_CLOSE}</button>
     </div>
-    <div class="pub-side-panel-body pub-stack-md">
-      <p class="pub-muted pub-m-0">View this portfolio as of a specific date. Defaults to today (Now).</p>
-      <form id="pub-time-rail-form" action="/timeline" method="get" class="pub-stack-sm">
-        <label for="pub-as-of-input" class="pub-panel-label">As of date</label>
-        <input id="pub-as-of-input" name="as_of" type="date" class="pub-input" value="${escapeHtml(todayIso)}" />
-        <div class="pub-row">
-          <button type="submit" class="btn btn-primary">Apply date</button>
-          <a id="pub-return-now" href="/" class="btn">Return to now</a>
-        </div>
-      </form>
-      <div class="pub-stack-sm">
-        <a href="/timeline" class="pub-panel-link">Open full timeline &amp; strata list view</a>
-      </div>
+    <div id="pub-time-rail-content" class="pub-side-panel-body pub-stack-md" hidden>
+      ${bodyHtml}
     </div>
-  </template>`;
+  </aside>`;
 }
 
-export function renderAskPanelHtml(activePath: string): string {
-  const scopeSlug = extractEntryScopeSlug(activePath);
-  const scopeLabel = scopeSlug ? 'About this entry' : 'About everything';
+export function renderAskPanelHtml(
+  activePath: string,
+  frameCtx?: PublicFrameContext,
+  askEntryContext?: AskEntryContext
+): string {
+  const effectiveEntry = askEntryContext ?? frameCtx?.askEntryContext;
+  const scopeSlug = effectiveEntry?.slug ?? extractEntryScopeSlug(activePath);
   const scopeAttr = scopeSlug ? ` data-scope-slug="${escapeHtml(scopeSlug)}"` : '';
-  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr} hidden></aside>
-  <template id="pub-ask-panel-tpl">
-    <div class="pub-side-panel-header">
+  const asOfRaw = frameCtx?.asOfParam;
+  const whenText = asOfRaw ? `As of ${asOfRaw.slice(0, 10)}` : 'As of today';
+
+  const whereHtml = effectiveEntry
+    ? `<a href="${escapeHtml(effectiveEntry.href)}" id="pub-ask-where-link">${escapeHtml(effectiveEntry.title)}</a>`
+    : 'About everything';
+
+  const facets = effectiveEntry?.facets ?? [];
+  const whatHtml =
+    facets.length > 0
+      ? `<div class="pub-ask-context-row pub-ask-what" data-ask-slot="what">
+        <span class="pub-ask-meta-label">What</span>
+        <div class="pub-row">
+          ${facets.map((f) => `<span class="chip"><strong>${escapeHtml(f.key)}:</strong> ${escapeHtml(f.value)}</span>`).join('\n          ')}
+        </div>
+      </div>`
+      : '';
+
+  return `<aside id="pub-ask-panel" data-c="Panel" data-panel="ask" data-open="false" class="pub-side-panel pub-ask-panel" aria-label="Conversation panel"${scopeAttr}>
+    <div class="pub-side-panel-top">
       <h2 class="pub-side-panel-title">Ask</h2>
-      <button type="button" class="pub-icon-btn" data-panel-close="ask" aria-label="Close conversation panel" title="Close conversation panel">${ICON_CLOSE}</button>
+      <button type="button" id="pub-ask-trigger" class="pub-icon-btn pub-panel-toggle" aria-label="Toggle conversation panel" aria-expanded="false" aria-controls="pub-ask-panel-content" title="Ask">${ICON_ASK}</button>
     </div>
-    <div class="pub-side-panel-body pub-stack-md">
-      <div class="pub-row">
-        <span class="chip" id="pub-ask-scope-badge">${escapeHtml(scopeLabel)}</span>
-        <span class="pub-muted" id="pub-ask-date-badge">As of today</span>
+    <div id="pub-ask-panel-content" class="pub-side-panel-body pub-stack-md" hidden>
+      <div class="pub-ask-context pub-stack-sm">
+        <div class="pub-ask-context-row pub-ask-when" data-ask-slot="when">
+          <span class="pub-ask-meta-label">When</span>
+          <span id="pub-ask-date-badge">${escapeHtml(whenText)}</span>
+        </div>
+        <div class="pub-ask-context-row pub-ask-where" data-ask-slot="where">
+          <span class="pub-ask-meta-label">Where</span>
+          <span id="pub-ask-scope-badge">${whereHtml}</span>
+        </div>
+        ${whatHtml}
       </div>
-      <p class="pub-muted pub-m-0">Answers come from published entries and cite them.</p>
-      <form id="pub-ask-panel-form" action="/ask" method="get" class="pub-stack-sm">
+      <form id="pub-ask-panel-form" action="/" method="get" class="pub-stack-sm">
+        <input type="hidden" name="ask" value="1" />
         <label for="pub-ask-panel-q" class="pub-panel-label">Your question</label>
-        <input id="pub-ask-panel-q" name="q" type="text" class="pub-input" placeholder="Ask about this work..." required />
+        <textarea id="pub-ask-panel-q" name="q" class="pub-textarea pub-textarea-compact" placeholder="Ask about this work..." required></textarea>
         <button type="submit" class="btn btn-primary" id="pub-ask-panel-submit">Ask</button>
       </form>
-      <div id="pub-ask-panel-live" aria-live="polite" class="pub-stack-sm"></div>
-      <div class="pub-stack-sm">
-        <a href="/ask${scopeSlug ? `?scope=${encodeURIComponent(scopeSlug)}` : ''}" class="pub-panel-link">Open full Ask page</a>
+      <div id="pub-ask-panel-live" class="pub-ask-answer pub-stack-sm" role="region" aria-label="Answer" aria-live="polite">
+        <p id="pub-ask-status" class="pub-ask-answer-status pub-muted pub-m-0">Ready — answers come from published entries and cite them.</p>
+        <div id="pub-ask-answer-body" class="pub-ask-answer-body"></div>
       </div>
     </div>
-  </template>`;
+  </aside>`;
 }
 
 export function renderMenuSheetHtml(activePath: string): string {
@@ -83,7 +102,6 @@ export function renderMenuSheetHtml(activePath: string): string {
     { href: '/writing', label: 'Writing' },
     { href: '/build', label: 'Build' },
     { href: '/book', label: 'Book' },
-    { href: '/rss.xml', label: 'RSS' },
   ];
   const linksHtml = destinations
     .map(
@@ -96,13 +114,15 @@ export function renderMenuSheetHtml(activePath: string): string {
   return `<div id="pub-menu-sheet" data-c="MenuSheet" class="pub-menu-sheet" hidden>
     <div class="pub-menu-sheet-scrim" data-menu-close="true"></div>
     <div class="pub-menu-sheet-panel" role="dialog" aria-modal="true" aria-label="Site navigation">
-      <div class="pub-side-panel-header">
-        <span class="pub-side-panel-title">Menu</span>
-        <button type="button" class="pub-icon-btn" data-menu-close="true" aria-label="Close navigation menu" title="Close menu">${ICON_CLOSE}</button>
+      <div class="pub-menu-sheet-section" data-menu-section="timeline">
+        <button type="button" id="pub-menu-timeline-btn" class="pub-menu-sheet-action" aria-controls="pub-time-rail">${ICON_CLOCK}<span>Time rail</span></button>
       </div>
-      <nav aria-label="Mobile navigation" class="pub-menu-sheet-nav">
+      <nav aria-label="Mobile navigation" class="pub-menu-sheet-nav" data-menu-section="tabs">
         ${linksHtml}
       </nav>
+      <div class="pub-menu-sheet-section" data-menu-section="ask">
+        <button type="button" id="pub-menu-ask-btn" class="pub-menu-sheet-action" aria-controls="pub-ask-panel">${ICON_ASK}<span>Ask</span></button>
+      </div>
     </div>
   </div>`;
 }
@@ -111,75 +131,20 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 (function() {
   var frame = document.getElementById('pub-frame');
   var timeRail = document.getElementById('pub-time-rail');
+  var timeContent = document.getElementById('pub-time-rail-content');
   var askPanel = document.getElementById('pub-ask-panel');
+  var askContent = document.getElementById('pub-ask-panel-content');
   var scrim = document.getElementById('pub-panel-scrim');
   var timeTrigger = document.getElementById('pub-timeline-trigger');
   var askTrigger = document.getElementById('pub-ask-trigger');
   var menuBtn = document.getElementById('pub-menu-btn');
   var menuSheet = document.getElementById('pub-menu-sheet');
-  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  var menuTimelineBtn = document.getElementById('pub-menu-timeline-btn');
+  var menuAskBtn = document.getElementById('pub-menu-ask-btn');
+  var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
   var state = { timeline: false, ask: false, menu: false };
-  var hydrated = { timeline: false, ask: false };
   var lastTrigger = null;
-
-  function hydratePanel(which) {
-    if (hydrated[which]) return;
-    var el = which === 'timeline' ? timeRail : askPanel;
-    var tpl = document.getElementById(which === 'timeline' ? 'pub-time-rail-tpl' : 'pub-ask-panel-tpl');
-    if (!el || !tpl || !('content' in tpl)) return;
-    el.appendChild(tpl.content.cloneNode(true));
-    hydrated[which] = true;
-    el.querySelectorAll('[data-panel-close]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var w = btn.getAttribute('data-panel-close');
-        if (w === 'timeline' || w === 'ask') closePanel(w, true);
-      });
-    });
-    try {
-      var params = new URLSearchParams(window.location.search);
-      var asOfParam = params.get('as_of');
-      if (which === 'timeline' && asOfParam) {
-        var asOfInput = document.getElementById('pub-as-of-input');
-        if (asOfInput) asOfInput.value = asOfParam.slice(0, 10);
-      }
-      if (which === 'ask') {
-        var pathMatch = new RegExp('^/(?:work|writing|build)/([^/?#]+)').exec(window.location.pathname);
-        var scopeBadge = document.getElementById('pub-ask-scope-badge');
-        if (pathMatch && askPanel) {
-          var slug = decodeURIComponent(pathMatch[1]);
-          askPanel.setAttribute('data-scope-slug', slug);
-          if (scopeBadge) scopeBadge.textContent = 'About this entry';
-        }
-        var askDateBadge = document.getElementById('pub-ask-date-badge');
-        if (asOfParam && askDateBadge) askDateBadge.textContent = 'As of ' + asOfParam.slice(0, 10);
-        var askForm = document.getElementById('pub-ask-panel-form');
-        var askInput = document.getElementById('pub-ask-panel-q');
-        var askLive = document.getElementById('pub-ask-panel-live');
-        if (askForm && askInput && askLive) {
-          askForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            var q = askInput.value.trim();
-            if (!q) return;
-            askLive.textContent = 'Searching records...';
-            try {
-              var scopeSlug = askPanel ? askPanel.getAttribute('data-scope-slug') : null;
-              var asOfVal = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
-              var res = await fetch('/api/ask', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ query: q, scope_slug: scopeSlug || undefined, as_of: asOfVal }),
-              });
-              var data = await res.json().catch(function() { return {}; });
-              askLive.textContent = data.answer || data.message || (res.ok ? 'Answer ready.' : 'Could not answer right now.');
-            } catch (_) {
-              askLive.textContent = 'Network error. Try the full Ask page.';
-            }
-          });
-        }
-      }
-    } catch (_) {}
-  }
 
   function isOverlayViewport() { return window.innerWidth < 1024; }
   function isSinglePushViewport() { return window.innerWidth >= 1024 && window.innerWidth < 1280; }
@@ -192,17 +157,26 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
   }
 
   function syncUI() {
+    if (isSinglePushViewport() && state.timeline && state.ask) {
+      state.timeline = false;
+    }
     if (frame) {
       frame.setAttribute('data-timeline-open', state.timeline ? 'true' : 'false');
       frame.setAttribute('data-ask-open', state.ask ? 'true' : 'false');
     }
     if (timeRail) {
-      if (state.timeline) { hydratePanel('timeline'); timeRail.removeAttribute('hidden'); }
-      else timeRail.setAttribute('hidden', '');
+      timeRail.setAttribute('data-open', state.timeline ? 'true' : 'false');
+      if (timeContent) {
+        if (state.timeline) timeContent.removeAttribute('hidden');
+        else timeContent.setAttribute('hidden', '');
+      }
     }
     if (askPanel) {
-      if (state.ask) { hydratePanel('ask'); askPanel.removeAttribute('hidden'); }
-      else askPanel.setAttribute('hidden', '');
+      askPanel.setAttribute('data-open', state.ask ? 'true' : 'false');
+      if (askContent) {
+        if (state.ask) askContent.removeAttribute('hidden');
+        else askContent.setAttribute('hidden', '');
+      }
     }
     if (timeTrigger) timeTrigger.setAttribute('aria-expanded', state.timeline ? 'true' : 'false');
     if (askTrigger) askTrigger.setAttribute('aria-expanded', state.ask ? 'true' : 'false');
@@ -238,8 +212,8 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     state[which] = false;
     syncUI();
     if (restoreFocus) {
-      var fallback = which === 'timeline' ? timeTrigger : askTrigger;
-      var target = lastTrigger || fallback;
+      var fallback = isOverlayViewport() ? menuBtn : (which === 'timeline' ? timeTrigger : askTrigger);
+      var target = (lastTrigger && lastTrigger.offsetParent !== null) ? lastTrigger : fallback;
       if (target && typeof target.focus === 'function') target.focus();
       lastTrigger = null;
     }
@@ -284,21 +258,85 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       else openMenu();
     });
   }
+  if (menuTimelineBtn) {
+    menuTimelineBtn.addEventListener('click', function() {
+      openPanel('timeline', menuBtn);
+    });
+  }
+  if (menuAskBtn) {
+    menuAskBtn.addEventListener('click', function() {
+      openPanel('ask', menuBtn);
+    });
+  }
   if (scrim) {
     scrim.addEventListener('click', function() {
       if (state.ask) closePanel('ask', true);
       else if (state.timeline) closePanel('timeline', true);
     });
   }
-  document.querySelectorAll('[data-panel-close]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var which = btn.getAttribute('data-panel-close');
-      if (which === 'timeline' || which === 'ask') closePanel(which, true);
-    });
-  });
   document.querySelectorAll('[data-menu-close]').forEach(function(el) {
     el.addEventListener('click', function() { closeMenu(true); });
   });
+
+  // Vertical strata timeline keyboard navigation inside Time rail (reusing Home strata semantics)
+  if (timeRail) {
+    var railBands = Array.prototype.slice.call(timeRail.querySelectorAll('.pub-rail-strata-band'));
+    railBands.forEach(function(band, idx) {
+      band.addEventListener('keydown', function(e) {
+        var targetIdx = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') targetIdx = Math.min(railBands.length - 1, idx + 1);
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') targetIdx = Math.max(0, idx - 1);
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = railBands.length - 1;
+        else if (e.key === 'PageUp') targetIdx = Math.max(0, idx - 12);
+        else if (e.key === 'PageDown') targetIdx = Math.min(railBands.length - 1, idx + 12);
+        else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          band.click();
+          return;
+        }
+        if (targetIdx !== -1 && targetIdx !== idx) {
+          e.preventDefault();
+          railBands[targetIdx].focus();
+        }
+      });
+    });
+  }
+
+  // Ask panel submit handler
+  var askForm = document.getElementById('pub-ask-panel-form');
+  var askInput = document.getElementById('pub-ask-panel-q');
+  var askStatus = document.getElementById('pub-ask-status');
+  var askAnswerBody = document.getElementById('pub-ask-answer-body');
+  if (askForm && askInput && askStatus && askAnswerBody) {
+    askForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var q = askInput.value.trim();
+      if (!q) return;
+      askStatus.textContent = 'Searching records...';
+      askAnswerBody.textContent = '';
+      try {
+        var scopeSlug = askPanel ? askPanel.getAttribute('data-scope-slug') : null;
+        var asOfVal = (new URLSearchParams(window.location.search)).get('as_of') || undefined;
+        var res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: q, scope_slug: scopeSlug || undefined, as_of: asOfVal }),
+        });
+        var data = await res.json().catch(function() { return {}; });
+        if (res.ok) {
+          askStatus.textContent = data.status ? ('Status: ' + data.status) : 'Answered from published entries.';
+          askAnswerBody.textContent = data.answer || data.message || 'Answer ready.';
+        } else {
+          askStatus.textContent = 'Could not answer right now.';
+          askAnswerBody.textContent = data.message || 'Please try again.';
+        }
+      } catch (_) {
+        askStatus.textContent = 'Could not reach the answer service.';
+        askAnswerBody.textContent = 'Please try again in a moment.';
+      }
+    });
+  }
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
@@ -320,9 +358,20 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
 
   window.addEventListener('resize', syncUI);
 
-  // Sync URL params (?timeline=1, ?ask=1) without initial transition flash
+  // Sync URL params (?timeline=1, ?ask=1, ?q=..., ?as_of=...) without initial transition flash
   try {
     var params = new URLSearchParams(window.location.search);
+    var asOfParam = params.get('as_of');
+    if (asOfParam) {
+      var asOfInput = document.getElementById('pub-as-of-input');
+      if (asOfInput) asOfInput.value = asOfParam.slice(0, 10);
+      var askDateBadge = document.getElementById('pub-ask-date-badge');
+      if (askDateBadge) askDateBadge.textContent = 'As of ' + asOfParam.slice(0, 10);
+    }
+    var qParam = params.get('q');
+    if (qParam && askInput) {
+      askInput.value = qParam;
+    }
     if (params.get('timeline') === '1') state.timeline = true;
     if (params.get('ask') === '1') {
       if (isSinglePushViewport() || isOverlayViewport()) state.timeline = false;

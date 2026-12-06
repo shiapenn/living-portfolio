@@ -84,8 +84,8 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
           <p class="pub-m-0">No entries published yet</p>
           <p class="pub-muted pub-m-0">Technical case studies and architectural decisions will appear here as they are published.</p>
           <div class="pub-row">
-            <a href="/timeline" class="btn btn-secondary">Explore Timeline</a>
-            <a href="/ask" class="btn">Ask Questions</a>
+            <a href="/?timeline=1" class="btn btn-secondary">Explore Timeline</a>
+            <a href="/?ask=1" class="btn">Ask Questions</a>
           </div>
         </div>
       `}
@@ -96,7 +96,8 @@ export async function renderHomePage(repo: WebDataClient, settings?: Record<stri
       <p class="pub-muted">
         Answers come from my own entries, with sources you can open. If I can't back something up, I'll say so.
       </p>
-      <form action="/ask" method="GET" class="ask-input-row">
+      <form action="/" method="GET" class="ask-input-row">
+        <input type="hidden" name="ask" value="1" />
         <input type="text" name="q" class="ask-input" placeholder="e.g., What did you use to replace Redis distributed locks?" aria-label="Ask a question about my work" required />
         <button type="submit" class="btn">Ask</button>
       </form>

@@ -96,15 +96,12 @@ describe('WP-11.5 Conformance: Copy Harmonization & Spec-Jargon Removal (2026102
     expect(buildHtml).toContain('>Build</h1>');
 
     const timelineRes = await app.request('/timeline');
-    const timelineHtml = await timelineRes.text();
-    expect(timelineHtml).toContain('>Timeline</h1>');
-    expect(timelineHtml).toContain('entries as of');
-    expect(timelineHtml).not.toContain('Time-Travel Knowledge Graph');
-    expect(timelineHtml).not.toContain('Viewing as of');
+    expect(timelineRes.status).toBe(301);
+    expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
     const askRes = await app.request('/ask');
-    const askHtml = await askRes.text();
-    expect(askHtml).toContain('>Ask about my work</h1>');
+    expect(askRes.status).toBe(301);
+    expect(askRes.headers.get('location')).toBe('/?ask=1');
 
     const bookRes = await app.request('/book');
     const bookHtml = await bookRes.text();

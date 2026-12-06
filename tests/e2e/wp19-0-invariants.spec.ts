@@ -308,11 +308,14 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
         'pub-home',
         'pub-work',
         'pub-work-entry',
-        'pub-timeline',
-        'pub-ask',
-        'public-menu-open',
-        'public-timeline-open',
-        'public-ask-open',
+        'pub-404',
+        'pub-menu-sheet-open',
+        'pub-timeline-panel-open',
+        'pub-ask-panel-open',
+        'pub-both-panels-open',
+        'pub-one-panel-open',
+        'pub-overlay-panel',
+        'pub-footer',
       ].includes(s.id)
     );
 

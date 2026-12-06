@@ -457,7 +457,7 @@ items:
       by: L
       block: "2026-12-06"
     acceptance: "V61 (retire /ask, /timeline, timeline-asof; redirects to Home with panel open; sitemap; /ask/status/:token stays), V62 footer, V63 header and mobile sheet, V64 and V71 panels (full height, equal width, icon in strip, no close button, vertical strata timeline, Ask When/Where/What/textarea/distinct answer block), pub-404 buttons, UX-44 currentRevision-only strata/list query fix"
-    status: ready
+    status: done
 
   - id: WP-18.14a
     title: Unified Entries (UI+data; V78, Ventures removal, Build fields on entry Settings, type filter)

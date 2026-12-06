@@ -59,21 +59,18 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await expect(navLinks.nth(3)).toHaveText('Build');
     await expect(navLinks.nth(4)).toHaveAttribute('href', '/book');
     await expect(navLinks.nth(4)).toHaveText('Book');
-    await expect(page.locator('#pub-timeline-trigger')).toHaveAttribute('href', '/timeline');
-    await expect(page.locator('#pub-ask-trigger')).toHaveAttribute('href', '/ask');
+    await expect(page.locator('#pub-timeline-trigger')).toBeVisible();
+    await expect(page.locator('#pub-ask-trigger')).toBeVisible();
 
     // Admin link must NOT appear in header for anonymous visitors
     const adminLink = page.locator('header.site-header a[href="/admin"]');
     await expect(adminLink).toHaveCount(0);
 
-    // Footer contains secondary navigation
-    const footerNav = page.locator('footer.site-footer nav[aria-label="Secondary navigation"]');
-    await expect(footerNav).toBeVisible();
-    await expect(footerNav.locator('a[href="/about"]')).toBeVisible();
-    await expect(footerNav.locator('a[href="/now"]')).toBeVisible();
-    await expect(footerNav.locator('a[href="/uses"]')).toBeVisible();
-    await expect(footerNav.locator('a[href="/book"]')).toBeVisible();
-    await expect(footerNav.locator('a[href="/rss.xml"]')).toBeVisible();
+    // Footer contains RSS icon, ThemeToggle, giant owner name, and permanent attribution (V62)
+    await expect(page.locator('footer.site-footer a[href="/rss.xml"]')).toBeVisible();
+    await expect(page.locator('footer.site-footer #theme-toggle')).toBeVisible();
+    await expect(page.locator('footer.site-footer .pub-footer-monument')).toBeVisible();
+    await expect(page.locator('footer.site-footer .pub-footer-attribution')).toBeVisible();
   });
 
   test('2. Theme toggle operates smoothly with aria-pressed and localStorage sync (20261020-UX-13, 20261020-UX-15)', async ({ page }) => {
@@ -117,13 +114,13 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await page.goto('/build');
     await expect(page.locator('.nav-links a[href="/build"]')).toHaveAttribute('aria-current', 'page');
 
-    // Timeline (leading icon trigger per WP-19.1a V50)
+    // Timeline redirects (301) to /?timeline=1 with Time rail open (V61)
     await page.goto('/timeline');
-    await expect(page.locator('#pub-timeline-trigger')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
 
-    // Ask (trailing icon trigger per WP-19.1a V50)
+    // Ask redirects (301) to /?ask=1 with Ask panel open (V61)
     await page.goto('/ask');
-    await expect(page.locator('#pub-ask-trigger')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
   });
 
   test('4. Deduplicates /writing & /work: structured entry redirects to /work with 301 preserving as_of (20261020-UX-13)', async ({ page }) => {
@@ -170,14 +167,8 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     const res = await page.goto('/non-existent-page-test-404');
     expect(res?.status()).toBe(404);
 
-    await expect(page.locator('h1')).toContainText('404 — Page Not Found');
-    const searchInput = page.locator('main input[name="q"]');
-    await expect(searchInput).toBeVisible();
-
-    // CTAs exist and are clickable
-    await expect(page.locator('a:has-text("Explore Work")')).toBeVisible();
-    await expect(page.locator('a:has-text("Browse Writing")')).toBeVisible();
-    await expect(page.locator('a:has-text("View Timeline")')).toBeVisible();
-    await expect(page.locator('a:has-text("Ask Questions")')).toBeVisible();
+    await expect(page.locator('h1')).toContainText('404 - Page not found');
+    await expect(page.locator('main a[href="/book"]')).toHaveText('Book a conversation');
+    await expect(page.locator('main a[href="/"]')).toHaveText('Return to Home Page');
   });
 });

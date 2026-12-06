@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { IPortfolioRepository } from '@living-portfolio/db';
-import { isTemporallyValid } from '@living-portfolio/core';
+import { resolveRevisionAsOf } from '@living-portfolio/core';
 
 export function createTimelineRoutes(repo: IPortfolioRepository) {
   const router = new Hono();
@@ -68,14 +68,18 @@ export function createTimelineRoutes(repo: IPortfolioRepository) {
         const full = await repo.getEntry(entry.id);
         if (!full || !full.currentRevision) continue;
 
-        const check = isTemporallyValid(full.currentRevision, asOfDate);
-        if (check.valid) {
+        const allRevs =
+          typeof repo.getRevisions === 'function' ? await repo.getRevisions(entry.id) : [];
+        const candidates = allRevs.length > 0 ? allRevs : [full.currentRevision];
+        const resolved = resolveRevisionAsOf(candidates, asOfDate);
+        if (resolved) {
           visibleEntries.push({
             id: entry.id,
             slug: entry.slug,
             title: entry.title,
             profile: entry.profile,
-            decayWeight: check.decayWeight,
+            revisionId: (resolved.revision as any).id,
+            decayWeight: resolved.decayWeight,
           });
         } else {
           futureExcludedCount++;

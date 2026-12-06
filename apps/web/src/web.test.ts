@@ -515,7 +515,12 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       expect(entryRes.status).toBe(200);
 
       const timelineRes = await app.fetch(new Request('http://localhost/timeline'));
-      expect(timelineRes.status).toBe(200);
+      expect(timelineRes.status).toBe(301);
+      expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
+
+      const askRes = await app.fetch(new Request('http://localhost/ask?q=redis'));
+      expect(askRes.status).toBe(301);
+      expect(askRes.headers.get('location')).toBe('/?ask=1&q=redis');
 
       const rssRes = await app.fetch(new Request('http://localhost/rss.xml'));
       expect(rssRes.status).toBe(200);
