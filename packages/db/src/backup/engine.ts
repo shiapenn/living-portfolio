@@ -121,7 +121,6 @@ export async function createDatabaseBackup(options: CreateBackupOptions = {}): P
     // Structured export from repository
     databaseKind = options.databaseUrl ? 'postgres' : 'in-memory';
     const entries = await options.repo.listEntries({ visibility: ['public', 'unlisted', 'private'] });
-    const ventures = await options.repo.listVentures();
     const relations = await options.repo.listAcceptedRelations();
 
     entryCount = entries.length;
@@ -141,7 +140,7 @@ export async function createDatabaseBackup(options: CreateBackupOptions = {}): P
     }
 
     const media = await exportMediaArchivePayload(options.repo, options.mediaDir);
-    payloadText = JSON.stringify({ schemaVersion: QRXP_SCHEMA_VERSION, timestamp, ventures, relations, entries: entryDetails, media }, null, 2);
+    payloadText = JSON.stringify({ schemaVersion: QRXP_SCHEMA_VERSION, timestamp, relations, entries: entryDetails, media }, null, 2);
   } else if (options.databaseUrl && hasPgDumpCli()) {
     databaseKind = 'postgres';
     payloadText = execFileSync(
@@ -155,7 +154,6 @@ export async function createDatabaseBackup(options: CreateBackupOptions = {}): P
       schemaVersion: QRXP_SCHEMA_VERSION,
       timestamp,
       entries: [],
-      ventures: [],
     });
   }
 

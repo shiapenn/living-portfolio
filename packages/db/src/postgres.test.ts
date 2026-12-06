@@ -23,7 +23,6 @@ import {
   runMigrations,
 } from './migrate.js';
 import {
-  ventures,
   entries,
   entryRevisions,
   spans,
@@ -57,6 +56,19 @@ describe('Postgres Scaffolding & Migration Harness Unit Verification (Fix 7, P2,
     expect(m).toBeDefined();
     expect(m!.sql).toContain('CREATE TABLE IF NOT EXISTS runtime_settings');
     expect(m!.downSql).toContain('DROP TABLE IF EXISTS runtime_settings');
+  });
+
+  it('[K139] declares 0007_unified_entries_build reversible, idempotent, data-preserving migration', () => {
+    const m = MIGRATIONS.find((step) => step.name === '0007_unified_entries_build');
+    expect(m).toBeDefined();
+    expect(m!.sql).toContain('ADD COLUMN IF NOT EXISTS build_meta JSONB');
+    expect(m!.sql).toContain("INSERT INTO entries");
+    expect(m!.sql).toContain("FROM ventures");
+    expect(m!.sql).toContain('DROP COLUMN IF EXISTS venture_id');
+    expect(m!.sql).toContain('DROP TABLE IF EXISTS ventures');
+    expect(m!.downSql).toBeDefined();
+    expect(m!.downSql).toContain('CREATE TABLE IF NOT EXISTS ventures');
+    expect(m!.downSql).toContain('ADD COLUMN IF NOT EXISTS venture_id');
   });
 
   it('assertSchemaVersion throws when schema is uninitialized and prints exact command (§19)', async () => {
@@ -168,30 +180,20 @@ describe.skipIf(!isDatabaseConfigured)(
     it('performs Drizzle ORM operations including 384-dimensional vector embedding storage', async () => {
       const testSlug = `ci-test-entry-${Date.now()}`;
 
-      // 1. Create Venture
-      const [venture] = await db
-        .insert(ventures)
-        .values({
-          name: 'CI Integration Venture',
-          status: 'building',
-          facets: { domain: 'systems' },
-        })
-        .returning();
-      expect(venture.id).toBeDefined();
-
-      // 2. Create Entry
+      // 1. Create Build Entry with build_meta
       const [entry] = await db
         .insert(entries)
         .values({
           slug: testSlug,
           title: 'CI Test Entry',
-          profile: 'case-study',
-          view: 'article',
+          profile: 'build',
+          view: 'structured',
           visibility: 'private',
-          venture_id: venture.id,
+          build_meta: { status: 'building', primaryCta: { label: 'Open', url: 'https://example.com' } },
         })
         .returning();
       expect(entry.slug).toBe(testSlug);
+      expect(entry.build_meta?.status).toBe('building');
 
       // 3. Create Entry Revision
       const [revision] = await db
@@ -246,8 +248,52 @@ describe.skipIf(!isDatabaseConfigured)(
 
       // 7. Cleanup
       await db.delete(entries).where(eq(entries.id, entry.id));
-      await db.delete(ventures).where(eq(ventures.id, venture.id));
       await db.delete(embeddingSets).where(eq(embeddingSets.id, embSet.id));
+    });
+
+    it('[K139] migrates ventures rows into build entries reversibly and idempotently with zero data loss', async () => {
+      const m0007 = MIGRATIONS.find((step) => step.name === '0007_unified_entries_build');
+      expect(m0007?.downSql).toBeDefined();
+
+      // Roll back 0007 to recreate ventures table
+      await pool.query(m0007!.downSql!);
+
+      // Seed a legacy venture row
+      const legacyName = `Legacy Venture ${Date.now()}`;
+      const legacyDesc = 'Preserved venture description across unified entries migration.';
+      await pool.query(
+        `INSERT INTO ventures (name, description, status, links) VALUES ($1, $2, $3, $4::jsonb)`,
+        [legacyName, legacyDesc, 'live', JSON.stringify({ live: 'https://legacy.example.com' })]
+      );
+
+      // Apply 0007 up migration twice (idempotent)
+      await pool.query(m0007!.sql);
+      await pool.query(m0007!.sql);
+
+      // Verify migrated build entry preserves name, description, status, and primary CTA
+      const migrated = await pool.query(
+        `SELECT id, title, profile, build_meta FROM entries WHERE title = $1`,
+        [legacyName]
+      );
+      expect(migrated.rows.length).toBe(1);
+      expect(migrated.rows[0].profile).toBe('build');
+      expect(migrated.rows[0].build_meta?.description).toBe(legacyDesc);
+      expect(migrated.rows[0].build_meta?.status).toBe('live');
+      expect(migrated.rows[0].build_meta?.primaryCta?.url).toBe('https://legacy.example.com');
+
+      // Verify down -> up round-trip preserves data
+      await pool.query(m0007!.downSql!);
+      const restored = await pool.query(`SELECT name, description, status FROM ventures WHERE name = $1`, [legacyName]);
+      expect(restored.rows.length).toBe(1);
+      expect(restored.rows[0].description).toBe(legacyDesc);
+      expect(restored.rows[0].status).toBe('live');
+
+      await pool.query(m0007!.sql);
+      const reMigrated = await pool.query(`SELECT id, title FROM entries WHERE title = $1`, [legacyName]);
+      expect(reMigrated.rows.length).toBe(1);
+
+      // Cleanup
+      await pool.query(`DELETE FROM entries WHERE title = $1`, [legacyName]);
     });
   }
 );

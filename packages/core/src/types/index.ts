@@ -30,15 +30,23 @@ export type DegradationStep =
   | 'extractive'
   | 'handoff';
 
-export interface Venture {
-  id: string;
-  slug?: string;
-  name: string;
+export interface BuildMetaCover {
+  kind: 'image' | 'video';
+  uri: string;
+  alt?: string;
+}
+
+export interface BuildMetaCta {
+  label: string;
+  url: string;
+}
+
+export interface BuildMeta {
+  cover?: BuildMetaCover | null;
+  primaryCta?: BuildMetaCta | null;
+  secondaryCta?: BuildMetaCta | null;
+  status?: string;
   description?: string;
-  status: 'idea' | 'building' | 'live' | 'maintained' | 'sunset';
-  links?: Record<string, string> | null;
-  started_at?: string | null;
-  facets?: Record<string, any> | null;
 }
 
 export interface Entry {
@@ -48,7 +56,7 @@ export interface Entry {
   profile: string;
   view: EntryView;
   visibility: Visibility;
-  venture_id?: string | null;
+  build_meta?: BuildMeta | null;
   current_revision_id?: string | null;
   created_at: string;
 }

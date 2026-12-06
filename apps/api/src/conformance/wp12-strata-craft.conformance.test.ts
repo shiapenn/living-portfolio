@@ -97,12 +97,12 @@ Always use transaction-scoped locks with pooling.`;
       status: 'accepted',
     });
 
-    // 2. Decision record entry (2024)
+    // 2. Writing entry (2024)
     await repo.createEntry(
       {
         slug: 'stream-processing-architecture',
         title: 'Stream Processing Architecture Decision',
-        profile: 'decision-record',
+        profile: 'research-note',
         view: 'article',
         visibility: 'public',
       },
@@ -113,15 +113,14 @@ Always use transaction-scoped locks with pooling.`;
       }
     );
 
-    // 3. Design project venture entry (2025)
+    // 3. Build entry (2025)
     await repo.createEntry(
       {
         slug: 'designing-strata-timeline',
         title: 'Designing Strata Timeline: Time as Geology',
-        profile: 'design-project',
+        profile: 'build',
         view: 'structured',
         visibility: 'public',
-        venture_id: 'venture_strata_v2',
       },
       {
         written_at: '2025-07-15T12:00:00Z',

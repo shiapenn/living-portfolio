@@ -17,10 +17,9 @@ import type {
   ScopedConstraint,
   Span,
   TopologyReport,
-  Venture,
   Visibility,
 } from '@living-portfolio/core';
-import { isTemporallyValid } from '@living-portfolio/core';
+import { isTemporallyValid, resolveEntrySection, type SectionId } from '@living-portfolio/core';
 import { InMemoryMediaStore } from './media-helpers.js';
 
 export interface SearchResult {
@@ -41,18 +40,13 @@ export interface TemporalExpandOptions {
 }
 
 export interface IPortfolioRepository {
-  // Ventures
-  createVenture(v: Omit<Venture, 'id'>): Promise<Venture>;
-  getVenture(id: string): Promise<Venture | null>;
-  listVentures(): Promise<Venture[]>;
-
   // Entries & Revisions
   createEntry(e: Omit<Entry, 'id' | 'created_at'>, rev: Omit<EntryRevision, 'id' | 'entry_id' | 'written_at'> & { written_at?: string }): Promise<{ entry: Entry; revision: EntryRevision }>;
   getEntryBySlug(slug: string, allowedVisibilities?: Visibility[]): Promise<{ entry: Entry; currentRevision: EntryRevision | null } | null>;
   getEntry(id: string, allowedVisibilities?: Visibility[]): Promise<{ entry: Entry; currentRevision: EntryRevision | null } | null>;
   updateEntry(id: string, updates: Partial<Entry>): Promise<Entry | null>;
   deleteEntry(id: string): Promise<{ deletedRevisions: number; deletedSpans: number; deletedClaims: number; deletedRelations: number; deletedFacets: number }>;
-  listEntries(filter?: { visibility?: Visibility[]; venture_id?: string }): Promise<Entry[]>;
+  listEntries(filter?: { visibility?: Visibility[]; type?: SectionId }): Promise<Entry[]>;
   createRevision(entry_id: string, rev: Omit<EntryRevision, 'id' | 'entry_id' | 'written_at'> & { written_at?: string }): Promise<EntryRevision>;
   getRevisions(entry_id: string): Promise<EntryRevision[]>;
 
@@ -179,7 +173,6 @@ export interface ChunkVectorRecord {
  * or `DualWritePortfolioRepository` for verification and migration harnesses.
  */
 export class InMemoryPortfolioRepository implements IPortfolioRepository {
-  private ventures = new Map<string, Venture>();
   private entries = new Map<string, Entry>();
   private revisions = new Map<string, EntryRevision>();
   private spans = new Map<string, Span>();
@@ -198,14 +191,6 @@ export class InMemoryPortfolioRepository implements IPortfolioRepository {
   private importJobs = new Map<string, ImportJob>();
   private chunkVectors = new Map<string, ChunkVectorRecord>();
   private governorLedgers = new Map<string, GovernorLedgerEntry>();
-
-  async createVenture(v: Omit<Venture, 'id'>): Promise<Venture> {
-    const venture: Venture = { ...v, id: (v as any).id ?? crypto.randomUUID() };
-    this.ventures.set(venture.id, venture);
-    return venture;
-  }
-  async getVenture(id: string): Promise<Venture | null> { return this.ventures.get(id) || null; }
-  async listVentures(): Promise<Venture[]> { return Array.from(this.ventures.values()); }
 
   async createEntry(
     e: Omit<Entry, 'id' | 'created_at'>,
@@ -350,13 +335,13 @@ export class InMemoryPortfolioRepository implements IPortfolioRepository {
     return { deletedRevisions, deletedSpans, deletedClaims, deletedRelations, deletedFacets };
   }
 
-  async listEntries(filter?: { visibility?: Visibility[]; venture_id?: string }): Promise<Entry[]> {
+  async listEntries(filter?: { visibility?: Visibility[]; type?: SectionId }): Promise<Entry[]> {
     let result = Array.from(this.entries.values());
     if (filter?.visibility && filter.visibility.length > 0) {
       result = result.filter((e) => filter.visibility!.includes(e.visibility));
     }
-    if (filter?.venture_id) {
-      result = result.filter((e) => e.venture_id === filter.venture_id);
+    if (filter?.type) {
+      result = result.filter((e) => resolveEntrySection(e.profile).id === filter.type);
     }
     return result;
   }

@@ -6,7 +6,6 @@ describe('WP-18.8 Quick Log capture route canaries', () => {
     listEntries: async () => [],
     getEntry: async () => null,
     getRevisions: async () => [],
-    listVentures: async () => [{ id: 'v-1', name: 'Core Platform', slug: 'core-platform', summary: '', status: 'active' }],
     listAcceptedRelations: async () => [],
     listEscalations: async () => [],
     listBookings: async () => [],
@@ -26,7 +25,7 @@ describe('WP-18.8 Quick Log capture route canaries', () => {
     checkSession: async () => ({ authenticated: true, setupRequired: false }),
   };
 
-  it('[1-QUICK-LOG-ROUTE-AND-4-FIELDS] serves /admin/quick-log with 4 capture fields and single primary Save button', async () => {
+  it('[1-QUICK-LOG-ROUTE-AND-3-FIELDS] serves /admin/quick-log with 3 capture fields and single primary Save button', async () => {
     const { app } = createWebApp(authOpts);
     const res = await app.request('/admin/quick-log');
     expect(res.status).toBe(200);
@@ -34,8 +33,7 @@ describe('WP-18.8 Quick Log capture route canaries', () => {
     expect(html).toContain('id="ql-happened"');
     expect(html).toContain('id="ql-decided"');
     expect(html).toContain('id="ql-learned"');
-    expect(html).toContain('id="ql-venture"');
-    expect(html).toContain('Core Platform');
+    expect(html).not.toContain('id="ql-venture"');
     expect(html).toContain('id="btn-ql-save"');
     expect(html).toContain('data-archetype="form"');
   });

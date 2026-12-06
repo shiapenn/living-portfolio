@@ -346,17 +346,6 @@ a,
   background-size: var(--lp-space-inset-item-x) var(--lp-space-inset-item-x);
 }
 
-/* Venture Notch on Top Edge */
-.band-venture-notch {
-  position: absolute;
-  top: calc(-1 * var(--lp-space-proximity-1));
-  right: var(--lp-space-inline-segment);
-  width: var(--lp-space-inset-item-x);
-  height: var(--lp-space-inset-track);
-  background-color: var(--accent);
-  border-radius: var(--lp-border-hairline);
-}
-
 /* As-Of Timeline Cursor */
 .as-of-cursor {
   position: absolute;

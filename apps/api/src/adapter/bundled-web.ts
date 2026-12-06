@@ -12,7 +12,6 @@ import {
   renderAdminStructurePage,
   renderAdminBookingsPage,
   renderAdminBookingDetailPage,
-  renderAdminVenturesPage,
   renderAdminPagesEditorPage,
   renderAdminEntriesListPage,
   renderAdminDashboardPage,
@@ -84,6 +83,7 @@ export function mountBundledWeb(
         await renderAdminEntriesListPage(repo, {
           answeringEnabled: runtimeState?.automatedAnsweringEnabled,
           page,
+          typeFilter: c.req.query('type'),
         })
       );
     });
@@ -177,12 +177,8 @@ export function mountBundledWeb(
       if (!html) return c.text('Booking not found', 404);
       return c.html(html);
     });
-    app.get('/admin/ventures', auth.requireAdminMiddleware(), async (c) =>
-      c.html(
-        await renderAdminVenturesPage(repo, {
-          answeringEnabled: runtimeState?.automatedAnsweringEnabled,
-        })
-      )
+    app.get('/admin/ventures', auth.requireAdminMiddleware(), (c) =>
+      c.redirect('/admin/entries?type=build', 302)
     );
     app.get('/admin/pages', auth.requireAdminMiddleware(), async (c) =>
       c.html(

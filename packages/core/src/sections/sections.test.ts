@@ -21,8 +21,14 @@ describe('D-LAYOUT #13 entry type to section mapping', () => {
     expect(resolveEntrySection('unknown-type').id).toBe('writing');
   });
 
-  it('maps dev-log to Build', () => {
-    expect(resolveEntrySection('dev-log', { slug: 'v1', hasVenture: true })).toEqual({
+  it('maps build and dev-log to Build', () => {
+    expect(resolveEntrySection('build', { slug: 'strata-kit' })).toEqual({
+      id: 'build',
+      label: 'Build',
+      basePath: '/build',
+      url: '/build/strata-kit',
+    });
+    expect(resolveEntrySection('dev-log', { slug: 'v1' })).toEqual({
       id: 'build',
       label: 'Build',
       basePath: '/build',
@@ -34,7 +40,9 @@ describe('D-LAYOUT #13 entry type to section mapping', () => {
     const groups = groupProfilesBySection(Object.values(BUILTIN_PROFILES));
     const work = groups.find((g) => g.sectionId === 'work');
     const writing = groups.find((g) => g.sectionId === 'writing');
+    const build = groups.find((g) => g.sectionId === 'build');
     expect(work?.profiles.map((p) => p.id)).toEqual(['case-study', 'decision-record', 'design-project']);
     expect(writing?.profiles.map((p) => p.id)).toEqual(['research-note', 'how-to', 'freeform']);
+    expect(build?.profiles.map((p) => p.id)).toEqual(['build']);
   });
 });

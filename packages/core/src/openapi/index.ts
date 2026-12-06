@@ -486,10 +486,10 @@ export function buildOpenApiDocument() {
               description: 'Comma-separated visibility filter (public, unlisted, private) or all',
             },
             {
-              name: 'venture_id',
+              name: 'type',
               in: 'query',
-              schema: { type: 'string', format: 'uuid' },
-              description: 'Filter entries by venture UUID',
+              schema: { type: 'string', enum: ['work', 'writing', 'build'] },
+              description: 'Filter entries by resolved section type (work, writing, build)',
             },
             {
               name: 'as_of',

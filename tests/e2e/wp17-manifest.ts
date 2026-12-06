@@ -11,6 +11,8 @@ export type ManifestStateAction =
   | 'account-token-created'
   | 'contradictions-found'
   | 'entries-filtered-public'
+  | 'entries-filter-build'
+  | 'entries-type-dropdown'
   | 'entries-paged-middle'
   | 'entries-paged-last'
   | 'editor-media-idle'
@@ -48,6 +50,7 @@ export type ManifestStateAction =
   | 'setup-step-6-preview-sans'
   | 'calibration-toggled'
   | 'editor-settings'
+  | 'editor-settings-build'
   | 'editor-drawer-launcher'
   | 'toast-undo'
   | 'toast-stack'
@@ -139,6 +142,26 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     assertion: 'List archetype with navigable Items, S1 internal rows, S3 padding, filtered to Published',
     checkIds: ['K22', 'K23', 'K24', 'K27'],
     action: 'entries-filtered-public',
+  },
+  {
+    id: 'entries-filter-build',
+    route: '/admin/entries?type=build',
+    archetype: 'list',
+    stateLabel: 'Entries list (Type = Build)',
+    assertion: 'Unified Entries filtered to Build type via ?type=build (WP-18.14a K138/K141)',
+    checkIds: ['K138', 'K141', 'K142'],
+    action: 'entries-filter-build',
+    markerSelector: '#entries-filter-type',
+  },
+  {
+    id: 'entries-type-dropdown',
+    route: '/admin/entries',
+    archetype: 'list',
+    stateLabel: 'Entries list (Type dropdown)',
+    assertion: 'Entries Type filter focused showing Work, Writing, Build from vocabulary.json (WP-18.14a K142)',
+    checkIds: ['K142'],
+    action: 'entries-type-dropdown',
+    markerSelector: '#entries-filter-type',
   },
   {
     id: 'entries-paged-first',
@@ -254,14 +277,6 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     archetype: 'list',
     stateLabel: 'Pages management',
     assertion: 'List archetype of public pages',
-    checkIds: ['K22', 'K23', 'K24', 'K27'],
-  },
-  {
-    id: 'ventures',
-    route: '/admin/ventures',
-    archetype: 'list',
-    stateLabel: 'Ventures list',
-    assertion: 'List archetype of ventures',
     checkIds: ['K22', 'K23', 'K24', 'K27'],
   },
   {
@@ -707,6 +722,17 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     markerSelector: '#ref-settings-view:not([hidden])',
   },
   {
+    id: 'editor-settings-build',
+    route: '/admin/entries/:id',
+    archetype: 'form',
+    stateLabel: 'Editor (Settings tab — Build type)',
+    assertion: 'Editor Settings tab with Type = Build showing #ref-build-section (Cover + Primary/Secondary CTAs, WP-18.14a K140/K143)',
+    checkIds: ['K140', 'K143'],
+    action: 'editor-settings-build',
+    fixtureKey: 'entryId',
+    markerSelector: '#ref-build-section:not([hidden])',
+  },
+  {
     id: 'editor-drawer-launcher',
     route: '/admin/entries/:id',
     archetype: 'form',
@@ -1003,7 +1029,7 @@ export async function seedManifestFixtures(page: Page): Promise<ManifestFixtures
         data: {
           title: `Architecture Note ${idx}`,
           slug: `architecture-note-${idx}-${Date.now()}-${i}`,
-          profile: i % 3 === 0 ? 'work' : i % 3 === 1 ? 'note' : 'venture',
+          profile: i % 3 === 0 ? 'case-study' : i % 3 === 1 ? 'freeform' : 'build',
           visibility: 'private',
           body_md: `# Architecture Note ${idx}\n\nSeeded entry for multi-page pagination verification.`,
         },
@@ -1456,6 +1482,20 @@ export async function navigateToManifestEntry(
     const settingsBtn = page.locator('#ref-switch-settings, [data-editor-switch="settings"]').first();
     if (await settingsBtn.isVisible()) await settingsBtn.click();
     await page.locator('#ref-settings-view:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'editor-settings-build') {
+    const settingsBtn = page.locator('#ref-switch-settings, [data-editor-switch="settings"]').first();
+    if (await settingsBtn.isVisible()) await settingsBtn.click();
+    await page.locator('#ref-settings-view:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+    await page.selectOption('#ref-field-profile', 'build');
+    await page.locator('#ref-build-section:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'entries-filter-build') {
+    await page.locator('#entries-filter-type').waitFor({ state: 'visible', timeout: 5000 });
+    await page.selectOption('#entries-filter-type', 'build');
+    await page.waitForTimeout(300);
+  } else if (entry.action === 'entries-type-dropdown') {
+    const typeSelect = page.locator('#entries-filter-type');
+    await typeSelect.waitFor({ state: 'visible', timeout: 5000 });
+    await typeSelect.focus();
   } else if (entry.action === 'editor-drawer-launcher') {
     const drawerBtn = page.locator('#ref-sidebar-toggle').first();
     await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });

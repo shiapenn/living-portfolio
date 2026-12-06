@@ -79,6 +79,10 @@ export function getStatusTone(label: string): ContractStatusTone {
   return STATUS_TONES[label] ?? 'neutral';
 }
 
+export const ENTRY_TYPES = ${JSON.stringify(vocabulary.entryTypes ?? [], null, 2)} as const;
+
+export type EntryTypeValue = (typeof ENTRY_TYPES)[number]['value'];
+
 export const VERB_VOCABULARY = ${JSON.stringify(vocabulary.verbVocabulary.canonical, null, 2)} as const;
 
 export const FORBIDDEN_VERB_SYNONYMS: Readonly<Record<string, string>> = ${JSON.stringify(vocabulary.verbVocabulary.forbiddenSynonyms, null, 2)};

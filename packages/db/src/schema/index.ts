@@ -31,15 +31,6 @@ export const schemaInfo = pgTable('schema_info', {
   applied_at: timestamp('applied_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
-export const ventures = pgTable('ventures', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  status: text('status').notNull(), // idea | building | live | maintained | sunset
-  links: jsonb('links'),
-  started_at: timestamp('started_at', { withTimezone: true }),
-  facets: jsonb('facets'),
-});
-
 export const entries = pgTable('entries', {
   id: uuid('id').primaryKey().defaultRandom(),
   slug: text('slug').unique().notNull(),
@@ -47,7 +38,7 @@ export const entries = pgTable('entries', {
   profile: text('profile').notNull().default('case-study'),
   view: text('view').notNull().default('article'), // article | structured
   visibility: text('visibility').notNull().default('private'), // private | unlisted | public
-  venture_id: uuid('venture_id').references(() => ventures.id),
+  build_meta: jsonb('build_meta'),
   current_revision_id: uuid('current_revision_id'),
   created_at: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });

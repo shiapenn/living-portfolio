@@ -1,4 +1,4 @@
-import { resolveRevisionAsOf } from "@living-portfolio/core";
+import { resolveEntrySection, resolveRevisionAsOf } from "@living-portfolio/core";
 import { adaptDataSource, type WebDataClient } from "../lib/data-source.js";
 import { escapeHtml, parseAsOfDate } from "../lib/html.js";
 import { formatMonthYear } from "../strings.js";
@@ -39,12 +39,8 @@ export interface StrataTimelineData {
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const SPACING_TIERS = [16, 24, 32, 40, 48, 64, 80, 96, 112, 120] as const;
 
-export function resolveStrataSection(profile: string, ventureId?: string | null): StrataSection {
-  if (profile === 'build' || (profile === 'design-project' && Boolean(ventureId))) return 'build';
-  if (profile === 'decision-record' || profile === 'how-to' || profile === 'essay' || profile === 'note') {
-    return 'writing';
-  }
-  return 'work';
+export function resolveStrataSection(profile: string): StrataSection {
+  return resolveEntrySection(profile).id;
 }
 
 function quantizeSpacingTier(months: number): number {
@@ -104,14 +100,13 @@ export async function buildStrataTimelineData(
     buckets[ym].titles.push(entry.title);
     buckets[ym].slugs.push(entry.slug);
     buckets[ym].profiles.push(entry.profile);
-    if (entry.venture_id) buckets[ym].ventureIds.push(entry.venture_id);
 
     nodes.push({
       id: entry.id,
       slug: entry.slug,
       title: entry.title,
       profile: entry.profile,
-      section: resolveStrataSection(entry.profile, entry.venture_id),
+      section: resolveStrataSection(entry.profile),
       year,
       month,
       yearMonth: ym,

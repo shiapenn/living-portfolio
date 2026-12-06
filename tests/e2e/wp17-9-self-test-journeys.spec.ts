@@ -296,13 +296,23 @@ test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () 
     await page.click('#btn-save-settings-module');
   });
 
-  test('J8: Add a venture, confirm, decline, and cancel bookings (Confirmed / Declined / Cancelled)', async ({ page }) => {
+  test('J8: Create a build entry, confirm, decline, and cancel bookings (Confirmed / Declined / Cancelled)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
-    await page.goto('/admin/ventures');
-    await page.fill('#venture-name', 'Journey J8 Toolkit');
-    await page.fill('#venture-description', 'Built during WP-17.10 self-test.');
-    await page.click('#btn-create-venture');
-    await expect(page.locator('#ventures-list')).toContainText('Journey J8 Toolkit');
+    await page.goto('/admin/entries?type=build');
+    const csrf = await page.evaluate(() => sessionStorage.getItem('lp_csrf_token') || '');
+    const createRes = await page.request.post('/api/entries', {
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      data: {
+        title: 'Journey J8 Toolkit',
+        slug: `journey-j8-toolkit-${Date.now()}`,
+        profile: 'build',
+        visibility: 'private',
+        body_md: 'Built during WP-17.10 self-test.',
+      },
+    });
+    expect([200, 201]).toContain(createRes.status());
+    await page.reload();
+    await expect(page.locator('#entries-list-region')).toContainText('Journey J8 Toolkit');
 
     // Seed three bookings via public API: confirm one, decline one, confirm-then-cancel one
     const b1 = await page.request.post('/api/book', {

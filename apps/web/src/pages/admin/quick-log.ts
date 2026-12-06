@@ -1,4 +1,4 @@
-import { adaptDataSource, type WebDataClient } from '../../lib/data-source.js';
+import { type WebDataClient } from '../../lib/data-source.js';
 import { escapeHtml } from '../../lib/html.js';
 import { renderAdminShell, renderPageTemplate } from '../../layouts/admin-shell.js';
 import { renderActionBar, renderField } from '../../primitives/index.js';
@@ -6,17 +6,9 @@ import { renderPageNotice, renderStatusLine } from '../../components/index.js';
 import { ADMIN_API_CLIENT_SCRIPT } from '../../lib/admin-api-client.js';
 
 export async function renderAdminQuickLogPage(
-  repo: WebDataClient,
+  _repo: WebDataClient,
   options: { nonce?: string; siteName?: string } = {}
 ): Promise<string> {
-  repo = adaptDataSource(repo);
-  const ventures = await repo.listVentures().catch(() => []);
-
-  const ventureOptions = [
-    { value: '', label: 'None' },
-    ...ventures.map((v) => ({ value: v.id, label: v.name })),
-  ];
-
   const formHtml = `
     <form id="quick-log-form" class="lp-stack lp-gap-group" novalidate>
       <div class="lp-stack lp-gap-related">
@@ -45,13 +37,6 @@ export async function renderAdminQuickLogPage(
           rows: 2,
           placeholder: 'Optional lesson, metric, or follow-up...',
         })}
-        ${renderField({
-          id: 'ql-venture',
-          name: 'venture_id',
-          label: 'Venture',
-          kind: 'select',
-          options: ventureOptions,
-        })}
       </div>
 
       <div class="lp-stack lp-gap-related">
@@ -72,7 +57,6 @@ export async function renderAdminQuickLogPage(
         const happenedEl = document.getElementById('ql-happened');
         const decidedEl = document.getElementById('ql-decided');
         const learnedEl = document.getElementById('ql-learned');
-        const ventureEl = document.getElementById('ql-venture');
         const saveBtn = document.getElementById('btn-ql-save');
         const statusEl = document.getElementById('ql-status');
         const errorEl = document.getElementById('ql-error');
@@ -156,7 +140,6 @@ export async function renderAdminQuickLogPage(
             const happened = happenedEl ? happenedEl.value.trim() : '';
             const decided = decidedEl ? decidedEl.value.trim() : '';
             const learned = learnedEl ? learnedEl.value.trim() : '';
-            const ventureId = ventureEl && ventureEl.value ? ventureEl.value : null;
 
             if (!happened) {
               setFieldError(happenedEl, 'Enter what happened before saving.');
@@ -182,7 +165,6 @@ export async function renderAdminQuickLogPage(
                   slug: slug,
                   profile: 'work-log',
                   visibility: 'private',
-                  venture_id: ventureId,
                   body_md: bodyMd,
                 }),
               });

@@ -236,7 +236,6 @@ export class PortfolioWorker {
         profile: input.profile ?? 'case-study',
         view: 'article',
         visibility: input.visibility ?? 'private',
-        venture_id: null,
         current_revision_id: null,
       },
       {

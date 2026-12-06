@@ -1,5 +1,5 @@
 import { renderAdminShell } from '../../../layouts/admin-shell.js';
-import { BUILTIN_PROFILES, groupProfilesBySection, resolveEntrySection } from '@living-portfolio/core';
+import { BUILTIN_PROFILES, groupProfilesBySection, resolveEntrySection, type BuildMeta } from '@living-portfolio/core';
 import { escapeHtml } from '../../../lib/html.js';
 import {
   renderButton,
@@ -17,6 +17,7 @@ import {
 } from '../../../components/index.js';
 import { EDITOR_STRINGS } from '../../../strings/admin/editor.js';
 import { type StructureInspectorData } from '../../../patterns/structure-panel.js';
+import { renderBuildSettingsSection } from './editor-build-section.js';
 import {
   renderDraftAndOfflineBanners,
   renderEditorDialogsAndDrawers,
@@ -36,6 +37,7 @@ export interface ReferenceEditorEntry {
   date: string;
   temporalConfidence: 'exact' | 'range' | 'estimated';
   profile: string;
+  buildMeta?: BuildMeta | null;
 }
 
 export interface ReferenceEditorOptions {
@@ -125,6 +127,9 @@ function renderEditorCanvas(selected: ReferenceEditorEntry, options: ReferenceEd
     fieldsHtml: detailsBody,
   });
 
+  const isBuild = resolveEntrySection(selected.profile).id === 'build';
+  const buildSection = renderBuildSettingsSection(selected.buildMeta, isBuild);
+
   const structureSection = renderStructureSection(options.inspector);
 
   return `<div id="ref-editor-form" class="lp-editor-fullscreen" data-entry-id="${escapeHtml(selected.id)}" data-visibility="${escapeHtml(selected.visibility)}" data-is-new="${options.isNew ? 'true' : 'false'}">
@@ -148,6 +153,7 @@ function renderEditorCanvas(selected: ReferenceEditorEntry, options: ReferenceEd
     <div class="lp-editor-writing-col lp-stack lp-gap-section">
       ${visibilitySection}
       ${detailsSection}
+      ${buildSection}
       ${structureSection}
     </div>
   </div>
@@ -285,6 +291,7 @@ function mapRawEditorEntry(e: any, rev?: any): ReferenceEditorEntry {
     date: e.created_at ?? effectiveRev?.valid_from ?? new Date().toISOString().slice(0, 10),
     temporalConfidence: e.temporal_confidence ?? effectiveRev?.temporal_level ?? 'exact',
     profile: e.profile ?? 'freeform',
+    buildMeta: e.build_meta ?? e.buildMeta ?? null,
   };
 }
 

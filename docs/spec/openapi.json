@@ -159,9 +159,75 @@
             ],
             "default": "private"
           },
-          "venture_id": {
-            "type": "string",
-            "format": "uuid",
+          "build_meta": {
+            "type": "object",
+            "properties": {
+              "cover": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  },
+                  "uri": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "alt": {
+                    "type": "string",
+                    "default": ""
+                  }
+                },
+                "required": [
+                  "kind",
+                  "uri"
+                ],
+                "nullable": true
+              },
+              "primaryCta": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "url"
+                ],
+                "nullable": true
+              },
+              "secondaryCta": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "url"
+                ],
+                "nullable": true
+              },
+              "status": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
             "nullable": true
           },
           "body_md": {
@@ -229,9 +295,75 @@
               "public"
             ]
           },
-          "venture_id": {
-            "type": "string",
-            "format": "uuid",
+          "build_meta": {
+            "type": "object",
+            "properties": {
+              "cover": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  },
+                  "uri": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "alt": {
+                    "type": "string",
+                    "default": ""
+                  }
+                },
+                "required": [
+                  "kind",
+                  "uri"
+                ],
+                "nullable": true
+              },
+              "primaryCta": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "url"
+                ],
+                "nullable": true
+              },
+              "secondaryCta": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minimum": 1
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "url"
+                ],
+                "nullable": true
+              },
+              "status": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
             "nullable": true
           },
           "redactionPreviewToken": {
@@ -1051,13 +1183,17 @@
             "description": "Comma-separated visibility filter (public, unlisted, private) or all"
           },
           {
-            "name": "venture_id",
+            "name": "type",
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "uuid"
+              "enum": [
+                "work",
+                "writing",
+                "build"
+              ]
             },
-            "description": "Filter entries by venture UUID"
+            "description": "Filter entries by resolved section type (work, writing, build)"
           },
           {
             "name": "as_of",

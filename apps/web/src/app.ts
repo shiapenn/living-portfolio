@@ -22,7 +22,6 @@ import {
   renderAdminCalibrationPage,
   renderAdminStructurePage,
   renderAdminBookingsPage,
-  renderAdminVenturesPage,
   renderAdminPagesEditorPage,
   renderAdminEntriesListPage,
   renderAdminDashboardPage,
@@ -292,7 +291,8 @@ export function createWebApp(options?: WebAppOptions) {
   app.get('/admin/entries', async (c) => {
     const rawPage = Number(c.req.query('page') || 1);
     const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
-    return c.html(await renderAdminEntriesListPage(client, { siteName: cfg.PUBLIC_SITE_NAME, page }));
+    const typeFilter = c.req.query('type');
+    return c.html(await renderAdminEntriesListPage(client, { siteName: cfg.PUBLIC_SITE_NAME, page, typeFilter }));
   });
   app.get('/admin/entries/new', async (c) => {
     const html = await renderDedicatedEditorPage(client, { isNew: true, siteName: cfg.PUBLIC_SITE_NAME });
@@ -340,9 +340,7 @@ export function createWebApp(options?: WebAppOptions) {
   app.get('/admin/bookings', async (c) =>
     c.html(await renderAdminBookingsPage(client, { siteName: cfg.PUBLIC_SITE_NAME }))
   );
-  app.get('/admin/ventures', async (c) =>
-    c.html(await renderAdminVenturesPage(client, { siteName: cfg.PUBLIC_SITE_NAME }))
-  );
+  app.get('/admin/ventures', (c) => c.redirect('/admin/entries?type=build', 302));
   app.get('/admin/pages', async (c) =>
     c.html(await renderAdminPagesEditorPage(client, { section: c.req.query('section'), siteName: cfg.PUBLIC_SITE_NAME }))
   );

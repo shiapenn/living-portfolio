@@ -1,5 +1,7 @@
 import { renderAdminShell, renderPageTemplate } from '../../../layouts/admin-shell.js';
 import { renderButton, renderField, renderIcon, renderItem, renderList, renderText } from '../../../primitives/index.js';
+import { ENTRY_TYPES } from '../../../primitives/generated-vocab.js';
+import { resolveEntrySection } from '@living-portfolio/core';
 import { renderDialog, renderEmptyState, renderPageNotice } from '../../../components/index.js';
 import { adaptDataSource, type WebDataClient } from '../../../lib/data-source.js';
 import { escapeHtml } from '../../../lib/html.js';
@@ -13,6 +15,7 @@ export interface EntriesListOptions {
   answeringEnabled?: boolean;
   page?: number;
   limit?: number;
+  typeFilter?: string;
   simulateError?: boolean;
 }
 
@@ -27,7 +30,15 @@ export async function renderAdminEntriesListPage(
   options: EntriesListOptions = {}
 ): Promise<string> {
   const ds = adaptDataSource(client);
-  const allEntries = options.simulateError ? [] : await ds.listEntries({ includePrivate: true });
+  const activeTypeFilter =
+    options.typeFilter && ENTRY_TYPES.some((t) => t.value === options.typeFilter)
+      ? options.typeFilter
+      : 'all';
+  const rawEntries = options.simulateError ? [] : await ds.listEntries({ includePrivate: true });
+  const allEntries =
+    activeTypeFilter === 'all'
+      ? rawEntries
+      : rawEntries.filter((e) => resolveEntrySection(e.profile).id === activeTypeFilter);
   const page = Math.max(1, options.page ?? 1);
   const limit = Math.max(1, options.limit ?? 10);
   const total = allEntries.length;
@@ -99,11 +110,10 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
           id: 'entries-filter-type',
           name: 'filterType',
           label: ENTRIES_LIST_STRINGS.filters.typeLabel,
+          value: activeTypeFilter,
           options: [
             { value: 'all', label: ENTRIES_LIST_STRINGS.filters.typeAll },
-            { value: 'work', label: ENTRIES_LIST_STRINGS.filters.typeWork },
-            { value: 'note', label: ENTRIES_LIST_STRINGS.filters.typeNote },
-            { value: 'venture', label: ENTRIES_LIST_STRINGS.filters.typeVenture },
+            ...ENTRY_TYPES.map((t) => ({ value: t.value, label: t.label })),
           ],
         })}
       </div>
