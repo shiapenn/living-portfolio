@@ -83,56 +83,42 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     expect(askRes.headers.get('location')).toBe('/?ask=1');
   });
 
-  it('[UX-13] /build/:slug resolves venture overview and attached dev-logs without 404', async () => {
+  it('[UX-13] /build/:slug resolves build entry detail without 404', async () => {
     const repo = new InMemoryPortfolioRepository();
-    const venture = await repo.createVenture({
-      id: 'vnt-conformance-1',
-      slug: 'strata-core',
-      name: 'Strata Core Engine',
-      description: 'Distributed knowledge engine with temporal revisions',
-      status: 'active',
-      facets: [{ facet: 'ecosystem', value: 'TypeScript' }],
-    });
-
     await repo.createEntry(
       {
-        slug: 'strata-core-v1',
-        title: 'Strata Core v1 Release',
-        profile: 'project',
+        slug: 'strata-core',
+        title: 'Strata Core Engine',
+        profile: 'build',
+        view: 'structured',
         visibility: 'public',
-        venture_id: venture.id,
+        build_meta: {
+          status: 'active',
+          description: 'Distributed knowledge engine with temporal revisions',
+          primaryCta: { label: 'Live site', url: 'https://strata.example.com' },
+        },
       },
       {
-        body: 'Launch details for Strata Core',
-        summary: 'Summary of strata core',
+        body_md: 'Distributed knowledge engine with temporal revisions.',
+        body_hash: 'hash-strata-core',
       }
     );
 
     const app = createTestWeb(repo);
 
-    // 1. Existing venture slug -> 200 with venture details and dev-logs
+    // 1. Existing build slug -> 200 with build entry details and CTAs
     const res = await app.request('/build/strata-core');
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Strata Core Engine');
-    expect(html).toContain('Status: <strong>active</strong>');
-    expect(html).toContain('TypeScript');
-    expect(html).toContain('Dev log: 1 entry');
-    expect(html).toContain('strata-core-v1');
+    expect(html).toContain('Live site');
     expect(html).toContain('<a href="/build" aria-current="page">Build</a>');
 
-    // 2. Attached dev-log entry slug on /build/:slug -> 200 with Build section highlighted
-    const entryRes = await app.request('/build/strata-core-v1');
-    expect(entryRes.status).toBe(200);
-    const entryHtml = await entryRes.text();
-    expect(entryHtml).toContain('Strata Core v1 Release');
-    expect(entryHtml).toContain('<a href="/build" aria-current="page">Build</a>');
-
-    // 3. Unknown slug -> 404 Not Found page
-    const missingRes = await app.request('/build/non-existent-venture-slug');
+    // 2. Unknown slug -> 404 Not Found page
+    const missingRes = await app.request('/build/non-existent-build-slug');
     expect(missingRes.status).toBe(404);
     const missingHtml = await missingRes.text();
-    expect(missingHtml).toContain('Venture or build project &quot;non-existent-venture-slug&quot; not found');
+    expect(missingHtml).toContain('not found');
   });
 
   it('[UX-13] deduplicates /writing & /work with 301 redirect for structured profiles', async () => {
@@ -265,7 +251,7 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     expect(buildRes.status).toBe(200);
     const buildHtml = await buildRes.text();
     expect(buildHtml).toContain('empty-state');
-    expect(buildHtml).toContain('No ventures or products listed yet');
+    expect(buildHtml).toContain('No builds published yet');
     expect(buildHtml).toContain('Explore Technical Work');
 
     // 3. Empty filtered Work state with "Reset all filters" CTA

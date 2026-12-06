@@ -8,9 +8,11 @@ import {
   getProfile,
   getStructureLevelDetails,
   reanchorSpan,
+  resolveEntrySection,
   EntryCreateSchema,
   EntryUpdateSchema,
   RevisionCreateSchema,
+  type SectionId,
 } from '@living-portfolio/core';
 import { scanForConfidentialData, extractEntitiesMultiPass, type AnswerCache } from '@living-portfolio/ai';
 import type { PortfolioWorker } from '@living-portfolio/worker';
@@ -29,8 +31,7 @@ export function createEntriesRoutes(
   // List entries with computed structure levels and facets
   router.get('/', async (c) => {
     const visibilityQuery = c.req.query('visibility');
-    const ventureId = c.req.query('venture_id');
-    const typeFilter = c.req.query('type');
+    const typeFilter = (c.req.query('type') || '').trim().toLowerCase();
     const searchQuery = (c.req.query('q') || '').trim().toLowerCase();
     const pageParam = c.req.query('page');
     const limitParam = c.req.query('limit');
@@ -52,9 +53,12 @@ export function createEntriesRoutes(
       visibility = [...requested];
     }
 
-    const rawEntries = await repo.listEntries({ visibility, venture_id: ventureId });
+    const validSectionTypes = new Set<SectionId>(['work', 'writing', 'build']);
+    const sectionFilter = validSectionTypes.has(typeFilter as SectionId) ? (typeFilter as SectionId) : undefined;
+    const rawEntries = await repo.listEntries({ visibility, type: sectionFilter });
     const filteredEntries = rawEntries.filter((entry) => {
-      if (typeFilter && typeFilter !== 'all' && entry.profile !== typeFilter) return false;
+      if (typeFilter && typeFilter !== 'all' && !sectionFilter && entry.profile !== typeFilter) return false;
+      if (sectionFilter && resolveEntrySection(entry.profile).id !== sectionFilter) return false;
       if (searchQuery) {
         const haystack = `${entry.title || ''} ${entry.slug || ''} ${entry.id}`.toLowerCase();
         if (!haystack.includes(searchQuery)) return false;
@@ -166,7 +170,6 @@ export function createEntriesRoutes(
         profile: body.profile || 'case-study',
         view: 'article',
         visibility: 'private',
-        venture_id: null,
         current_revision_id: null,
       },
       {
@@ -339,7 +342,7 @@ export function createEntriesRoutes(
         profile: data.profile,
         view: data.view,
         visibility: data.visibility,
-        venture_id: data.venture_id,
+        build_meta: data.build_meta ?? null,
         current_revision_id: null,
       },
       {

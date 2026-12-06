@@ -76,6 +76,11 @@
     { "entity": "Media Asset", "route": "/admin/media", "labels": ["In use", "Unused"] },
     { "entity": "Import Triage Item", "route": "/admin/import", "labels": ["High", "Medium", "Low", "Included", "Left out"] }
   ],
+  "entryTypes": [
+    { "value": "work", "label": "Work", "defaultProfile": "case-study" },
+    { "value": "writing", "label": "Writing", "defaultProfile": "freeform" },
+    { "value": "build", "label": "Build", "defaultProfile": "build" }
+  ],
   "verbVocabulary": {
     "canonical": [
       "Save",

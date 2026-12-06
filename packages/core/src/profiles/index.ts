@@ -99,6 +99,23 @@ export const FREEFORM_PROFILE: RoleProfile = {
   minimum_for_L2: [],
 };
 
+export const BUILD_PROFILE: RoleProfile = {
+  id: 'build',
+  label: 'Build',
+  roles: [
+    { id: 'problem', label: 'The problem', prompt: 'What problem or gap does this build address?' },
+    { id: 'architecture', label: 'How it works', prompt: 'How is it built and what tradeoffs did you make?' },
+    { id: 'outcome', label: 'Current state', prompt: 'What shipped and what changed over time?', claim_bearing: true, structured: 'outcome_status' },
+    { id: 'lesson', label: 'What I learned', prompt: 'What would you repeat or change next time?', claim_bearing: true },
+  ],
+  evidence: 'attachments',
+  context: 'facets',
+  minimum_for_L2: [
+    ['problem', 'architecture'],
+    ['outcome', 'lesson'],
+  ],
+};
+
 export const BUILTIN_PROFILES: Record<string, RoleProfile> = {
   'case-study': CASE_STUDY_PROFILE,
   'decision-record': DECISION_RECORD_PROFILE,
@@ -106,6 +123,7 @@ export const BUILTIN_PROFILES: Record<string, RoleProfile> = {
   'research-note': RESEARCH_NOTE_PROFILE,
   'how-to': HOW_TO_PROFILE,
   'freeform': FREEFORM_PROFILE,
+  'build': BUILD_PROFILE,
 };
 
 export function getProfile(id: string): RoleProfile {

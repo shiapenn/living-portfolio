@@ -7,18 +7,23 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await ensureAdminLoggedIn(page);
     await page.goto('/admin');
 
-    // Create test venture if it does not already exist
+    // Create test build entry if it does not already exist
     await page.evaluate(async () => {
       const csrf = sessionStorage.getItem('lp_csrf_token');
-      await fetch('/api/v1/structure/ventures', {
+      await fetch('/api/entries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf || '' },
         body: JSON.stringify({
-          name: 'Strata Engine',
+          title: 'Strata Engine',
           slug: 'strata-engine',
-          description: 'Time-aware knowledge graph and static-first portfolio runtime.',
-          status: 'live',
-          facets: { stack: 'TypeScript', scale: 'Edge CDN' },
+          profile: 'build',
+          visibility: 'public',
+          body_md: 'Time-aware knowledge graph and static-first portfolio runtime.',
+          build_meta: {
+            status: 'live',
+            description: 'Time-aware knowledge graph and static-first portfolio runtime.',
+            primaryCta: { label: 'Live site', url: 'https://strata.example.com' },
+          },
         }),
       });
     });
@@ -132,17 +137,16 @@ test.describe.serial('WP-11.2: Navigation Redesign & System States (20261020-UX-
     await expect(page.locator('.nav-links a[href="/work"]')).toHaveAttribute('aria-current', 'page');
   });
 
-  test('5. /build/:slug resolves venture overview and attached dev-logs without 404 (20261020-UX-13)', async ({ page }) => {
+  test('5. /build/:slug resolves build entry overview without 404 (20261020-UX-13)', async ({ page }) => {
     await page.goto('/build/strata-engine');
 
-    // Heading matches venture
+    // Heading matches build entry
     await expect(page.locator('h1')).toContainText('Strata Engine');
-    await expect(page.locator('.chip:has-text("Status:")')).toBeVisible();
     await expect(page.locator('.nav-links a[href="/build"]')).toHaveAttribute('aria-current', 'page');
 
     // Outcome-oriented CTA
-    const askVentureBtn = page.locator('a:has-text("Ask about this venture")');
-    await expect(askVentureBtn).toBeVisible();
+    const askBuildBtn = page.locator('a:has-text("Ask about this build")');
+    await expect(askBuildBtn).toBeVisible();
   });
 
   test('6. Filter outcome chip highlights and empty state provides Reset CTA (20261020-UX-14, 20261020-CP-05)', async ({ page }) => {

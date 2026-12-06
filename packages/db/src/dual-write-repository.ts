@@ -15,8 +15,8 @@ import type {
   ScopedConstraint,
   Span,
   TopologyReport,
-  Venture,
   Visibility,
+  SectionId,
 } from '@living-portfolio/core';
 import type {
   IPortfolioRepository,
@@ -403,13 +403,12 @@ export class DualWritePortfolioRepository implements IPortfolioRepository {
     return primaryResult;
   }
 
-  async verifyParity(filter?: { venture_id?: string }): Promise<{
+  async verifyParity(filter?: { type?: SectionId }): Promise<{
     isParityClean: boolean;
     mismatches: ShadowMismatchEvent[];
     metrics: ShadowMetrics;
   }> {
     // Read entity lists across both engines and verify complete alignment
-    await this.listVentures();
     await this.listEntries(filter);
     await this.listAcceptedRelations();
 
@@ -419,31 +418,6 @@ export class DualWritePortfolioRepository implements IPortfolioRepository {
       mismatches: metrics.recentMismatches,
       metrics,
     };
-  }
-
-  // --- Ventures ---
-  async createVenture(v: Omit<Venture, 'id'>): Promise<Venture> {
-    return this.executeWrite(
-      'createVenture',
-      () => this.primary.createVenture(v),
-      (created) => this.shadow.createVenture({ ...v, ...(created.id ? { id: created.id } : {}) } as any)
-    );
-  }
-
-  async getVenture(id: string): Promise<Venture | null> {
-    return this.executeRead(
-      'getVenture',
-      () => this.primary.getVenture(id),
-      () => this.shadow.getVenture(id)
-    );
-  }
-
-  async listVentures(): Promise<Venture[]> {
-    return this.executeRead(
-      'listVentures',
-      () => this.primary.listVentures(),
-      () => this.shadow.listVentures()
-    );
   }
 
   // --- Entries & Revisions ---
@@ -506,7 +480,7 @@ export class DualWritePortfolioRepository implements IPortfolioRepository {
     );
   }
 
-  async listEntries(filter?: { visibility?: Visibility[]; venture_id?: string }): Promise<Entry[]> {
+  async listEntries(filter?: { visibility?: Visibility[]; type?: SectionId }): Promise<Entry[]> {
     return this.executeRead(
       'listEntries',
       () => this.primary.listEntries(filter),

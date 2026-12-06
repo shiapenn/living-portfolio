@@ -15,10 +15,9 @@ import type {
   ScopedConstraint,
   Span,
   TopologyReport,
-  Venture,
   Visibility,
 } from '@living-portfolio/core';
-import { isTemporallyValid } from '@living-portfolio/core';
+import { isTemporallyValid, resolveEntrySection, type SectionId } from '@living-portfolio/core';
 import {
   pgSaveMedia,
   pgUpdateMedia,
@@ -52,17 +51,6 @@ function toDate(d: string | Date | null | undefined): Date | null {
   return new Date(d);
 }
 
-function mapVenture(row: typeof schema.ventures.$inferSelect): Venture {
-  return {
-    id: row.id,
-    name: row.name,
-    status: row.status as any,
-    links: (row.links as any) ?? undefined,
-    started_at: toIso(row.started_at),
-    facets: (row.facets as any) ?? undefined,
-  };
-}
-
 function mapEntry(row: typeof schema.entries.$inferSelect): Entry {
   return {
     id: row.id,
@@ -71,7 +59,7 @@ function mapEntry(row: typeof schema.entries.$inferSelect): Entry {
     profile: row.profile as any,
     view: row.view as any,
     visibility: row.visibility as any,
-    venture_id: row.venture_id ?? undefined,
+    build_meta: (row.build_meta as any) ?? undefined,
     current_revision_id: row.current_revision_id ?? undefined,
     created_at: toIsoRequired(row.created_at),
   };
@@ -308,32 +296,6 @@ export class PostgresPortfolioRepository implements IPortfolioRepository {
     }
   }
 
-  // --- Ventures ---
-  async createVenture(v: Omit<Venture, 'id'>): Promise<Venture> {
-    const [row] = await this.db
-      .insert(schema.ventures)
-      .values({
-        id: (v as any).id ?? undefined,
-        name: v.name,
-        status: v.status,
-        links: v.links ?? null,
-        started_at: toDate(v.started_at),
-        facets: v.facets ?? null,
-      })
-      .returning();
-    return mapVenture(row);
-  }
-
-  async getVenture(id: string): Promise<Venture | null> {
-    const rows = await this.db.select().from(schema.ventures).where(eq(schema.ventures.id, id));
-    return rows.length > 0 ? mapVenture(rows[0]) : null;
-  }
-
-  async listVentures(): Promise<Venture[]> {
-    const rows = await this.db.select().from(schema.ventures);
-    return rows.map(mapVenture);
-  }
-
   // --- Entries & Revisions ---
   async createEntry(
     e: Omit<Entry, 'id' | 'created_at'>,
@@ -356,7 +318,7 @@ export class PostgresPortfolioRepository implements IPortfolioRepository {
         profile: e.profile ?? 'case-study',
         view: (e.view as any) ?? 'article',
         visibility: e.visibility ?? 'private',
-        venture_id: e.venture_id ?? null,
+        build_meta: e.build_meta ?? null,
         created_at: (e as any).created_at ? new Date((e as any).created_at) : writtenAt,
       })
       .returning();
@@ -442,7 +404,7 @@ export class PostgresPortfolioRepository implements IPortfolioRepository {
     if (updates.profile !== undefined) updatesObj.profile = updates.profile;
     if (updates.view !== undefined) updatesObj.view = updates.view;
     if (updates.visibility !== undefined) updatesObj.visibility = updates.visibility;
-    if (updates.venture_id !== undefined) updatesObj.venture_id = updates.venture_id ?? null;
+    if (updates.build_meta !== undefined) updatesObj.build_meta = updates.build_meta ?? null;
     if (updates.current_revision_id !== undefined) updatesObj.current_revision_id = updates.current_revision_id ?? null;
 
     const [updated] = await this.db
@@ -511,19 +473,20 @@ export class PostgresPortfolioRepository implements IPortfolioRepository {
     };
   }
 
-  async listEntries(filter?: { visibility?: Visibility[]; venture_id?: string }): Promise<Entry[]> {
+  async listEntries(filter?: { visibility?: Visibility[]; type?: SectionId }): Promise<Entry[]> {
     let query = this.db.select().from(schema.entries);
     const conditions: any[] = [];
     if (filter?.visibility && filter.visibility.length > 0) {
       conditions.push(inArray(schema.entries.visibility, filter.visibility));
     }
-    if (filter?.venture_id) {
-      conditions.push(eq(schema.entries.venture_id, filter.venture_id));
-    }
     const rows = conditions.length > 0
       ? await query.where(and(...conditions)).orderBy(desc(schema.entries.created_at))
       : await query.orderBy(desc(schema.entries.created_at));
-    return rows.map(mapEntry);
+    let mapped = rows.map(mapEntry);
+    if (filter?.type) {
+      mapped = mapped.filter((e) => resolveEntrySection(e.profile).id === filter.type);
+    }
+    return mapped;
   }
 
   async createRevision(

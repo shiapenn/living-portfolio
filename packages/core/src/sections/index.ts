@@ -33,14 +33,17 @@ export const DEFAULT_SECTION_CONFIG: SectionMappingConfig = {
       id: 'build',
       label: 'Build',
       basePath: '/build',
-      description: 'Ventures, shipped products, and dev-log entries.',
+      description: 'Shipped products, tools, and build entries.',
     },
   },
   profileToSection: {
     'case-study': 'work',
     'design-project': 'work',
     'decision-record': 'work',
+    'research-note': 'writing',
+    'how-to': 'writing',
     'freeform': 'writing',
+    'build': 'build',
     'dev-log': 'build',
   },
   defaultSection: 'writing',
@@ -61,18 +64,12 @@ export function resolveEntrySection(
   profileId: string | null | undefined,
   options?: {
     slug?: string;
-    hasVenture?: boolean;
     config?: SectionMappingConfig;
   }
 ): ResolvedEntrySection {
   const cfg = options?.config ?? DEFAULT_SECTION_CONFIG;
   const key = (profileId || '').trim();
-  let sectionId: SectionId;
-  if (options?.hasVenture && key === 'dev-log') {
-    sectionId = 'build';
-  } else {
-    sectionId = cfg.profileToSection[key] ?? cfg.defaultSection;
-  }
+  const sectionId: SectionId = cfg.profileToSection[key] ?? cfg.defaultSection;
   const def = cfg.sections[sectionId] ?? cfg.sections[cfg.defaultSection];
   const slug = (options?.slug || '').trim();
   const url = slug ? `${def.basePath}/${encodeURIComponent(slug)}` : `${def.basePath}/<slug>`;

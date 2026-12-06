@@ -166,38 +166,5 @@ export function createStructureRoutes(repo: IPortfolioRepository, answerCache?: 
     return c.json({ evidence: ev }, 201);
   });
 
-  // Ventures
-  router.get('/ventures', async (c) => {
-    const ventures = await repo.listVentures();
-    return c.json({ ventures });
-  });
-
-  router.post('/ventures', async (c) => {
-    const body = await c.req.json();
-    const venture = await repo.createVenture({
-      slug: body.slug || body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      name: body.name,
-      description: body.description || '',
-      status: body.status || 'building',
-      links: body.links || {},
-      started_at: body.started_at || new Date().toISOString(),
-      facets: body.facets || {},
-    });
-    return c.json({ venture }, 201);
-  });
-
-  router.patch('/ventures/:id', async (c) => {
-    const id = c.req.param('id');
-    const body = await c.req.json().catch(() => ({}));
-    const venture = await repo.getVenture(id);
-    if (!venture) return c.json({ error: 'Venture not found' }, 404);
-    if (typeof body.name === 'string' && body.name.trim()) (venture as any).name = body.name.trim();
-    if (typeof body.description === 'string') (venture as any).description = body.description;
-    if (typeof body.status === 'string' && ['building', 'launched', 'paused', 'archived'].includes(body.status)) {
-      (venture as any).status = body.status;
-    }
-    return c.json({ updated: true, venture });
-  });
-
   return router;
 }

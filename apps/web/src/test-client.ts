@@ -1,4 +1,4 @@
-import { chunkMarkdown } from '@living-portfolio/core';
+import { chunkMarkdown, resolveEntrySection } from '@living-portfolio/core';
 
 /**
  * In-memory test client for @living-portfolio/web tests.
@@ -14,7 +14,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
   const evidence: Record<string, any[]> = {};
   const annotations: Record<string, any[]> = {};
   const relations: any[] = [];
-  const ventures: any[] = [];
   const escalations: any[] = [];
   const constraints: any[] = [];
 
@@ -24,41 +23,68 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
   }
 
   // --- Seed Demo Data ---
-  const strataVenture = {
-    id: 'venture_strata',
+  const strataBuild = {
+    id: 'entry_build_strata',
     slug: 'strata-engine',
-    name: 'Strata Engine',
-    description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
-    status: 'live',
-    links: {
-      live: 'https://strata.example.com',
-      repo: 'https://github.com/example/strata-engine',
-      demo: 'https://strata.example.com/demo',
+    title: 'Strata Engine',
+    profile: 'build',
+    view: 'structured',
+    visibility: 'public',
+    build_meta: {
+      status: 'live',
+      description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
+      primaryCta: { label: 'Live site', url: 'https://strata.example.com' },
+      secondaryCta: { label: 'Source', url: 'https://github.com/example/strata-engine' },
     },
-    started_at: '2023-02-01T00:00:00Z',
-    facets: {
-      stack: 'TypeScript, PostgreSQL, Astro',
-      scale: 'Single-node / Edge CDN',
-      domain: 'Knowledge Systems',
-    },
+    created_at: '2023-02-01T00:00:00Z',
+    updated_at: '2023-02-01T00:00:00Z',
   };
-  ventures.push(strataVenture);
+  const revStrataBuild = {
+    id: 'rev_build_strata',
+    entry_id: strataBuild.id,
+    body_md: `Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.`,
+    body_hash: 'sha256-build-strata',
+    written_at: '2023-02-01T00:00:00Z',
+    valid_from: '2023-02-01T00:00:00Z',
+    valid_to: null,
+    temporal_level: 'exact',
+    is_hindsight: false,
+  };
+  entries.push(strataBuild);
+  revisions[strataBuild.id] = [revStrataBuild];
+  currentRevisions[strataBuild.id] = revStrataBuild;
+  spans[revStrataBuild.id] = chunkMarkdown(revStrataBuild.id, revStrataBuild.body_md);
 
-  const pulseVenture = {
-    id: 'venture_pulse',
+  const pulseBuild = {
+    id: 'entry_build_pulse',
     slug: 'pg-pulse',
-    name: 'pg-pulse',
-    description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
-    status: 'maintained',
-    links: { repo: 'https://github.com/example/pg-pulse' },
-    started_at: '2021-06-15T00:00:00Z',
-    facets: {
-      stack: 'Go, PostgreSQL 15',
-      scale: '50k TPS',
-      domain: 'Database Infrastructure',
+    title: 'pg-pulse',
+    profile: 'build',
+    view: 'structured',
+    visibility: 'public',
+    build_meta: {
+      status: 'maintained',
+      description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
+      primaryCta: { label: 'Repository', url: 'https://github.com/example/pg-pulse' },
     },
+    created_at: '2021-06-15T00:00:00Z',
+    updated_at: '2021-06-15T00:00:00Z',
   };
-  ventures.push(pulseVenture);
+  const revPulseBuild = {
+    id: 'rev_build_pulse',
+    entry_id: pulseBuild.id,
+    body_md: `Zero-dependency PostgreSQL lock contention profiler and queue health monitor.`,
+    body_hash: 'sha256-build-pulse',
+    written_at: '2021-06-15T00:00:00Z',
+    valid_from: '2021-06-15T00:00:00Z',
+    valid_to: null,
+    temporal_level: 'exact',
+    is_hindsight: false,
+  };
+  entries.push(pulseBuild);
+  revisions[pulseBuild.id] = [revPulseBuild];
+  currentRevisions[pulseBuild.id] = revPulseBuild;
+  spans[revPulseBuild.id] = chunkMarkdown(revPulseBuild.id, revPulseBuild.body_md);
 
   // 1. Entry 2021
   const e2021 = {
@@ -68,7 +94,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'case-study',
     view: 'structured',
     visibility: 'public',
-    venture_id: pulseVenture.id,
     created_at: '2021-09-14T10:00:00Z',
     updated_at: '2021-09-14T10:00:00Z',
   };
@@ -121,7 +146,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'case-study',
     view: 'structured',
     visibility: 'public',
-    venture_id: pulseVenture.id,
     created_at: '2024-03-15T14:30:00Z',
     updated_at: '2024-03-15T14:30:00Z',
   };
@@ -216,7 +240,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'design-project',
     view: 'structured',
     visibility: 'public',
-    venture_id: strataVenture.id,
     created_at: '2025-07-20T12:00:00Z',
     updated_at: '2025-07-20T12:00:00Z',
   };
@@ -252,7 +275,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'decision-record',
     view: 'article',
     visibility: 'public',
-    venture_id: null,
     created_at: '2026-02-10T09:00:00Z',
     updated_at: '2026-02-10T09:00:00Z',
   };
@@ -280,7 +302,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'freeform',
     view: 'article',
     visibility: 'public',
-    venture_id: strataVenture.id,
     created_at: '2026-08-12T16:00:00Z',
     updated_at: '2026-08-12T16:00:00Z',
   };
@@ -308,7 +329,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     profile: 'freeform',
     view: 'article',
     visibility: 'private',
-    venture_id: null,
     created_at: '2026-09-01T00:00:00Z',
     updated_at: '2026-09-01T00:00:00Z',
   };
@@ -358,7 +378,11 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
             ? opts.visibility
             : [opts.visibility]
           : ['public'];
-        return { entries: entries.filter((e) => vis.includes(e.visibility)) };
+        let filtered = entries.filter((e) => vis.includes(e.visibility));
+        if (opts?.type) {
+          filtered = filtered.filter((e) => resolveEntrySection(e.profile).id === opts.type);
+        }
+        return { entries: filtered };
       },
       get: async (idOrSlug: string, opts?: any) => {
         const entry = entries.find((e) => e.id === idOrSlug || e.slug === idOrSlug);
@@ -393,7 +417,11 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
           ? opts.visibility
           : [opts.visibility]
         : ['public'];
-      return entries.filter((e) => vis.includes(e.visibility));
+      let filtered = entries.filter((e) => vis.includes(e.visibility));
+      if (opts?.type) {
+        filtered = filtered.filter((e) => resolveEntrySection(e.profile).id === opts.type);
+      }
+      return filtered;
     },
     getEntry: async (id: string, vis?: any) => {
       const entry = entries.find((e) => e.id === id);
@@ -433,9 +461,6 @@ export function createTestClient(options?: { authenticated?: boolean; setupRequi
     },
     listAcceptedRelations: async () => {
       return relations.filter((r) => r.status === 'accepted');
-    },
-    listVentures: async () => {
-      return ventures;
     },
     getEscalationByStatusToken: async (token: string) => {
       return escalations.find((e) => e.status_token === token) || null;

@@ -198,10 +198,10 @@ export class LivingPortfolioClient {
 
   // --- Entries Submodule ---
   public entries = {
-    list: (params?: { visibility?: string; venture_id?: string; as_of?: string }): Promise<{ entries: any[] }> => {
+    list: (params?: { visibility?: string; type?: 'work' | 'writing' | 'build'; as_of?: string }): Promise<{ entries: any[] }> => {
       const q = new URLSearchParams();
       if (params?.visibility) q.set('visibility', params.visibility);
-      if (params?.venture_id) q.set('venture_id', params.venture_id);
+      if (params?.type) q.set('type', params.type);
       if (params?.as_of) q.set('as_of', params.as_of);
       const qs = q.toString();
       return this.request<{ entries: any[] }>(`/entries${qs ? `?${qs}` : ''}`);

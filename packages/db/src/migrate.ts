@@ -9,6 +9,11 @@ import {
   MIGRATION_0006_RUNTIME_SETTINGS_SQL,
   MIGRATION_0006_RUNTIME_SETTINGS_DOWN_SQL,
 } from './migrations/0006_runtime_settings.js';
+import {
+  MIGRATION_0007_UNIFIED_ENTRIES_NAME,
+  MIGRATION_0007_UNIFIED_ENTRIES_SQL,
+  MIGRATION_0007_UNIFIED_ENTRIES_DOWN_SQL,
+} from './migrations/0007_unified_entries_build.js';
 
 /**
  * Authoritative QRXP schema version tracked in schema_info table (§9, §19).
@@ -53,6 +58,12 @@ export const MIGRATIONS: MigrationStep[] = [
     version: QRXP_SCHEMA_VERSION,
     sql: MIGRATION_0006_RUNTIME_SETTINGS_SQL,
     downSql: MIGRATION_0006_RUNTIME_SETTINGS_DOWN_SQL,
+  },
+  {
+    name: MIGRATION_0007_UNIFIED_ENTRIES_NAME,
+    version: QRXP_SCHEMA_VERSION,
+    sql: MIGRATION_0007_UNIFIED_ENTRIES_SQL,
+    downSql: MIGRATION_0007_UNIFIED_ENTRIES_DOWN_SQL,
   },
 ];
 

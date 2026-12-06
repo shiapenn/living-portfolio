@@ -39,25 +39,37 @@ export function defineRepositoryConformanceTests(
       }
     });
 
-    // --- Ventures ---
-    it('creates, retrieves, and lists ventures', async () => {
-      const created = await repo.createVenture({
-        name: `${name} Venture Alpha`,
-        status: 'building',
-        links: [{ label: 'Source', url: 'https://example.com' }],
-        facets: { domain: 'systems' },
-      });
-      expect(created.id).toBeDefined();
-      expect(created.name).toBe(`${name} Venture Alpha`);
-      expect(created.status).toBe('building');
+    // --- Build Entries (WP-18.14a unified model) ---
+    it('creates, retrieves, and filters build entries with build_meta', async () => {
+      const slug = `build-${name.toLowerCase()}-${Date.now()}`;
+      const { entry } = await repo.createEntry(
+        {
+          slug,
+          title: `${name} Build Alpha`,
+          profile: 'build',
+          view: 'structured',
+          visibility: 'public',
+          build_meta: {
+            status: 'live',
+            description: 'Unified build entry',
+            primaryCta: { label: 'Source', url: 'https://example.com' },
+          },
+        },
+        {
+          body_md: 'Unified build entry body.',
+          body_hash: 'hash-build-alpha',
+        }
+      );
+      expect(entry.id).toBeDefined();
+      expect(entry.title).toBe(`${name} Build Alpha`);
+      expect(entry.build_meta?.primaryCta?.label).toBe('Source');
 
-      const fetched = await repo.getVenture(created.id);
-      expect(fetched).not.toBeNull();
-      expect(fetched?.id).toBe(created.id);
-      expect(fetched?.name).toBe(`${name} Venture Alpha`);
+      const fetched = await repo.getEntry(entry.id);
+      expect(fetched?.entry.id).toBe(entry.id);
+      expect(fetched?.entry.build_meta?.primaryCta?.url).toBe('https://example.com');
 
-      const all = await repo.listVentures();
-      expect(all.some((v) => v.id === created.id)).toBe(true);
+      const builds = await repo.listEntries({ visibility: ['public'], type: 'build' });
+      expect(builds.some((b) => b.id === entry.id)).toBe(true);
     });
 
     // --- Entries & Revisions ---

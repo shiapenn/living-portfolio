@@ -38,24 +38,28 @@ describe('DualWritePortfolioRepository Unit & Parity Verification (Fix 8, Fix 10
     });
   });
 
-  it('replicates venture creation and preserves primary ID in shadow', async () => {
-    const venture = await dualRepo.createVenture({
-      name: 'Dual Write Venture',
-      status: 'active',
-      facets: { domain: 'systems' },
-    });
+  it('replicates build entry creation and preserves primary ID in shadow', async () => {
+    const { entry } = await dualRepo.createEntry(
+      {
+        slug: 'dual-write-build',
+        title: 'Dual Write Build',
+        profile: 'build',
+        view: 'structured',
+        visibility: 'public',
+        build_meta: { status: 'live', primaryCta: { label: 'Open', url: 'https://example.com' } },
+      },
+      { body_md: 'Dual write build body', body_hash: 'hash-dual-build' }
+    );
 
-    expect(venture.id).toBeDefined();
+    expect(entry.id).toBeDefined();
 
-    // Verify presence in primary and shadow with exact same ID
-    const pV = await primary.getVenture(venture.id);
-    const sV = await shadow.getVenture(venture.id);
-    expect(pV).toEqual(venture);
-    expect(sV).toEqual(venture);
+    const pE = await primary.getEntry(entry.id);
+    const sE = await shadow.getEntry(entry.id);
+    expect(pE?.entry.id).toBe(entry.id);
+    expect(sE?.entry.id).toBe(entry.id);
 
-    // Verify dualRepo read records match in metrics
-    const readV = await dualRepo.getVenture(venture.id);
-    expect(readV).toEqual(venture);
+    const readE = await dualRepo.getEntry(entry.id);
+    expect(readE?.entry.id).toBe(entry.id);
 
     const metrics = dualRepo.getShadowMetrics();
     expect(metrics.totalMatches).toBeGreaterThan(0);
@@ -253,7 +257,10 @@ describe('DualWritePortfolioRepository Unit & Parity Verification (Fix 8, Fix 10
   });
 
   it('resets shadow metrics when resetShadowMetrics is invoked', async () => {
-    await dualRepo.createVenture({ name: 'Reset Test', status: 'building' });
+    await dualRepo.createEntry(
+      { slug: 'reset-test', title: 'Reset Test', profile: 'build', view: 'structured', visibility: 'public' },
+      { body_md: 'Reset body', body_hash: 'hash-reset' }
+    );
     expect(dualRepo.getShadowMetrics().totalCalls).toBeGreaterThan(0);
 
     dualRepo.resetShadowMetrics();
@@ -301,14 +308,7 @@ describe.skipIf(!isDatabaseConfigured)(
     it('dual-writes from InMemory to live PostgreSQL and verifies bit-for-bit parity across engines', async () => {
       const slug = `live-dual-${Date.now()}`;
 
-      // 1. Dual-write venture
-      const venture = await dualRepo.createVenture({
-        name: 'Live Dual Venture',
-        status: 'active',
-      });
-      expect(venture.id).toBeDefined();
-
-      // 2. Dual-write entry & revision
+      // 1. Dual-write entry & revision
       const { entry, revision } = await dualRepo.createEntry(
         {
           slug,
@@ -316,7 +316,6 @@ describe.skipIf(!isDatabaseConfigured)(
           profile: 'case-study',
           view: 'article',
           visibility: 'public',
-          venture_id: venture.id,
         },
         {
           body_md: '# Live Dual Testing\n\nAsserting persistence fidelity.',
@@ -374,7 +373,7 @@ describe.skipIf(!isDatabaseConfigured)(
       expect(readClaims[0].id).toBe(claim.id);
 
       // Verify parity check
-      const parity = await dualRepo.verifyParity({ venture_id: venture.id });
+      const parity = await dualRepo.verifyParity();
       if (!parity.isParityClean) {
         console.error('Dual-write parity mismatches:', JSON.stringify(parity.mismatches, null, 2));
       }

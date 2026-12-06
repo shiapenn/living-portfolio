@@ -543,7 +543,6 @@ export function createSettingsRoutes(
     if (!repo) return c.json({ files: [], sidecar: {} });
 
     const entries = await repo.listEntries({ visibility: ['public', 'unlisted', 'private'] });
-    const ventures = await repo.listVentures();
     const acceptedRelations = await repo.listAcceptedRelations();
 
     const markdownFiles = [];
@@ -598,7 +597,6 @@ export function createSettingsRoutes(
       schemaVersion: 'qrxp_v1.0.0',
       markdownFiles,
       sidecar: {
-        ventures,
         entries: sidecarEntries,
         relations: acceptedRelations,
       },

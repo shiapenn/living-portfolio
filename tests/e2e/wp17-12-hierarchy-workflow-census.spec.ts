@@ -396,7 +396,7 @@ test.describe('WP-17.12 Hierarchy & Workflow Checks (K6–K13)', () => {
   test('K13: Every visible input/select/textarea at 320px has computed font-size >= 16px', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.setViewportSize({ width: 320, height: 640 });
-    const routes = ['/admin/entries', '/admin/settings/answering', '/admin/settings/account', '/admin/settings/appearance', '/admin/ventures'];
+    const routes = ['/admin/entries', '/admin/settings/answering', '/admin/settings/account', '/admin/settings/appearance'];
     let checked = 0;
     const violations: string[] = [];
     for (const r of routes) {

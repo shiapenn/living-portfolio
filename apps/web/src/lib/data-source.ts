@@ -24,7 +24,6 @@ export interface WebDataClient {
   getEvidenceForEntry: (id: string) => Promise<Evidence[]>;
   listAnnotationsForRevision: (revId: string) => Promise<any[]>;
   getRevisions: (id: string) => Promise<Revision[]>;
-  listVentures: () => Promise<any[]>;
   getEscalationByStatusToken: (token: string) => Promise<any>;
   getEscalations: () => Promise<any[]>;
   getScopedConstraints: () => Promise<any[]>;
@@ -44,9 +43,6 @@ export function adaptDataSource(source: any): WebDataClient {
 
   // If source already implements listEntries, it is already a repository or WebDataClient!
   if (typeof source.listEntries === 'function') {
-    if (typeof source.listVentures !== 'function') {
-      source.listVentures = async () => [];
-    }
     if (typeof source.getEscalations !== 'function') {
       source.getEscalations = async () => [];
     }
@@ -139,14 +135,6 @@ export function adaptDataSource(source: any): WebDataClient {
         if (typeof source.getRevisions === 'function') return source.getRevisions(id);
         const res = await source.entries.get(id);
         return res?.revisions || [];
-      },
-      listVentures: async () => {
-        if (typeof source.listVentures === 'function') return source.listVentures();
-        if (typeof source.timeline?.ventures === 'function') {
-          const res = await source.timeline.ventures();
-          return res?.ventures || [];
-        }
-        return [];
       },
       getEscalationByStatusToken: async (token: string) => {
         if (typeof source.getEscalationByStatusToken === 'function') return source.getEscalationByStatusToken(token);

@@ -113,7 +113,7 @@ export interface EntrySummary {
   profile: string;
   view: string;
   visibility: string;
-  venture_id?: string | null;
+  build_meta?: Record<string, any> | null;
   created_at: string;
   updated_at: string;
   structureLevel?: number;

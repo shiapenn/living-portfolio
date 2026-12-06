@@ -14,12 +14,40 @@ export const EvidenceKindSchema = z.enum(['url', 'commit', 'file', 'media', 'pro
 export const QueryClassSchema = z.enum(['lookup', 'advisory', 'about']);
 export const DataClassSchema = z.enum(['public', 'unpublished', 'private', 'sensitive']);
 
+const HttpUrlSchema = z.string().trim().refine((v) => {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}, 'URL must start with http:// or https://');
+
+export const BuildMetaCoverSchema = z.object({
+  kind: z.enum(['image', 'video']),
+  uri: z.string().trim().min(1),
+  alt: z.string().optional().default(''),
+});
+
+export const BuildMetaCtaSchema = z.object({
+  label: z.string().trim().min(1),
+  url: HttpUrlSchema,
+});
+
+export const BuildMetaSchema = z.object({
+  cover: BuildMetaCoverSchema.nullable().optional(),
+  primaryCta: BuildMetaCtaSchema.nullable().optional(),
+  secondaryCta: BuildMetaCtaSchema.nullable().optional(),
+  status: z.string().optional(),
+  description: z.string().optional(),
+});
+
 export const EntryCreateSchema = z.object({
   slug: z.string().min(1).regex(/^[a-z0-9-]+$/),
   profile: z.string().default('case-study'),
   view: EntryViewSchema.default('article'),
   visibility: VisibilitySchema.default('private'),
-  venture_id: z.string().uuid().nullable().optional(),
+  build_meta: BuildMetaSchema.nullable().optional(),
   body_md: z.string().trim().min(1, 'Body content cannot be empty or whitespace'),
   valid_from: z.string().datetime().nullable().optional(),
   valid_to: z.string().datetime().nullable().optional(),
@@ -34,7 +62,7 @@ export const EntryUpdateSchema = z.object({
   profile: z.string().optional(),
   view: EntryViewSchema.optional(),
   visibility: VisibilitySchema.optional(),
-  venture_id: z.string().uuid().nullable().optional(),
+  build_meta: BuildMetaSchema.nullable().optional(),
   redactionPreviewToken: z.string().optional(),
   nda_confirmed: z.boolean().optional(),
 });

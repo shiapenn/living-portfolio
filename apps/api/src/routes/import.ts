@@ -135,7 +135,6 @@ export function createImportRoutes(
           profile: item.profile || 'case-study',
           view: 'article',
           visibility: publishAsIs ? 'public' : 'private',
-          venture_id: null,
           current_revision_id: null,
         },
         {
@@ -352,7 +351,6 @@ export function createImportRoutes(
           profile: item.profile || 'case-study',
           view: 'article',
           visibility: publishAsIs ? 'public' : 'private',
-          venture_id: null,
           current_revision_id: null,
         },
         {

@@ -10,41 +10,6 @@ export async function seedDemoPortfolio(repo: IPortfolioRepository): Promise<voi
   const existing = await repo.listEntries({ visibility: ['public', 'unlisted', 'private'] });
   if (existing.length > 0) return;
 
-  // 1. Ventures (§3.10)
-  const strataVenture = await repo.createVenture({
-    slug: 'strata-engine',
-    name: 'Strata Engine',
-    description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
-    status: 'live',
-    links: {
-      live: 'https://strata.example.com',
-      repo: 'https://github.com/example/strata-engine',
-      demo: 'https://strata.example.com/demo',
-    },
-    started_at: '2023-02-01T00:00:00Z',
-    facets: {
-      stack: 'TypeScript, PostgreSQL, Astro',
-      scale: 'Single-node / Edge CDN',
-      domain: 'Knowledge Systems',
-    },
-  });
-
-  const pulseVenture = await repo.createVenture({
-    slug: 'pg-pulse',
-    name: 'pg-pulse',
-    description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
-    status: 'maintained',
-    links: {
-      repo: 'https://github.com/example/pg-pulse',
-    },
-    started_at: '2021-06-15T00:00:00Z',
-    facets: {
-      stack: 'Go, PostgreSQL 15',
-      scale: '50k TPS',
-      domain: 'Database Infrastructure',
-    },
-  });
-
   // 2. Entry 1 (2021): Earlier approach using Redis locks (will be superseded by 2024 entry -> triggers Later-Thinking Banner §10.7)
   const entry2021Body = `## The goal
 We needed distributed job coordination across 16 worker nodes processing billing webhooks without double-charging customers.
@@ -71,7 +36,6 @@ Use Redis distributed locks when you already run Redis at scale, but always pair
       profile: 'case-study',
       view: 'structured',
       visibility: 'public',
-      venture_id: pulseVenture.id,
       current_revision_id: null,
     },
     {
@@ -152,7 +116,6 @@ When your throughput is under 50k TPS and PostgreSQL is already your source of t
       profile: 'case-study',
       view: 'structured',
       visibility: 'public',
-      venture_id: pulseVenture.id,
       current_revision_id: null,
     },
     {
@@ -282,7 +245,6 @@ Visualizing knowledge over time works best when spatial position strictly means 
       profile: 'design-project',
       view: 'structured',
       visibility: 'public',
-      venture_id: strataVenture.id,
       current_revision_id: null,
     },
     {
@@ -330,7 +292,6 @@ Visualizing knowledge over time works best when spatial position strictly means 
       profile: 'decision-record',
       view: 'article',
       visibility: 'public',
-      venture_id: null,
       current_revision_id: null,
     },
     {
@@ -369,7 +330,6 @@ Visualizing knowledge over time works best when spatial position strictly means 
       profile: 'freeform',
       view: 'article',
       visibility: 'public',
-      venture_id: strataVenture.id,
       current_revision_id: null,
     },
     {
@@ -392,7 +352,6 @@ Visualizing knowledge over time works best when spatial position strictly means 
       profile: 'freeform',
       view: 'article',
       visibility: 'private',
-      venture_id: null,
       current_revision_id: null,
     },
     {
@@ -406,6 +365,57 @@ Visualizing knowledge over time works best when spatial position strictly means 
     }
   );
   await repo.saveSpans(chunkMarkdown(revPrivate.id, `Confidential internal notes under client NDA: project codename Aurora uses custom FPGA acceleration.`));
+
+  // 7b. Build entries (unified entries with profile 'build' & build_meta — WP-18.14a)
+  // Seeded after primary case-study entries so existing entry[0] ordering stays stable.
+  await repo.createEntry(
+    {
+      slug: 'strata-engine',
+      title: 'Strata Engine',
+      profile: 'build',
+      view: 'article',
+      visibility: 'public',
+      build_meta: {
+        status: 'live',
+        description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
+        primaryCta: { label: 'Open live demo', url: 'https://strata.example.com/demo' },
+        secondaryCta: { label: 'Read source', url: 'https://github.com/example/strata-engine' },
+      },
+      current_revision_id: null,
+    },
+    {
+      body_md: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
+      body_hash: 'sha256-build-strata-engine',
+      written_at: '2023-02-01T00:00:00Z',
+      valid_from: '2023-02-01T00:00:00Z',
+      temporal_level: 'exact',
+      is_hindsight: false,
+    }
+  );
+
+  await repo.createEntry(
+    {
+      slug: 'pg-pulse',
+      title: 'pg-pulse',
+      profile: 'build',
+      view: 'article',
+      visibility: 'public',
+      build_meta: {
+        status: 'maintained',
+        description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
+        primaryCta: { label: 'View repository', url: 'https://github.com/example/pg-pulse' },
+      },
+      current_revision_id: null,
+    },
+    {
+      body_md: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
+      body_hash: 'sha256-build-pg-pulse',
+      written_at: '2021-06-15T00:00:00Z',
+      valid_from: '2021-06-15T00:00:00Z',
+      temporal_level: 'exact',
+      is_hindsight: false,
+    }
+  );
 
   // 8. Seed Escalations in Inbox (§6.2)
   await repo.saveEscalation({

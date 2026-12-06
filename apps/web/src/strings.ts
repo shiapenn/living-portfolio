@@ -18,6 +18,11 @@ export {
 } from './strings/en.js';
 
 export const STRINGS_EN = {
+  build: {
+    askAboutBuild: 'Ask about this build',
+    emptyTitle: 'No builds published yet',
+    emptyBody: 'Shipped products, tools, and production builds will appear here.',
+  },
   ask: {
     state: {
       tier1: {

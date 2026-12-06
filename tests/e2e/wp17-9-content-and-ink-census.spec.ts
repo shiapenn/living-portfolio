@@ -29,7 +29,6 @@ const ADMIN_ROUTES: Array<{ id: string; path: string }> = [
   { id: 'calibration', path: '/admin/calibration' },
   { id: 'structure', path: '/admin/structure' },
   { id: 'bookings', path: '/admin/bookings' },
-  { id: 'ventures', path: '/admin/ventures' },
   { id: 'pages', path: '/admin/pages' },
   { id: 'settings-index', path: '/admin/settings' },
   { id: 'settings-answering', path: '/admin/settings/answering' },

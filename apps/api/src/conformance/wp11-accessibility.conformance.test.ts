@@ -16,15 +16,6 @@ describe('WP-11.3 Conformance: Accessibility Mechanics (UX-15) & Structured View
   beforeEach(async () => {
     repo = new InMemoryPortfolioRepository();
 
-    const venture = await repo.createVenture({
-      slug: 'pg-pulse',
-      name: 'pg-pulse',
-      description: 'PostgreSQL lock contention monitor',
-      status: 'maintained',
-      links: { repo: 'https://github.com/example/pg-pulse' },
-      started_at: '2021-06-15T00:00:00Z',
-    });
-
     const body2021 = `## The goal
 We needed distributed job coordination across 16 worker nodes processing billing webhooks without double-charging customers.
 
@@ -50,7 +41,6 @@ Use Redis distributed locks when you already run Redis at scale, but always pair
         profile: 'case-study',
         view: 'structured',
         visibility: 'public',
-        venture_id: venture.id,
       },
       {
         body_md: body2021,

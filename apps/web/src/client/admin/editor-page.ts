@@ -785,9 +785,89 @@ function bootEditorPage(): void {
   });
   slugInput?.addEventListener('input', markDirty);
 
+  const buildSectionEl = document.getElementById('ref-build-section');
+  const buildCoverKindInput = document.getElementById('ref-build-cover-kind') as HTMLSelectElement | null;
+  const buildCoverUriInput = document.getElementById('ref-build-cover-uri') as HTMLInputElement | null;
+  const buildCoverAltInput = document.getElementById('ref-build-cover-alt') as HTMLInputElement | null;
+  const buildPrimaryLabelInput = document.getElementById('ref-build-primary-cta-label') as HTMLInputElement | null;
+  const buildPrimaryUrlInput = document.getElementById('ref-build-primary-cta-url') as HTMLInputElement | null;
+  const buildSecondaryLabelInput = document.getElementById('ref-build-secondary-cta-label') as HTMLInputElement | null;
+  const buildSecondaryUrlInput = document.getElementById('ref-build-secondary-cta-url') as HTMLInputElement | null;
+
+  const isValidHttpUrl = (raw: string): boolean => {
+    try {
+      const u = new URL(raw);
+      return u.protocol === 'http:' || u.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+
+  const syncBuildSectionVisibility = () => {
+    if (!buildSectionEl || !profileInput) return;
+    const isBuild = resolveEntrySection(profileInput.value).id === 'build';
+    if (isBuild) {
+      buildSectionEl.removeAttribute('hidden');
+      buildSectionEl.classList.remove('lp-is-hidden');
+    } else {
+      buildSectionEl.setAttribute('hidden', '');
+      buildSectionEl.classList.add('lp-is-hidden');
+    }
+  };
+  syncBuildSectionVisibility();
+
+  for (const el of [
+    buildCoverKindInput,
+    buildCoverUriInput,
+    buildCoverAltInput,
+    buildPrimaryLabelInput,
+    buildPrimaryUrlInput,
+    buildSecondaryLabelInput,
+    buildSecondaryUrlInput,
+  ]) {
+    el?.addEventListener('input', markDirty);
+    el?.addEventListener('change', markDirty);
+  }
+
+  const validateBuildFields = (): boolean => {
+    if (!profileInput || resolveEntrySection(profileInput.value).id !== 'build') return true;
+    let ok = true;
+    const pUrl = buildPrimaryUrlInput?.value.trim() ?? '';
+    if (pUrl && !isValidHttpUrl(pUrl)) {
+      if (buildPrimaryUrlInput) setFieldError(buildPrimaryUrlInput, 'Enter a valid http:// or https:// URL.');
+      ok = false;
+    } else if (buildPrimaryUrlInput) {
+      setFieldError(buildPrimaryUrlInput, null);
+    }
+    const sUrl = buildSecondaryUrlInput?.value.trim() ?? '';
+    if (sUrl && !isValidHttpUrl(sUrl)) {
+      if (buildSecondaryUrlInput) setFieldError(buildSecondaryUrlInput, 'Enter a valid http:// or https:// URL.');
+      ok = false;
+    } else if (buildSecondaryUrlInput) {
+      setFieldError(buildSecondaryUrlInput, null);
+    }
+    return ok;
+  };
+
+  const readBuildMeta = () => {
+    const kind = buildCoverKindInput?.value ?? '';
+    const uri = buildCoverUriInput?.value.trim() ?? '';
+    const alt = buildCoverAltInput?.value.trim() ?? '';
+    const pLabel = buildPrimaryLabelInput?.value.trim() ?? '';
+    const pUrl = buildPrimaryUrlInput?.value.trim() ?? '';
+    const sLabel = buildSecondaryLabelInput?.value.trim() ?? '';
+    const sUrl = buildSecondaryUrlInput?.value.trim() ?? '';
+    return {
+      cover: (kind === 'image' || kind === 'video') && uri ? { kind, uri, alt } : null,
+      primaryCta: pLabel && pUrl ? { label: pLabel, url: pUrl } : null,
+      secondaryCta: sLabel && sUrl ? { label: sLabel, url: sUrl } : null,
+    };
+  };
+
   // Details summary meta live sync
   const updateDetailsSummary = () => {
     markDirty();
+    syncBuildSectionVisibility();
     const metaEl = document.getElementById('ref-details-summary-meta');
     if (!metaEl || !dateInput || !temporalInput || !profileInput) return;
     const parsed = new Date(`${dateInput.value.slice(0, 10)}T00:00:00Z`);
@@ -796,7 +876,7 @@ function bootEditorPage(): void {
       : parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const resolved = resolveEntrySection(profileInput.value, { slug: slugInput?.value });
     const temporalStr = EDITOR_STRINGS.temporalShort[temporalInput.value] ?? 'Exact';
-    const profileStr = EDITOR_STRINGS.profileShort[profileInput.value] ?? 'Freeform';
+    const profileStr = EDITOR_STRINGS.profileShort[profileInput.value] ?? (profileInput.value === 'build' ? 'Build' : 'Freeform');
     metaEl.textContent = `${resolved.label} · ${profileStr} · ${dateStr} · ${temporalStr}`;
   };
   dateInput?.addEventListener('change', updateDetailsSummary);
@@ -811,15 +891,17 @@ function bootEditorPage(): void {
     const validFrom = rawDate.includes('T') ? rawDate : `${rawDate}T00:00:00.000Z`;
     const profile = profileInput?.value ?? 'freeform';
     const bodyMd = (bodyInput?.value ?? '').trim() || title || 'Untitled draft';
+    const isBuild = resolveEntrySection(profile).id === 'build';
     return {
       title,
       slug,
       body_md: bodyMd,
       profile,
-      view: profile === 'freeform' ? 'article' : 'structured',
+      view: profile === 'freeform' || isBuild ? 'article' : 'structured',
       visibility: toApiVisibility(vis),
       temporal_level: temporalInput?.value ?? 'exact',
       valid_from: validFrom,
+      ...(isBuild ? { build_meta: readBuildMeta() } : {}),
     };
   };
 
@@ -831,6 +913,9 @@ function bootEditorPage(): void {
     });
 
   const persistEntry = async (vis: Visibility): Promise<{ ok: boolean; error?: string }> => {
+    if (!validateBuildFields()) {
+      return { ok: false, error: 'Enter valid http:// or https:// URLs for Build buttons.' };
+    }
     const payload = buildPayload(vis);
     if (isNewEntry || !activeEntryId || activeEntryId === 'new') {
       const res = await apiRequest<{ entry?: { id: string } }>('/api/entries', {

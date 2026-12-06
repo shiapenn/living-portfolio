@@ -77,6 +77,26 @@ export function getStatusTone(label: string): ContractStatusTone {
   return STATUS_TONES[label] ?? 'neutral';
 }
 
+export const ENTRY_TYPES = [
+  {
+    "value": "work",
+    "label": "Work",
+    "defaultProfile": "case-study"
+  },
+  {
+    "value": "writing",
+    "label": "Writing",
+    "defaultProfile": "freeform"
+  },
+  {
+    "value": "build",
+    "label": "Build",
+    "defaultProfile": "build"
+  }
+] as const;
+
+export type EntryTypeValue = (typeof ENTRY_TYPES)[number]['value'];
+
 export const VERB_VOCABULARY = [
   "Save",
   "Insert",
