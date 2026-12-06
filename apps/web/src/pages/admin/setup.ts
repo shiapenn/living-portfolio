@@ -169,9 +169,9 @@ export function renderAdminSetupPage(): string {
             <div class="lp-action-bar lp-action-bar-item" data-c="ActionBar" data-level="item">
               ${renderButton({ id: 'lp-provider-test-save', label: 'Test and save', variant: 'secondary', type: 'button' })}
             </div>
+            ${renderStatusLine({ id: 'setup-provider-status' })}
           </div>
         </div>
-        ${renderStatusLine({ id: 'setup-provider-status' })}
         <div class="lp-sr-only" aria-hidden="true">
           ${PROVIDERS_CATALOG.map((p) => `<span id="status-${p.id}">${p.id === 'local' ? 'Configured' : 'Not configured'}</span>`).join('')}
         </div>
