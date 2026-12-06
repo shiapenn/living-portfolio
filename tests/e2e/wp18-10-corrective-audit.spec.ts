@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 import {
   WP17_MANIFEST,
   seedManifestFixtures,
@@ -49,6 +49,9 @@ function pngDimensions(buf: Buffer): { width: number; height: number } {
 }
 
 test.describe('WP-18.10 Corrective Slice Checks (K44–K54)', () => {
+  test.afterAll(async () => {
+    await resetRuntimeSettings();
+  });
   test.setTimeout(300_000);
 
   let fixtures: ManifestFixtures;

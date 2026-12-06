@@ -53,6 +53,7 @@ export type ManifestStateAction =
   | 'toast-stack'
   | 'toast-draft-restored'
   | 'toast-failure'
+  | 'entries-import-button'
   | 'entries-empty';
 
 export interface ManifestPrecondition {
@@ -890,11 +891,12 @@ export const WP17_MANIFEST: ManifestEntry[] = [
   },
   {
     id: 'entries-import-button',
-    route: '/admin/entries',
+    route: '/admin/entries?state=draft',
     archetype: 'list',
     stateLabel: 'Entries list (Import secondary action)',
     assertion: 'Entries header shows secondary Import button next to primary New entry (K114)',
     checkIds: ['K114'],
+    action: 'entries-import-button',
     markerSelector: '#btn-entries-import',
     preconditions: [
       { selector: '#btn-entries-import', description: 'Secondary Import button must be visible in header' },
@@ -1435,6 +1437,9 @@ export async function navigateToManifestEntry(
   } else if (entry.action === 'setup-step-6-preview-sans') {
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(2).click();
+  } else if (entry.action === 'entries-import-button') {
+    await page.selectOption('#entries-filter-state', 'private');
+    await page.waitForTimeout(300);
   } else if (entry.action === 'entries-empty') {
     await page.fill('#entries-search', '__no_matching_entry_wp18_13e__');
     await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });

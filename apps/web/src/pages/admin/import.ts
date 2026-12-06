@@ -65,11 +65,11 @@ export async function renderAdminImportPage(repo: WebDataClient, options: { nonc
             <div data-c="Field" data-rel="field" class="lp-field lp-field-file">
               <label class="lp-field-label" for="import-files-input">Upload files</label>
               <div class="lp-stack lp-gap-tight">
-                <div class="lp-field-file-row">
+                <div class="lp-field-file-row" data-rel="control">
                   <input id="import-files-input" type="file" multiple accept=".md,.markdown,.txt,.html,.htm,.docx,.pdf,.zip" class="lp-sr-only lp-field-file-input" />
                   <label data-c="Button" class="lp-btn lp-btn-secondary lp-field-file-trigger" for="import-files-input">Choose files</label>
                 </div>
-                <p id="import-files-hint" class="lp-field-help">Markdown, text, HTML, DOCX, PDF, or ZIP</p>
+                <p id="import-files-hint" class="lp-help-text">Markdown, text, HTML, DOCX, PDF, or ZIP</p>
                 <p id="import-files-status" class="lp-help-text lp-is-hidden" aria-live="polite" hidden></p>
                 <div id="import-files-errors" data-purpose="feedback" data-scenario="file-validation" class="lp-field-error lp-stack lp-gap-tight lp-is-hidden" hidden></div>
               </div>

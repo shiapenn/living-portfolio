@@ -325,8 +325,8 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     // Step 3 to Step 4
     await sharedPage.click('#wizard-step-3 button[data-target="4"]');
     await expect(sharedPage.locator('#wizard-step-4')).toBeVisible();
-    // Test alert is disabled (cannot be invoked to trigger an error)
-    await expect(sharedPage.locator('#btn-setup-test-alert')).toBeDisabled();
+    // Dead Test Delivery Notification control removed in WP-18.13e
+    await expect(sharedPage.locator('#btn-setup-test-alert')).toHaveCount(0);
 
     // Step 4 to Step 5
     await sharedPage.click('#wizard-step-4 button[data-target="5"]');

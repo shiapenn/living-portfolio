@@ -416,13 +416,15 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
       wrap.appendChild(a);
       document.body.appendChild(wrap);
       const cs = getComputedStyle(a);
+      const color = cs.color;
+      const textDecorationLine = cs.textDecorationLine;
       const probe = document.createElement('span');
       probe.style.color = 'var(--lp-color-text-on-accent)';
       document.body.appendChild(probe);
       const expectedColor = getComputedStyle(probe).color;
       probe.remove();
       wrap.remove();
-      return { color: cs.color, expectedColor, textDecorationLine: cs.textDecorationLine };
+      return { color, expectedColor, textDecorationLine };
     });
     expect(ctaStyle.color).toBe(ctaStyle.expectedColor);
     expect(ctaStyle.textDecorationLine).toBe('none');
