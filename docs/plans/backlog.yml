@@ -439,6 +439,9 @@ items:
     size: L
     expected_minutes: 75
     gate: L-review
+    release:
+      by: L
+      block: "2026-12-06"
     acceptance: "V56, V57 (single page, progressive Providers, Model as Choice, Test and save as Secondary and real), V58, owner-name field in Setup and Settings > Site, Step 4 dead control removed, V77, Import secondary action on Entries"
     status: ready
 
@@ -450,6 +453,9 @@ items:
     size: L
     expected_minutes: 75
     gate: L-review
+    release:
+      by: L
+      block: "2026-12-06"
     acceptance: "V61 (retire /ask, /timeline, timeline-asof; redirects to Home with panel open; sitemap; /ask/status/:token stays), V62 footer, V63 header and mobile sheet, V64 and V71 panels (full height, equal width, icon in strip, no close button, vertical strata timeline, Ask When/Where/What/textarea/distinct answer block), pub-404 buttons, UX-44 currentRevision-only strata/list query fix"
     status: ready
 

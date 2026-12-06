@@ -229,7 +229,8 @@
 | `H014` | WP-13 onboarding and authentication gate closure | `active` | [H014-wp-13-onboarding-and-authentication-gate-closure.md](handovers/H014-wp-13-onboarding-and-authentication-gate-closure.md) | — |
 | `H015` | WP-14 entry lifecycle integrity gate closure | `active` | [H015-wp-14-entry-lifecycle-integrity-gate-closure.md](handovers/H015-wp-14-entry-lifecycle-integrity-gate-closure.md) | `H014` |
 | `H016` | WP-15 design system and editor gate closure | `active` | [H016-wp-15-design-system-and-editor-gate-closure.md](handovers/H016-wp-15-design-system-and-editor-gate-closure.md) | — |
-| `H017` | WP-16 admin shell, entries, and inbox gate closure | `active` | [H017-wp-16-admin-shell-entries-gate-closure.md](handovers/H017-wp-16-admin-shell-entries-gate-closure.md) | `H016` |
+| `H017` | WP-16 admin shell, entries, and inbox gate closure | `superseded` | [H017-wp-16-admin-shell-entries-gate-closure.md](handovers/H017-wp-16-admin-shell-entries-gate-closure.md) | `H016` |
+| `H018` | WP-18.13d design-system carry-over handover | `active` | [H018-wp-1813d-design-system-carry-over-handover.md](handovers/H018-wp-1813d-design-system-carry-over-handover.md) | `H017` |
 
 ## Plans & Protocols (Class P)
 
