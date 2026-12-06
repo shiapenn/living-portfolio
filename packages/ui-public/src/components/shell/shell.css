@@ -450,6 +450,21 @@
     padding-top: var(--pub-space-stack-md);
     margin-bottom: var(--pub-space-stack-lg);
   }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .pub-home-section {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
   .pub-home-section + .pub-home-section {
     margin-top: var(--pub-space-section);
   }
