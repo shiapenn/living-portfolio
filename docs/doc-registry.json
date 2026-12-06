@@ -2417,5 +2417,13 @@
     "path": "docs/execution-reports/A203-wp-1813e-setup-and-import-journeys.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "A204",
+    "title": "WP-19.1b Public Frame Completion",
+    "class": "A",
+    "path": "docs/execution-reports/A204-wp-191b-public-frame-completion.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

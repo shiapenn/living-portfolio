@@ -209,6 +209,7 @@
 | `A201` | WP-18.13c Hygiene and Ratchets (V83–V87, V89; K83–K89, I10–I11) | `active` | [A201-wp-18-13c-hygiene-and-ratchets.md](execution-reports/A201-wp-18-13c-hygiene-and-ratchets.md) | — |
 | `A202` | WP-18.13d Design-System Carry-Over (V70, V65/V88, V66, V72, V81; K90–K100) | `active` | [A202-wp-18-13d-design-system-carryover.md](execution-reports/A202-wp-18-13d-design-system-carryover.md) | — |
 | `A203` | WP-18.13e Setup and Import journeys | `active` | [A203-wp-1813e-setup-and-import-journeys.md](execution-reports/A203-wp-1813e-setup-and-import-journeys.md) | — |
+| `A204` | WP-19.1b Public Frame Completion | `active` | [A204-wp-191b-public-frame-completion.md](execution-reports/A204-wp-191b-public-frame-completion.md) | — |
 
 ## Handover Snapshots (Class H)
 
