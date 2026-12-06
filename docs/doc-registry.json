@@ -1279,7 +1279,7 @@
     "title": "WP-16 admin shell, entries, and inbox gate closure",
     "class": "H",
     "path": "docs/handovers/H017-wp-16-admin-shell-entries-gate-closure.md",
-    "status": "active",
+    "status": "superseded",
     "supersedes": "H016"
   },
   {
@@ -2401,5 +2401,13 @@
     "path": "docs/execution-reports/A202-wp-18-13d-design-system-carryover.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "H018",
+    "title": "WP-18.13d design-system carry-over handover",
+    "class": "H",
+    "path": "docs/handovers/H018-wp-1813d-design-system-carry-over-handover.md",
+    "status": "active",
+    "supersedes": "H017"
   }
 ]
