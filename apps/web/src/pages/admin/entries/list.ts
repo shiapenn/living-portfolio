@@ -69,7 +69,6 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     headingTag: 'h2',
     title: ENTRIES_LIST_STRINGS.states.emptyTitle,
     body: ENTRIES_LIST_STRINGS.states.emptyBody,
-    actionHtml: `<a data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
     hidden: Boolean(paged.length),
   });
 
@@ -139,7 +138,7 @@ ${renderButton({ id: 'btn-entries-delete-confirm', label: ENTRIES_LIST_STRINGS.d
     title: ENTRIES_LIST_STRINGS.heading,
     description: ENTRIES_LIST_STRINGS.lead,
     archetype: 'list',
-    actionsHtml: `<a data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm">${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</a>`,
+    actionsHtml: `<div class="lp-row lp-gap-tight"><a id="btn-entries-import" data-c="Button" href="/admin/import" class="lp-btn lp-btn-secondary lp-btn-sm"><span>Import</span></a><a id="btn-entries-new" data-c="Button" href="/admin/entries/new" class="lp-btn lp-btn-primary lp-btn-sm"><span>${escapeHtml(ENTRIES_LIST_STRINGS.newEntryLabel)}</span></a></div>`,
     bodyHtml,
   });
 

@@ -1,4 +1,5 @@
 import { registerSettingsModule } from './registry.js';
+import { siteModule } from './modules/site.js';
 import { answeringModule } from './modules/answering.js';
 import { providersModule } from './modules/providers.js';
 import { appearanceModule } from './modules/appearance.js';
@@ -32,6 +33,7 @@ let initialized = false;
 export function ensureBuiltinSettingsModulesRegistered(): void {
   if (initialized) return;
   initialized = true;
+  registerSettingsModule(siteModule);
   registerSettingsModule(answeringModule);
   registerSettingsModule(providersModule);
   registerSettingsModule(appearanceModule);

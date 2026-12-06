@@ -243,6 +243,10 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
             id: el.id || '',
             tag: el.tagName.toLowerCase(),
             disabled: (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true',
+            alreadySelected:
+              el.getAttribute('aria-pressed') === 'true' ||
+              el.getAttribute('aria-selected') === 'true' ||
+              el.getAttribute('aria-checked') === 'true',
             label: (el.innerText || el.getAttribute('aria-label') || el.getAttribute('title') || el.id || `btn-${idx}`).trim().slice(0, 60),
             type: el.getAttribute('type') || '',
           }));
@@ -260,9 +264,9 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
         }
       }
 
-      // 2. Click enabled non-destructive controls (skip Delete/Revoke/Sign out/Remove/Export/Download to avoid destroying state or triggering downloads)
+      // 2. Click enabled non-destructive controls (skip Delete/Revoke/Sign out/Remove/Export/Download and already-active tabs)
       const enabledIndices = controls
-        .filter((c) => !c.disabled && !/delete|revoke|sign out|remove|discard|confirm|export|download/i.test(c.label))
+        .filter((c) => !c.disabled && !c.alreadySelected && !/delete|revoke|sign out|remove|discard|confirm|export|download/i.test(c.label))
         .slice(0, 8);
 
       const entryUrl = page.url();
@@ -369,7 +373,7 @@ test.describe('WP-18.13c Real Journeys & I10 Ratchet (K88, I10)', () => {
       };
       writeFileSync(I10_BASELINE_PATH, JSON.stringify(baseline, null, 2) + '\n', 'utf8');
       console.log(`[I10] Recorded baseline: ${offenders.length} offender(s).`);
-      for (const o of offenders.slice(0, 10)) {
+      for (const o of offenders) {
         console.log(`  - [${o.kind}] ${o.state} ${o.selector} ("${o.label}")`);
       }
       return;

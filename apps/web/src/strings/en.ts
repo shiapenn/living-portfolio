@@ -37,6 +37,11 @@ export const WIZARD_STRINGS = {
     title: 'Owner Account Setup',
     subtitle: 'Initialize your private administrative account. The next screen shows the authenticator QR code. You can change your username and password later in Settings › Account.',
     fields: {
+      ownerName: {
+        label: 'Your name',
+        placeholder: 'Your display name',
+        help: 'Shown on your site.',
+      },
       username: {
         label: 'Owner Username',
         help: 'The administrative username for logging into your portfolio. Used to authenticate to the admin workspace.',
@@ -93,9 +98,9 @@ export const WIZARD_STRINGS = {
       },
     ],
     originUrl: {
-      label: 'Public Web Address',
+      label: 'Public Web Address (optional)',
       placeholder: 'https://portfolio.example.org',
-      help: 'The address people will visit, for example https://yourname.com. Skip to try it on this computer. Sets your canonical URLs and security origin checks.',
+      help: 'Leave empty to use the address you open this site from.',
     },
     backButton: 'Back',
     nextButton: 'Continue',
@@ -225,9 +230,13 @@ export const WIZARD_STRINGS = {
       ],
       closing: 'Now try one of yours — create your first case study or launch the Import Planner to stage twenty existing documents.',
     },
+    previewSample: {
+      eyebrow: 'Sample preview',
+      heading: 'Shipping reliable systems under load',
+      body: 'Document real decisions, trade-offs, and measurable outcomes in a calm, durable reading format.',
+    },
     deployNotice: 'The static reading site is automatically compiled and deployed on completion.',
-    finishButton: 'Go to your dashboard',
-    importButton: 'Import writing you already have',
+    finishButton: "Let's get started",
     backButton: 'Back to Backups',
   },
 } as const;

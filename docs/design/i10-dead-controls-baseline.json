@@ -1,8 +1,8 @@
 {
   "$schema": "living-portfolio.i10-dead-controls-baseline.v1",
-  "updated": "2026-12-02",
+  "updated": "2026-12-06",
   "note": "I10 ratchet baseline: dead controls and permanently disabled controls across manifest states; count may only decrease.",
-  "count": 34,
+  "count": 26,
   "firstTenOffenders": [
     {
       "state": "entries-paged-first",
@@ -19,7 +19,7 @@
     {
       "state": "contradictions-found",
       "kind": "permanently-disabled",
-      "selector": "button[7]",
+      "selector": "button[5]",
       "label": "Keep newer"
     },
     {
@@ -29,16 +29,16 @@
       "label": "Pause"
     },
     {
-      "state": "import",
+      "state": "import-review",
       "kind": "dead-control",
-      "selector": "#btn-load-sample",
-      "label": "Load sample entries"
+      "selector": "button[1]",
+      "label": "Include"
     },
     {
-      "state": "import-file-errors",
+      "state": "import-review",
       "kind": "dead-control",
-      "selector": "#btn-load-sample",
-      "label": "Load sample entries"
+      "selector": "#btn-commit-batch",
+      "label": "Import included"
     },
     {
       "state": "quick-log-error",

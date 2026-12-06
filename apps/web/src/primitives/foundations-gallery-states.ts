@@ -1,3 +1,4 @@
+import { renderButton } from './button.js';
 import { renderSectionHeader } from './section-header.js';
 import { renderStatusDot } from './chip.js';
 import { renderPageNotice } from '../components/feedback.js';
@@ -21,7 +22,7 @@ export function renderStateMatrixSection(): string {
           <button type="button" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm lp-state-focus">Focus</button>
           <button type="button" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm lp-state-active">Active</button>
           <button type="button" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm" disabled>Disabled</button>
-          <button type="button" data-c="Button" class="lp-btn lp-btn-primary lp-btn-sm" aria-busy="true">Saving…</button>
+          ${renderButton({ label: 'Save', variant: 'primary', size: 'sm', loading: true })}
         </div>
         <div class="lp-state-matrix-row">
           <button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm">Default</button>
@@ -29,7 +30,7 @@ export function renderStateMatrixSection(): string {
           <button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm lp-state-focus">Focus</button>
           <button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm lp-state-active">Active</button>
           <button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm" disabled>Disabled</button>
-          <button type="button" data-c="Button" class="lp-btn lp-btn-secondary lp-btn-sm" aria-busy="true">Checking…</button>
+          ${renderButton({ label: 'Check', variant: 'secondary', size: 'sm', loading: true })}
         </div>
         <div class="lp-state-matrix-row">
           <button type="button" data-c="Button" class="lp-btn lp-btn-text lp-btn-sm">Default</button>

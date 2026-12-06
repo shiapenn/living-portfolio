@@ -26,9 +26,7 @@ test.describe('WP-18.7 Real file import UI E2E', () => {
     await expect(page.locator('#import-files-errors')).toContainText('corrupt.pdf');
     expect(await page.locator('#import-paste-area').inputValue()).toContain('Uploaded Architecture Note');
 
-    await page.click('#btn-generate-plan');
-    await expect(page.locator('#import-step-plan')).toBeVisible();
-    await page.click('#btn-proceed-triage');
+    await page.click('#btn-import-review');
     await expect(page.locator('#import-step-triage')).toBeVisible();
     await page.locator('[data-item-action="include"][data-index="0"]').click();
     await page.click('#btn-commit-batch');

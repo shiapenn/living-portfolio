@@ -24,8 +24,11 @@ export function renderToast(props: ToastProps): string {
   const actionBtn = props.actionLabel
     ? `<button type="button" data-c="Button"${props.actionId ? ` id="${escapeHtml(props.actionId)}"` : ''} class="${btnClass} lp-toast-action"><span>${escapeHtml(props.actionLabel)}</span></button>`
     : '';
-  const dismissBtn = `<button type="button" data-c="Button" class="${btnClass} lp-toast-dismiss" aria-label="Dismiss notification"><span>Dismiss</span></button>`;
-  return `<div${idAttr} data-c="toast" data-tone="${tone}" role="${role}" aria-live="${ariaLive}" aria-atomic="true" class="lp-toast"><span class="lp-toast-message" data-purpose="feedback">${escapeHtml(props.message)}</span><div class="lp-toast-actions">${actionBtn}${dismissBtn}</div></div>`;
+  const dismissBtn = tone === 'danger'
+    ? `<button type="button" data-c="Button" class="${btnClass} lp-toast-dismiss" aria-label="Dismiss notification"><span>Dismiss</span></button>`
+    : '';
+  const actionsHtml = actionBtn || dismissBtn ? `<div class="lp-toast-actions">${actionBtn}${dismissBtn}</div>` : '';
+  return `<div${idAttr} data-c="toast" data-tone="${tone}" role="${role}" aria-live="${ariaLive}" aria-atomic="true" class="lp-toast"><span class="lp-toast-message" data-purpose="feedback">${escapeHtml(props.message)}</span>${actionsHtml}</div>`;
 }
 
 export function renderToastRegion(initialToastsHtml = ''): string {

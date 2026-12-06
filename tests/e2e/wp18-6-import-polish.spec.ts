@@ -9,17 +9,14 @@ test.describe('WP-18.6 Import stepper polish E2E', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/admin/import', { waitUntil: 'networkidle' });
 
-    // Step 1: Add material
-    await page.click('#btn-load-sample');
-    await page.click('#btn-generate-plan');
+    // Step 1: Add material (2-step flow, V77)
+    await page.fill(
+      '#import-paste-area',
+      '# Note One\n\nFirst body.\n\n---\n\n# Note Two\n\nSecond body.\n\n---\n\n# Note Three\n\nThird body.'
+    );
+    await page.click('#btn-import-review');
 
-    // Step 2: Plan (no external provider in test env -> local summary only, no paid radio card)
-    await expect(page.locator('#import-step-plan')).toBeVisible();
-    await expect(page.locator('#plan-local-summary')).toBeVisible();
-    await expect(page.locator('#plan-tier-paid')).toHaveCount(0);
-
-    // Step 3: Review
-    await page.click('#btn-proceed-triage');
+    // Step 2: Review
     await expect(page.locator('#import-step-triage')).toBeVisible();
     await expect(page.locator('#import-review-counter')).toHaveText('0 of 3 reviewed');
 
@@ -43,7 +40,8 @@ test.describe('WP-18.6 Import stepper polish E2E', () => {
     await expect(page.locator('#import-done-summary')).toContainText('Imported 1 entry as a private draft.');
 
     const nextItems = page.locator('#import-done-next-steps [data-c="Item"]');
-    await expect(nextItems).toHaveCount(3);
+    await expect(nextItems).toHaveCount(2);
+    await expect(page.locator('#btn-import-view-entries')).toBeVisible();
     await expect(page.locator('#btn-import-return-today')).toHaveCount(0);
 
     // Clicking "Import more material" resets cleanly to Step 1

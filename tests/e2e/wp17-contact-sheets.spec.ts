@@ -11,8 +11,8 @@ import {
 } from './wp17-manifest.js';
 import { PUBLIC_STATES } from './public-states-manifest.js';
 
-const OUT_DIR = join(process.cwd(), 'test-results', 'wp18-13d-contact-sheets');
-const BEFORE_STAGING = '/tmp/wp18-13d-before-6c95123';
+const OUT_DIR = process.env.SHEETS_OUT_DIR || join(process.cwd(), 'test-results', 'wp18-13e-contact-sheets');
+const BEFORE_STAGING = process.env.SHEETS_BEFORE_DIR || '/tmp/wp18-13e-before-eccf875';
 
 type ShotSpec = { width: number; height: number; theme: 'light' | 'dark' };
 const SHOTS_FULL: ShotSpec[] = [
@@ -242,22 +242,34 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
     }
     await page2x.evaluate(() => (window as any).clearAllToasts());
 
-    // 3b. Text-button cluster 2x close-ups (rest / hover / focus)
-    await page2x.goto('/admin/_gallery', { waitUntil: 'networkidle' });
+    // 3b. Text-button cluster 2x close-ups (rest / hover / focus on real import-review "Leave out")
+    await page2x.goto('/admin/import', { waitUntil: 'networkidle' });
+    await page2x.fill('#import-paste-area', '# Architecture Note\n\nDocumented design decisions for the edge gateway.\n\n---\n\n# Postgres Advisory Locks\n\nMigrated webhook workers to advisory locks.');
+    const reviewTrigger = page2x.locator('#btn-import-review, #btn-generate-plan').first();
+    await reviewTrigger.click();
+    await Promise.race([
+      page2x.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
+      page2x.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 }),
+    ]);
+    const proceedBtn = page2x.locator('#btn-proceed-triage');
+    if (await proceedBtn.isVisible().catch(() => false)) {
+      await proceedBtn.click();
+    }
+    await page2x.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     for (const theme of ['light', 'dark'] as const) {
       await prepCleanShot(page2x, theme);
-      const cluster = page2x.locator('#gallery-buttons').first();
-      const textBtn = cluster.locator('.lp-btn-text').first();
+      const cluster = page2x.locator('#triage-card-0 [data-c="ActionBar"], #triage-card-0 .lp-action-bar').first();
+      const textBtn = cluster.locator('[data-item-action="leave-out"]').first();
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-rest-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-rest-2x-${theme}.png`, state: `Text-button cluster rest (2x ${theme})`, assertion: 'V66 rest hit box >= 32px', checkIds: 'V66, K94' });
+      indexRows.push({ file: `closeup-text-buttons-rest-2x-${theme}.png`, state: `Import-review text-button cluster rest (2x ${theme})`, assertion: 'V66 rest hit box >= 32px on real Leave out cluster', checkIds: 'V66, K94, K105' });
       await textBtn.hover();
       await page2x.waitForTimeout(150);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-hover-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill', checkIds: 'V66, K94' });
+      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Import-review text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill on Leave out', checkIds: 'V66, K94, K105' });
       await textBtn.focus();
       await page2x.waitForTimeout(100);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-focus-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Text-button cluster focus (2x ${theme})`, assertion: 'V66 visible focus ring', checkIds: 'V66, K94' });
+      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Import-review text-button cluster focus (2x ${theme})`, assertion: 'V66 visible focus ring on Leave out', checkIds: 'V66, K94, K105' });
     }
 
     // 3c. Choice radio & checkbox 2x close-ups (selected, unselected, hover, focus)
@@ -333,10 +345,32 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
       }
     }
 
+    // 3g. WP-18.13e 2x close-ups in both themes: progressive reveal (collapsed, expanded, error, connected), import file-errors stack, Settings > Site
+    const wp1813eCloseups: Array<{ id: string; stateId: string; selector: string; label: string; checks: string }> = [
+      { id: 'closeup-setup-step3-collapsed-2x', stateId: 'setup-step-3', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (collapsed)', checks: 'V93, K108' },
+      { id: 'closeup-setup-step3-expanded-2x', stateId: 'setup-step-3-provider-selected', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (expanded)', checks: 'V93, K108, K109' },
+      { id: 'closeup-setup-step3-error-2x', stateId: 'setup-step-3-key-error', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (inline key error)', checks: 'V93, K108' },
+      { id: 'closeup-setup-step3-connected-2x', stateId: 'setup-step-3-connected', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (connected)', checks: 'V93, K108' },
+      { id: 'closeup-import-file-errors-stack-2x', stateId: 'import-file-errors', selector: '.lp-field-file', label: 'Import file-errors vertical stack (hint above status above errors)', checks: 'V77, K112' },
+      { id: 'closeup-settings-site-2x', stateId: 'settings-site', selector: '#settings-module-form', label: 'Settings > Site form', checks: 'K107, K115' },
+    ];
+    for (const c of wp1813eCloseups) {
+      const mEntry = WP17_MANIFEST.find((e) => e.id === c.stateId);
+      if (!mEntry) continue;
+      for (const theme of ['light', 'dark'] as const) {
+        await navigateToManifestEntry(page2x, mEntry, fixtures, theme);
+        await prepCleanShot(page2x, theme);
+        const loc = page2x.locator(c.selector).first();
+        const file = `${c.id}-${theme}.png`;
+        await loc.screenshot({ path: join(OUT_DIR, file) });
+        indexRows.push({ file, state: `${c.label} (2x ${theme})`, assertion: c.label, checkIds: c.checks });
+      }
+    }
+
     await ctx2x.close();
 
     const idxLines = [
-      '# WP-18.13d Design-System Carry-Over Contact Sheets Index',
+      '# WP-18.13e Setup and Import Journeys Contact Sheets Index',
       '',
       '| File | State | Assertion | Check ID |',
       '| --- | --- | --- | --- |',

@@ -17,6 +17,7 @@ export interface DashboardOptions {
   backupOverdue?: boolean;
   legacyRecoveryUsed?: boolean;
   storageUsagePct?: number;
+  publicAddress?: string;
 }
 
 interface AttentionItem {
@@ -43,6 +44,15 @@ export async function renderAdminDashboardPage(
   const answeringOn = options.answeringEnabled ?? true;
 
   const items: AttentionItem[] = [];
+  if (options.publicAddress !== undefined && !options.publicAddress.trim()) {
+    items.push({
+      id: 'att-public-address',
+      tone: 'neutral',
+      badge: 'Site',
+      summary: 'Public web address not set · Set in Site settings',
+      actionHref: '/admin/settings/site',
+    });
+  }
   if (!answeringOn) {
     items.push({
       id: 'att-answering-paused',

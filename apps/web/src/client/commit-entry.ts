@@ -144,7 +144,7 @@ export async function commitEntry(intent: Intent): Promise<boolean> {
         const message =
           putRes.status === 409
             ? errData.error || errData.message || `An entry with slug '${s.slug}' already exists. Choose a different slug.`
-            : errData.message || errData.error || `Error updating entry (HTTP ${putRes.status})`;
+            : errData.message || errData.error || 'Could not save entry. Try again.';
         showEditorFeedback(`<div class="later-thinking-banner" role="alert">${escapeClientHtml(message)}</div>`, true);
         return false;
       }
@@ -208,7 +208,7 @@ export async function commitEntry(intent: Intent): Promise<boolean> {
         const message =
           postRes.status === 409
             ? errData.error || errData.message || `An entry with slug '${s.slug}' already exists. Choose a different slug.`
-            : errData.message || errData.error || `Error creating entry (HTTP ${postRes.status})`;
+            : errData.message || errData.error || 'Could not save entry. Try again.';
         showEditorFeedback(`<div class="later-thinking-banner" role="alert">${escapeClientHtml(message)}</div>`, true);
         return false;
       }

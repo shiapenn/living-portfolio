@@ -166,18 +166,21 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     await expect(page.locator('[data-c="toast"][data-tone="danger"]')).toHaveAttribute('role', 'alert');
     await expect(page.locator('[data-c="toast"][data-tone="danger"]')).toHaveAttribute('aria-live', 'assertive');
 
-    // Mobile (< 1024): top-centre, offset 16px, width <= min(360, 320 - 2*12 = 296)
+    // Mobile (< 1024): top-centre below app bar (app-bar height + S2), width <= min(360, 320 - 2*S3 = 288)
     await page.setViewportSize({ width: 320, height: 640 });
     const mobileGeom = await page.locator('#lp-toast-region').evaluate((el) => {
       const r = el.getBoundingClientRect();
+      const bar = document.querySelector<HTMLElement>('.lp-admin-header');
+      const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 48;
       return {
         topGap: Math.round(r.top),
+        expectedTop: barH + 8,
         leftGap: Math.round(r.left),
         rightGap: Math.round(window.innerWidth - r.right),
         width: Math.round(r.width),
       };
     });
-    expect(Math.abs(mobileGeom.topGap - 24)).toBeLessThanOrEqual(2);
+    expect(Math.abs(mobileGeom.topGap - mobileGeom.expectedTop)).toBeLessThanOrEqual(2);
     expect(Math.abs(mobileGeom.leftGap - mobileGeom.rightGap)).toBeLessThanOrEqual(2);
     expect(mobileGeom.width).toBeLessThanOrEqual(288);
 
@@ -401,16 +404,27 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     expect(resetCss).not.toMatch(/\.lp-empty-state\s+a\b/);
 
     await ensureAdminLoggedIn(page);
-    await safeGoto(page, '/admin/entries?q=__nonexistent_wp18_13d__');
+    await safeGoto(page, '/admin/entries');
 
-    const ctaStyle = await page.locator('.lp-empty-state a.lp-btn-primary, .lp-empty-state .lp-btn-primary').first().evaluate((el) => {
-      const cs = getComputedStyle(el);
+    const ctaStyle = await page.evaluate(() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'lp-empty-state';
+      const a = document.createElement('a');
+      a.href = '#';
+      a.className = 'lp-btn lp-btn-primary lp-btn-sm';
+      a.textContent = 'Create';
+      wrap.appendChild(a);
+      document.body.appendChild(wrap);
+      const cs = getComputedStyle(a);
+      const color = cs.color;
+      const textDecorationLine = cs.textDecorationLine;
       const probe = document.createElement('span');
       probe.style.color = 'var(--lp-color-text-on-accent)';
       document.body.appendChild(probe);
       const expectedColor = getComputedStyle(probe).color;
       probe.remove();
-      return { color: cs.color, expectedColor, textDecorationLine: cs.textDecorationLine };
+      wrap.remove();
+      return { color, expectedColor, textDecorationLine };
     });
     expect(ctaStyle.color).toBe(ctaStyle.expectedColor);
     expect(ctaStyle.textDecorationLine).toBe('none');

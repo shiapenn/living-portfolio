@@ -12,7 +12,7 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
               statusBox.textContent = 'Server error during setup. Please retry.';
             } else {
               statusBox.className = 'lp-notice lp-notice-danger';
-              statusBox.textContent = data.error || ('Setup failed (HTTP ' + res.status + ')');
+              statusBox.textContent = data.error || 'Could not complete setup. Please try again.';
             }
           } catch (err) {
             statusBox.className = 'lp-notice lp-notice-danger';
@@ -38,6 +38,14 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
               if (res.ok) {
                 if (data.csrfToken && typeof window.setLpCsrfToken === 'function') {
                   window.setLpCsrfToken(data.csrfToken);
+                }
+                if (pendingOwnerName) {
+                  try {
+                    await apiClient('/api/settings', {
+                      method: 'PATCH',
+                      body: JSON.stringify({ ownerDisplayName: pendingOwnerName })
+                    });
+                  } catch (_) {}
                 }
                 const enrolBox = document.getElementById('totp-enrolment-container');
                 if (enrolBox) enrolBox.classList.add('lp-is-hidden');
@@ -133,38 +141,6 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
           });
         }
 
-        // Step 4: Notification test disabled in this version (UX-33, WP-17.2)
-        const notifTargetInput = document.getElementById('setup-notification-target');
-        const testAlertBtn = document.getElementById('btn-setup-test-alert');
-        const alertDisabledReason = document.getElementById('setup-alert-disabled-reason');
-        function updateAlertButton() {
-          if (!testAlertBtn) return;
-          testAlertBtn.disabled = true;
-          if (alertDisabledReason) {
-            alertDisabledReason.classList.remove('lp-is-hidden');
-          }
-        }
-        if (notifTargetInput) {
-          notifTargetInput.addEventListener('input', updateAlertButton);
-          updateAlertButton();
-        }
-
-        const alertResult = document.getElementById('setup-alert-result');
-        if (testAlertBtn && alertResult) {
-          testAlertBtn.addEventListener('click', async function() {
-            alertResult.classList.add('lp-is-hidden');
-            try {
-              const res = await apiClient('/api/settings/notifications/test', { method: 'POST' });
-              const data = await res.json();
-              alertResult.className = 'lp-notice lp-notice-warn';
-              alertResult.textContent = data.message || "Test alerts aren't available in this version yet.";
-            } catch (err) {
-              alertResult.className = 'lp-notice lp-notice-warn';
-              alertResult.textContent = "Test alerts aren't available in this version yet.";
-            }
-          });
-        }
-
         // Step 5: Test Drill button
         const testDrillBtn = document.getElementById('btn-setup-test-drill');
         const drillResult = document.getElementById('setup-drill-result');
@@ -197,9 +173,17 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
           });
         }
 
-        // Step 3: Embedded ProviderFlow interactive handler
+        // Step 3 (V93): Single-page progressive reveal with Choice model selector & real adapter test
         const providerRoot = document.getElementById('setup-provider-flow-root');
+        const providerDetails = document.getElementById('setup-provider-details');
+        const modelRoot = document.getElementById('setup-provider-model-root');
+        const keyField = document.getElementById('setup-provider-key-field');
+        const keyInput = document.getElementById('lp-provider-key');
+        const keyError = document.getElementById('lp-provider-key-error');
+        const testSaveBtn = document.getElementById('lp-provider-test-save');
         const providerStatus = document.getElementById('setup-provider-status');
+        const providerWarning = document.getElementById('setup-provider-warning');
+
         if (providerRoot) {
           const catalog = {
             local: { label: 'Local only', requiresKey: false, models: [] },
@@ -207,114 +191,170 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
             anthropic: { label: 'Anthropic', requiresKey: true, models: ['claude-3-5-haiku-latest', 'claude-3-7-sonnet-latest'] },
             ollama: { label: 'Ollama', requiresKey: false, models: ['llama3.2', 'qwen2.5', 'mistral'] },
           };
-          let pfStep = 1;
-          let pfProvider = 'local';
+          let pfProvider = '';
           let pfModel = '';
+          let pfConnected = false;
+
           const escHtml = function(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           };
-          const renderSubstep = function(step) {
-            const meta = catalog[pfProvider] || catalog.local;
-            const stepperHtml = '';
-            if (step === 2) {
-              const fieldHtml = meta.models.length > 0
-                ? '<div class="lp-field" data-c="Field" data-rel="field"><label for="lp-provider-model" class="lp-field-label">Model</label><div class="lp-select-wrap"><select id="lp-provider-model" name="model" class="lp-select">' +
-                  meta.models.map(function(m) { return '<option value="' + escHtml(m) + '"' + (m === pfModel ? ' selected' : '') + '>' + escHtml(m) + '</option>'; }).join('') +
-                  '</select><span class="lp-select-chevron" aria-hidden="true"><svg class="lp-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="lp-field-help">Choose the model used for answering.</div></div>'
-                : '<div class="lp-field" data-c="Field" data-rel="field"><label for="lp-provider-model" class="lp-field-label">Model</label><input data-c="Field" id="lp-provider-model" name="model" type="text" class="lp-input" value="' + escHtml(pfModel) + '" placeholder="Enter model name" /><div class="lp-field-help">Leave blank for extractive local quotes only.</div></div>';
-              const btnId = meta.requiresKey ? 'lp-provider-next' : 'lp-provider-save';
-              const btnLabel = meta.requiresKey ? 'Next' : 'Save';
-              providerRoot.innerHTML = '<div class="lp-stack lp-gap-section">' + stepperHtml + fieldHtml + '<div class="lp-action-bar lp-action-bar-page" data-c="ActionBar" data-level="page" data-rel="page-actions"><button data-c="Button" id="' + btnId + '" type="button" class="lp-btn lp-btn-primary">' + btnLabel + '</button></div></div>';
-            } else if (step === 3) {
-              const keyHtml = '<div class="lp-field" data-c="Field" data-rel="field"><label for="lp-provider-key" class="lp-field-label">API key</label><input data-c="Field" id="lp-provider-key" name="apiKey" type="password" class="lp-input" placeholder="Paste key" autocomplete="off" /><div class="lp-field-help">Write-only: stored encrypted and never shown again.</div></div>';
-              providerRoot.innerHTML = '<div class="lp-stack lp-gap-section">' + stepperHtml + keyHtml + '<div class="lp-action-bar lp-action-bar-page" data-c="ActionBar" data-level="page" data-rel="page-actions"><button data-c="Button" id="lp-provider-test-save" type="button" class="lp-btn lp-btn-primary">Test and save</button></div></div>';
+
+          const mapAdapterError = function(reason, fallbackMessage) {
+            const r = String(reason || '').toLowerCase();
+            if (r === 'invalid_key' || r === 'unauthorized' || r === 'auth_failed') {
+              return 'API key was rejected. Check the key and try again.';
             }
-            const fillEl = providerRoot.querySelector('.lp-stepper-fill');
-            if (fillEl) fillEl.style.width = pct + '%';
+            if (r === 'missing_key') {
+              return 'Enter an API key to test and save.';
+            }
+            if (r === 'rate_limited') {
+              return 'Provider rate limit reached. Try again shortly.';
+            }
+            if (r === 'network_error' || r === 'unreachable' || r === 'timeout') {
+              return 'Could not reach the provider. Check your connection and try again.';
+            }
+            return fallbackMessage || 'Could not verify the API key. Nothing was saved.';
           };
-          providerRoot.addEventListener('change', function(e) {
-            const target = e.target;
-            if (!(target instanceof HTMLInputElement) || target.name !== 'provider') return;
-            pfProvider = target.value || 'local';
-            const stack = providerRoot.querySelector('.lp-stack');
-            const existingBar = providerRoot.querySelector('.lp-action-bar');
-            if (pfProvider === 'local') {
-              if (existingBar) existingBar.remove();
-            } else if (!existingBar && stack) {
-              const bar = document.createElement('div');
-              bar.className = 'lp-action-bar lp-action-bar-page';
-              bar.setAttribute('data-c', 'ActionBar');
-              bar.setAttribute('data-level', 'page');
-              bar.setAttribute('data-rel', 'page-actions');
-              bar.innerHTML = '<button data-c="Button" id="lp-provider-next" type="button" class="lp-btn lp-btn-primary">Next</button>';
-              stack.appendChild(bar);
-            }
-          });
-          providerRoot.addEventListener('click', async function(e) {
-            const target = e.target;
-            if (!(target instanceof Element)) return;
-            const nextBtn = target.closest('#lp-provider-next');
-            if (nextBtn) {
-              if (pfStep === 1) {
-                const checked = providerRoot.querySelector('input[name="provider"]:checked');
-                if (checked) pfProvider = checked.value;
-                const meta = catalog[pfProvider] || catalog.local;
-                pfModel = meta.models[0] || '';
-                pfStep = 2;
-                renderSubstep(2);
-              } else if (pfStep === 2) {
-                const modelEl = document.getElementById('lp-provider-model');
-                if (modelEl) pfModel = modelEl.value || '';
-                pfStep = 3;
-                renderSubstep(3);
+
+          const setKeyError = function(msg) {
+            if (!keyError) return;
+            if (msg) {
+              keyError.textContent = msg;
+              keyError.hidden = false;
+              keyError.classList.remove('lp-is-hidden');
+              if (keyInput) {
+                keyInput.setAttribute('aria-invalid', 'true');
+                keyInput.setAttribute('aria-describedby', 'lp-provider-key-error');
               }
+            } else {
+              keyError.textContent = '';
+              keyError.hidden = true;
+              keyError.classList.add('lp-is-hidden');
+              if (keyInput) {
+                keyInput.removeAttribute('aria-invalid');
+                keyInput.removeAttribute('aria-describedby');
+              }
+            }
+          };
+
+          const setStatusLine = function(msg, tone) {
+            if (!providerStatus) return;
+            const textEl = providerStatus.querySelector('.lp-status-line-text') || providerStatus;
+            textEl.textContent = msg || '';
+            providerStatus.className = 'lp-status-line ' + (tone ? 'lp-status-line-' + tone : 'lp-status-line-info');
+            if (msg) {
+              providerStatus.removeAttribute('data-empty');
+              providerStatus.hidden = false;
+            } else {
+              providerStatus.setAttribute('data-empty', 'true');
+            }
+          };
+
+          const updateWarning = function() {
+            if (!providerWarning) return;
+            const show = Boolean(pfProvider && pfProvider !== 'local' && !pfConnected);
+            providerWarning.hidden = !show;
+            providerWarning.classList.toggle('lp-is-hidden', !show);
+          };
+
+          const renderModelChoices = function(models) {
+            if (!modelRoot) return;
+            if (!models || models.length === 0) {
+              modelRoot.innerHTML = '';
               return;
             }
-            const saveBtn = target.closest('#lp-provider-save, #lp-provider-test-save');
-            if (saveBtn) {
-              const modelEl2 = document.getElementById('lp-provider-model');
-              if (modelEl2) pfModel = modelEl2.value || pfModel;
-              const keyEl = document.getElementById('lp-provider-key');
-              const apiKey = keyEl ? keyEl.value.trim() : '';
-              if (saveBtn.id === 'lp-provider-test-save' && !apiKey) {
-                if (providerStatus) {
-                  providerStatus.hidden = false;
-                  providerStatus.textContent = 'Enter an API key to test and save.';
-                }
+            pfModel = models[0];
+            modelRoot.innerHTML =
+              '<fieldset id="setup-provider-model-choice" data-c="Choice" data-rel="choice" class="lp-choice-group lp-choice-group-card">' +
+              '<legend class="lp-field-label">Model</legend>' +
+              '<div class="lp-choice-list">' +
+              models.map(function(m, idx) {
+                const cid = 'provider-model-opt-' + idx;
+                return '<label class="lp-choice lp-choice-card" for="' + cid + '">' +
+                  '<input id="' + cid + '" class="lp-choice-input" type="radio" name="provider-model" value="' + escHtml(m) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
+                  '<span class="lp-choice-body"><span class="lp-choice-title">' + escHtml(m) + '</span></span>' +
+                  '</label>';
+              }).join('') +
+              '</div></fieldset>';
+          };
+
+          providerRoot.addEventListener('change', function(e) {
+            const target = e.target;
+            if (!(target instanceof HTMLInputElement)) return;
+            if (target.name === 'provider-model') {
+              pfModel = target.value || pfModel;
+              return;
+            }
+            if (target.name !== 'provider') return;
+            pfProvider = target.value || '';
+            pfConnected = false;
+            setKeyError('');
+            setStatusLine('', 'info');
+            const meta = catalog[pfProvider];
+            if (!meta || pfProvider === 'local') {
+              if (providerDetails) {
+                providerDetails.hidden = true;
+                providerDetails.classList.add('lp-is-hidden');
+              }
+              if (modelRoot) modelRoot.innerHTML = '';
+              updateWarning();
+              return;
+            }
+            renderModelChoices(meta.models);
+            if (keyField) {
+              keyField.hidden = !meta.requiresKey;
+              keyField.classList.toggle('lp-is-hidden', !meta.requiresKey);
+            }
+            if (providerDetails) {
+              providerDetails.hidden = false;
+              providerDetails.classList.remove('lp-is-hidden');
+            }
+            updateWarning();
+          });
+
+          if (testSaveBtn) {
+            testSaveBtn.addEventListener('click', async function() {
+              const checkedModel = providerRoot.querySelector('input[name="provider-model"]:checked');
+              if (checkedModel && checkedModel.value) pfModel = checkedModel.value;
+              const meta = catalog[pfProvider] || catalog.local;
+              const apiKey = keyInput ? keyInput.value.trim() : '';
+              setKeyError('');
+              if (meta.requiresKey && !apiKey) {
+                setKeyError('Enter an API key to test and save.');
+                pfConnected = false;
+                updateWarning();
                 return;
               }
+              testSaveBtn.setAttribute('aria-busy', 'true');
               try {
                 const res = await apiClient('/api/settings', {
                   method: 'PUT',
                   body: JSON.stringify({ provider: pfProvider, model: pfModel || undefined, apiKey: apiKey || undefined })
                 });
-                if (res.ok) {
+                const data = await res.json().catch(function() { return {}; });
+                if (res.ok && data.ok) {
+                  pfConnected = true;
+                  setKeyError('');
+                  setStatusLine('Connected', 'ok');
                   const stEl = document.getElementById('status-' + pfProvider);
                   if (stEl) stEl.textContent = 'Connected';
-                  if (providerStatus) {
-                    providerStatus.hidden = false;
-                    providerStatus.textContent = 'Saved ' + ((catalog[pfProvider] && catalog[pfProvider].label) || pfProvider) + (pfModel ? ' · ' + pfModel : '') + '.';
-                  }
-                } else if (providerStatus) {
-                  providerStatus.hidden = false;
-                  providerStatus.textContent = 'Could not verify provider key. Nothing was saved.';
+                  updateWarning();
+                } else {
+                  pfConnected = false;
+                  setStatusLine('', 'info');
+                  setKeyError(mapAdapterError(data.reason, data.message || data.error));
+                  updateWarning();
                 }
               } catch (_) {
-                if (providerStatus) {
-                  providerStatus.hidden = false;
-                  providerStatus.textContent = 'Network error. Nothing was saved.';
-                }
+                pfConnected = false;
+                setStatusLine('', 'info');
+                setKeyError('Could not reach the provider. Check your connection and try again.');
+                updateWarning();
+              } finally {
+                testSaveBtn.removeAttribute('aria-busy');
               }
-            }
-          });
-        }
-
-        // Step 6: Trigger static deploy on finish
-        const finishBtn = document.getElementById('btn-setup-finish-login');
-        if (finishBtn) {
-          finishBtn.addEventListener('click', function() {
-            apiClient('/api/publish/now', { method: 'POST' }).catch(function() {});
-          });
+            });
+          }
         }
       })();
     </script>`;

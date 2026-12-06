@@ -443,7 +443,7 @@ items:
       by: L
       block: "2026-12-06"
     acceptance: "V56, V57 (single page, progressive Providers, Model as Choice, Test and save as Secondary and real), V58, owner-name field in Setup and Settings > Site, Step 4 dead control removed, V77, Import secondary action on Entries"
-    status: ready
+    status: done
 
   - id: WP-19.1b
     title: Public frame completion (V61 retire /ask & /timeline, V62 footer, V63 header & mobile sheet, V64 & V71 panels, pub-404 buttons, UX-44 query fix)

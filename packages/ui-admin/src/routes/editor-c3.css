@@ -146,6 +146,34 @@
   border-radius: var(--lp-radius-r1);
 }
 
+.lp-theme-preview[data-theme-preview="editorial-classic"] {
+  font-family: var(--lp-font-family-reading);
+}
+
+.lp-theme-preview[data-theme-preview="modern-monospace"] {
+  font-family: var(--lp-font-family-code);
+}
+
+.lp-theme-preview[data-theme-preview="minimalist-sans"] {
+  font-family: var(--lp-font-family-ui);
+}
+
+.lp-theme-preview-heading {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--lp-font-size-16);
+  line-height: var(--lp-font-line-24);
+  font-weight: var(--lp-font-weight-600);
+}
+
+.lp-theme-preview-body {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--lp-font-size-14);
+  line-height: var(--lp-font-line-20);
+  color: var(--text-muted);
+}
+
 .lp-qr-box {
   width: 100%;
   --_popover-min-w: calc(var(--lp-space-proximity-5) * 5);

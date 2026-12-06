@@ -22,7 +22,6 @@ export type ManifestStateAction =
   | 'editor-media-inserted'
   | 'editor-columns-inserted'
   | 'public-embed-gate-loaded'
-  | 'import-plan'
   | 'import-review'
   | 'import-done'
   | 'import-file-errors'
@@ -31,7 +30,38 @@ export type ManifestStateAction =
   | 'today-storage-warning'
   | 'settings-storage'
   | 'storage-delete-confirm'
-  | 'storage-error-in-use';
+  | 'storage-error-in-use'
+  | 'media-delete-confirm'
+  | 'editor-media-decorative-checked'
+  | 'setup-step-1'
+  | 'setup-step-2'
+  | 'setup-step-2-url-empty'
+  | 'setup-step-3'
+  | 'setup-step-3-provider-selected'
+  | 'setup-step-3-key-error'
+  | 'setup-step-3-connected'
+  | 'setup-step-4'
+  | 'setup-step-5'
+  | 'setup-step-6'
+  | 'setup-step-6-preview-editorial'
+  | 'setup-step-6-preview-monospace'
+  | 'setup-step-6-preview-sans'
+  | 'calibration-toggled'
+  | 'editor-settings'
+  | 'editor-drawer-launcher'
+  | 'toast-undo'
+  | 'toast-stack'
+  | 'toast-draft-restored'
+  | 'toast-failure'
+  | 'entries-import-button'
+  | 'entries-empty';
+
+export interface ManifestPrecondition {
+  selector: string;
+  description: string;
+  /** Optional selector that this element must stack above (z-index / paint order). */
+  aboveSelector?: string;
+}
 
 export interface ManifestEntry {
   id: string;
@@ -55,6 +85,8 @@ export interface ManifestEntry {
   markerSelector?: string;
   /** Optional additional DOM markers for merged states (e.g. public-entry-media). */
   extraMarkers?: string[];
+  /** V91: State preconditions verified by navigateToManifestEntry before capture or audit. */
+  preconditions?: ManifestPrecondition[];
   /** Whether this state captures an open modal dialog (viewport-sized full-scrim capture, V12/K52). */
   isDialog?: boolean;
 }
@@ -233,52 +265,60 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     checkIds: ['K22', 'K23', 'K24', 'K27'],
   },
   {
-    id: 'import',
+    id: 'import-add',
     route: '/admin/import',
     archetype: 'form',
-    stateLabel: 'Import entries (Step 1: Add)',
-    assertion: 'Form archetype with S3 heading->first',
-    checkIds: ['K22', 'K23', 'K27'],
-  },
-  {
-    id: 'import-plan',
-    route: '/admin/import',
-    archetype: 'form',
-    stateLabel: 'Import entries (Step 2: Plan)',
-    assertion: 'Plan step shows local summary or conditional Choice radio cards',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
-    action: 'import-plan',
-    markerSelector: '#import-step-plan:not(.lp-is-hidden)',
+    stateLabel: 'Import entries (Step 1 of 2: Add material)',
+    assertion: '2-step Import Add material with persistent supported-types hint above result and no Load sample button (V77/K112)',
+    checkIds: ['K22', 'K23', 'K27', 'K112'],
+    markerSelector: '#import-step-add:not(.lp-is-hidden) #import-files-hint',
+    preconditions: [
+      { selector: '#import-step-add:not(.lp-is-hidden)', description: 'Import Step 1 Add material panel must be visible' },
+      { selector: '#import-files-hint', description: 'Supported-types hint must be visible' },
+    ],
   },
   {
     id: 'import-review',
     route: '/admin/import',
     archetype: 'form',
-    stateLabel: 'Import entries (Step 3: Review)',
-    assertion: 'Review step shows N of M reviewed counter and per-item Include/Leave out/Change type/Set date',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    stateLabel: 'Import entries (Step 2 of 2: Review)',
+    assertion: 'Review step shows N of M reviewed counter, Include all bulk action, no synthetic confidence labels (V77/K112/K113)',
+    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K112', 'K113'],
     action: 'import-review',
     markerSelector: '#import-step-triage:not(.lp-is-hidden) #import-review-counter',
+    preconditions: [
+      { selector: '#import-step-triage:not(.lp-is-hidden)', description: 'Import Step 2 Review panel must be visible' },
+      { selector: '#triage-card-0', description: 'At least one review card must be rendered' },
+    ],
   },
   {
     id: 'import-done',
     route: '/admin/import',
     archetype: 'form',
     stateLabel: 'Import entries (Done screen)',
-    assertion: 'Dedicated Done screen with 3 next steps and 1 return link to Today',
-    checkIds: ['K22', 'K23', 'K24', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40'],
+    assertion: 'Dedicated Done screen with View entries CTA and next steps (V77/K112)',
+    checkIds: ['K22', 'K23', 'K24', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K112'],
     action: 'import-done',
-    markerSelector: '#import-step-done:not(.lp-is-hidden) #import-done-next-steps',
+    markerSelector: '#import-step-done:not(.lp-is-hidden) #btn-import-view-entries',
+    preconditions: [
+      { selector: '#import-step-done:not(.lp-is-hidden)', description: 'Import Done screen must be visible' },
+      { selector: '#btn-import-view-entries', description: 'View entries CTA must be visible' },
+    ],
   },
   {
     id: 'import-file-errors',
     route: '/admin/import',
     archetype: 'form',
     stateLabel: 'Import entries (Per-file upload errors)',
-    assertion: 'Per-file import errors render inline inside the upload file Field (no page-top Notice)',
-    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57'],
+    assertion: 'Supported-types hint stacked above N documents parsed, M errors and per-file errors (V77/K112)',
+    checkIds: ['K22', 'K23', 'K27', 'K36', 'K37', 'K38', 'K39', 'K40', 'K57', 'K112'],
     action: 'import-file-errors',
     markerSelector: '#import-files-errors[data-scenario="file-validation"]:not([hidden])',
+    preconditions: [
+      { selector: '#import-files-hint', description: 'Supported-types hint must remain visible after error' },
+      { selector: '#import-files-status:not([hidden])', description: 'Parsed/errors status line must be visible' },
+      { selector: '#import-files-errors:not([hidden])', description: 'Per-file errors list must be visible' },
+    ],
   },
   {
     id: 'quick-log',
@@ -671,11 +711,15 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     route: '/admin/entries/:id',
     archetype: 'form',
     stateLabel: 'Editor (drawer + launcher open)',
-    assertion: 'Launcher panel sits above editor drawer on z-ladder (V72/K95)',
-    checkIds: ['K95'],
+    assertion: 'Launcher panel sits above editor drawer on z-ladder (V72/K95/V91)',
+    checkIds: ['K95', 'K104'],
     action: 'editor-drawer-launcher',
     fixtureKey: 'entryId',
     markerSelector: '#lp-launcher-panel:not([hidden])',
+    preconditions: [
+      { selector: '#ref-entries-drawer:not([hidden])', description: 'Editor entries drawer must be open and visible' },
+      { selector: '#lp-launcher-panel:not([hidden])', description: 'Launcher panel must be open and above the editor drawer', aboveSelector: '#ref-entries-drawer' },
+    ],
   },
   {
     id: 'toast-undo',
@@ -720,6 +764,157 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     action: 'toast-failure',
     fixtureKey: 'entryId',
     markerSelector: '[data-c="toast"][data-tone="danger"][role="alert"]',
+  },
+  // WP-18.13e Setup, Settings > Site, Import & Entries states (with V91 preconditions)
+  {
+    id: 'setup-step-1',
+    route: '/admin/setup?step=1',
+    archetype: 'form',
+    stateLabel: 'Setup Step 1 (Account + optional Your name)',
+    assertion: 'Step 1 includes optional Your name field above username/password (WP-18.13e/K106)',
+    checkIds: ['K106', 'K107'],
+    action: 'setup-step-1',
+    markerSelector: '#wizard-step-1:not(.lp-is-hidden) #setup-owner-name',
+    preconditions: [
+      { selector: '#wizard-step-1:not(.lp-is-hidden)', description: 'Step 1 must be visible' },
+      { selector: '#setup-owner-name', description: 'Optional Your name field must be visible' },
+    ],
+  },
+  {
+    id: 'setup-step-2-url-empty',
+    route: '/admin/setup?step=2',
+    archetype: 'form',
+    stateLabel: 'Setup Step 2 (Hosting with empty Public Web Address)',
+    assertion: 'Public Web Address is optional with helper and Continue enabled (K106)',
+    checkIds: ['K106', 'K107'],
+    action: 'setup-step-2-url-empty',
+    markerSelector: '#wizard-step-2:not(.lp-is-hidden) #setup-origin-url',
+    preconditions: [
+      { selector: '#wizard-step-2:not(.lp-is-hidden)', description: 'Step 2 must be visible' },
+      { selector: '#setup-origin-url', description: 'Optional Public Web Address field must be visible' },
+    ],
+  },
+  {
+    id: 'setup-step-3-provider-selected',
+    route: '/admin/setup?step=3',
+    archetype: 'form',
+    stateLabel: 'Setup Step 3 (Provider selected — progressive reveal)',
+    assertion: 'Choosing non-Local provider reveals Choice models, API key, Secondary Test and save, and not-connected warning (V93/K108/K109)',
+    checkIds: ['K108', 'K109'],
+    action: 'setup-step-3-provider-selected',
+    markerSelector: '#setup-provider-details:not([hidden]) #lp-provider-test-save',
+    preconditions: [
+      { selector: '#setup-provider-details:not([hidden])', description: 'Progressive reveal details must be visible' },
+      { selector: '#setup-provider-model-choice', description: 'Model Choice group must be visible' },
+      { selector: '#setup-provider-warning:not([hidden])', description: 'Not-connected warning must be visible above Continue' },
+    ],
+  },
+  {
+    id: 'setup-step-3-key-error',
+    route: '/admin/setup?step=3',
+    archetype: 'form',
+    stateLabel: 'Setup Step 3 (Provider key error inline)',
+    assertion: 'Failed Test and save renders plain mapped error inline under API key field (V93/K108)',
+    checkIds: ['K108'],
+    action: 'setup-step-3-key-error',
+    markerSelector: '#lp-provider-key-error:not([hidden])',
+    preconditions: [
+      { selector: '#lp-provider-key-error:not([hidden])', description: 'Inline key error must be visible under key field' },
+      { selector: '#setup-provider-warning:not([hidden])', description: 'Not-connected warning must remain visible' },
+    ],
+  },
+  {
+    id: 'setup-step-3-connected',
+    route: '/admin/setup?step=3',
+    archetype: 'form',
+    stateLabel: 'Setup Step 3 (Provider connected)',
+    assertion: 'Successful Test and save displays Connected StatusLine and hides warning (V93/K108)',
+    checkIds: ['K108'],
+    action: 'setup-step-3-connected',
+    markerSelector: '#setup-provider-status.lp-status-line-ok',
+    preconditions: [
+      { selector: '#setup-provider-status.lp-status-line-ok', description: 'Connected StatusLine must be visible' },
+    ],
+  },
+  {
+    id: 'setup-step-6-preview-editorial',
+    route: '/admin/setup?step=6',
+    archetype: 'form',
+    stateLabel: 'Setup Step 6 (Theme preview: Editorial Classic)',
+    assertion: 'Scoped preview renders Editorial Classic font tokens with single CTA (K110)',
+    checkIds: ['K110'],
+    action: 'setup-step-6-preview-editorial',
+    markerSelector: '#setup-theme-preview[data-theme-preview="editorial-classic"]',
+    preconditions: [
+      { selector: '#setup-theme-preview[data-theme-preview="editorial-classic"]', description: 'Editorial Classic preview must be active' },
+    ],
+  },
+  {
+    id: 'setup-step-6-preview-monospace',
+    route: '/admin/setup?step=6',
+    archetype: 'form',
+    stateLabel: 'Setup Step 6 (Theme preview: Modern Monospace)',
+    assertion: 'Scoped preview renders Modern Monospace font tokens with single CTA (K110)',
+    checkIds: ['K110'],
+    action: 'setup-step-6-preview-monospace',
+    markerSelector: '#setup-theme-preview[data-theme-preview="modern-monospace"]',
+    preconditions: [
+      { selector: '#setup-theme-preview[data-theme-preview="modern-monospace"]', description: 'Modern Monospace preview must be active' },
+    ],
+  },
+  {
+    id: 'setup-step-6-preview-sans',
+    route: '/admin/setup?step=6',
+    archetype: 'form',
+    stateLabel: 'Setup Step 6 (Theme preview: Minimalist Sans)',
+    assertion: 'Scoped preview renders Minimalist Sans font tokens with single CTA (K110)',
+    checkIds: ['K110'],
+    action: 'setup-step-6-preview-sans',
+    markerSelector: '#setup-theme-preview[data-theme-preview="minimalist-sans"]',
+    preconditions: [
+      { selector: '#setup-theme-preview[data-theme-preview="minimalist-sans"]', description: 'Minimalist Sans preview must be active' },
+    ],
+  },
+  {
+    id: 'settings-site',
+    route: '/admin/settings/site',
+    archetype: 'form',
+    stateLabel: 'Site settings',
+    assertion: 'Settings > Site edits owner name, public web address, and hosting option using existing components (K107/K115)',
+    checkIds: ['K22', 'K23', 'K27', 'K107', 'K115'],
+    markerSelector: '#setting-site-owner-name',
+    preconditions: [
+      { selector: '#setting-site-owner-name', description: 'Owner name field must be visible' },
+      { selector: '#setting-site-public-address', description: 'Public web address field must be visible' },
+      { selector: '#setting-site-hosting-preset', description: 'Hosting option Choice group must be visible' },
+    ],
+  },
+  {
+    id: 'entries-import-button',
+    route: '/admin/entries?state=draft',
+    archetype: 'list',
+    stateLabel: 'Entries list (Import secondary action)',
+    assertion: 'Entries header shows secondary Import button next to primary New entry (K114)',
+    checkIds: ['K114'],
+    action: 'entries-import-button',
+    markerSelector: '#btn-entries-import',
+    preconditions: [
+      { selector: '#btn-entries-import', description: 'Secondary Import button must be visible in header' },
+      { selector: '#btn-entries-new', description: 'Primary New entry button must be visible in header' },
+    ],
+  },
+  {
+    id: 'entries-empty',
+    route: '/admin/entries',
+    archetype: 'list',
+    stateLabel: 'Entries list (Empty state)',
+    assertion: 'Empty state has no duplicate New entry button; only header New entry exists (K114)',
+    checkIds: ['K114'],
+    action: 'entries-empty',
+    markerSelector: '#entries-empty-state:not([hidden])',
+    preconditions: [
+      { selector: '#entries-empty-state:not([hidden])', description: 'Entries empty state must be visible' },
+    ],
   },
 ];
 
@@ -1166,15 +1361,12 @@ export async function navigateToManifestEntry(
     });
     await page.locator('.pub-embed-gate .pub-embed-load-btn').first().click();
     await page.locator('.pub-embed-gate[data-embed-state="loaded"] iframe.pub-embed-frame').first().waitFor({ state: 'visible', timeout: 5000 });
-  } else if (entry.action === 'import-plan') {
-    await page.click('#btn-load-sample');
-    await page.click('#btn-generate-plan');
-    await page.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'import-review') {
-    await page.click('#btn-load-sample');
-    await page.click('#btn-generate-plan');
-    await page.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
-    await page.click('#btn-proceed-triage');
+    await page.fill(
+      '#import-paste-area',
+      '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.\n\n---\n\n# Edge Microservice Architecture\n\nDesigned multi-region edge gateways.'
+    );
+    await page.click('#btn-import-review');
     await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'import-done') {
     await page.route('**/api/import/batch', async (route) => {
@@ -1184,14 +1376,76 @@ export async function navigateToManifestEntry(
         body: JSON.stringify({ importedCount: 1, entries: [] }),
       });
     });
-    await page.click('#btn-load-sample');
-    await page.click('#btn-generate-plan');
-    await page.locator('#import-step-plan:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
-    await page.click('#btn-proceed-triage');
+    await page.fill(
+      '#import-paste-area',
+      '# Zero-Downtime Migration to Postgres Advisory Locks\n\nEliminated lock contention by migrating webhook workers to advisory locks.'
+    );
+    await page.click('#btn-import-review');
     await page.locator('#import-step-triage:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('[data-item-action="include"][data-index="0"]').click();
     await page.click('#btn-commit-batch');
     await page.locator('#import-step-done:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'setup-step-1') {
+    await page.locator('#wizard-step-1:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'setup-step-2-url-empty') {
+    await page.locator('#wizard-step-2:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.fill('#setup-origin-url', '');
+  } else if (entry.action === 'setup-step-3-provider-selected') {
+    await page.locator('#wizard-step-3:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('label[for="provider-opt-openai"]').click();
+    await page.locator('#setup-provider-details:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'setup-step-3-key-error') {
+    await page.route('**/api/settings', async (route) => {
+      if (route.request().method() === 'PUT') {
+        await route.fulfill({
+          status: 400,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: false, reason: 'invalid_key', message: 'API key was rejected.' }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.locator('#wizard-step-3:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('label[for="provider-opt-openai"]').click();
+    await page.fill('#lp-provider-key', 'sk-invalid-test');
+    await page.click('#lp-provider-test-save');
+    await page.locator('#lp-provider-key-error:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'setup-step-3-connected') {
+    await page.route('**/api/settings', async (route) => {
+      if (route.request().method() === 'PUT') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, updated: true, activeProvider: { id: 'openai', name: 'OpenAI Compatible', configured: true, hasKey: true } }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+    await page.locator('#wizard-step-3:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('label[for="provider-opt-openai"]').click();
+    await page.fill('#lp-provider-key', 'sk-valid-test');
+    await page.click('#lp-provider-test-save');
+    await page.locator('#setup-provider-status.lp-status-line-ok').waitFor({ state: 'visible', timeout: 5000 });
+  } else if (entry.action === 'setup-step-6-preview-editorial') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#wizard-step-6 .lp-choice').nth(0).click();
+  } else if (entry.action === 'setup-step-6-preview-monospace') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#wizard-step-6 .lp-choice').nth(1).click();
+  } else if (entry.action === 'setup-step-6-preview-sans') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#wizard-step-6 .lp-choice').nth(2).click();
+  } else if (entry.action === 'entries-import-button') {
+    await page.selectOption('#entries-filter-state', 'private');
+    await page.waitForTimeout(300);
+  } else if (entry.action === 'entries-empty') {
+    await page.fill('#entries-search', '__no_matching_entry_wp18_13e__');
+    await page.locator('#entries-empty-state:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action && /^setup-step-[2-6]$/.test(entry.action)) {
     const stepNum = entry.action.slice(-1);
     await page.locator(`#wizard-step-${stepNum}:not(.lp-is-hidden)`).waitFor({ state: 'visible', timeout: 5000 });
@@ -1203,10 +1457,13 @@ export async function navigateToManifestEntry(
     if (await settingsBtn.isVisible()) await settingsBtn.click();
     await page.locator('#ref-settings-view:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'editor-drawer-launcher') {
-    const drawerBtn = page.locator('#ref-btn-entries, #btn-editor-entries-drawer').first();
-    if (await drawerBtn.isVisible()) await drawerBtn.click();
+    const drawerBtn = page.locator('#ref-sidebar-toggle').first();
+    await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await drawerBtn.click();
+    await page.locator('#ref-entries-drawer:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
     const launcherBtn = page.locator('#lp-launcher-btn');
-    if (await launcherBtn.isVisible()) await launcherBtn.click();
+    await launcherBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await launcherBtn.click();
     await page.locator('#lp-launcher-panel:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'toast-undo') {
     await page.evaluate(() => {
@@ -1237,7 +1494,7 @@ export async function navigateToManifestEntry(
     await page.evaluate(() => {
       (window as any).clearAllToasts?.();
       (window as any).showToast?.({
-        message: 'Could not save changes (HTTP 500). Try again.',
+        message: 'Could not save entry. Try again.',
         tone: 'danger',
       });
     });
@@ -1250,6 +1507,40 @@ export async function navigateToManifestEntry(
   if (entry.extraMarkers) {
     for (const sel of entry.extraMarkers) {
       await page.locator(sel).first().waitFor({ state: 'attached', timeout: 5000 });
+    }
+  }
+  // V91: Enforce manifest state preconditions
+  if (entry.preconditions && entry.preconditions.length > 0) {
+    for (const pre of entry.preconditions) {
+      const check = await page.evaluate(
+        ({ selector, aboveSelector }) => {
+          const el = document.querySelector<HTMLElement>(selector);
+          if (!el) return { ok: false, reason: `missing selector ${selector}` };
+          const cs = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const vis = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0 && r.width > 0 && r.height > 0;
+          if (!vis) return { ok: false, reason: `selector ${selector} is not visible (rect=${Math.round(r.width)}x${Math.round(r.height)})` };
+          if (aboveSelector) {
+            const below = document.querySelector<HTMLElement>(aboveSelector);
+            if (!below) return { ok: false, reason: `missing aboveSelector ${aboveSelector}` };
+            const br = below.getBoundingClientRect();
+            const bcs = getComputedStyle(below);
+            if (br.width <= 0 || br.height <= 0 || bcs.display === 'none') {
+              return { ok: false, reason: `belowSelector ${aboveSelector} is not visible` };
+            }
+            const zEl = Number(cs.zIndex) || 0;
+            const zBelow = Number(bcs.zIndex) || 0;
+            if (!(zEl > zBelow)) {
+              return { ok: false, reason: `z-index(${selector})=${zEl} is not above z-index(${aboveSelector})=${zBelow}` };
+            }
+          }
+          return { ok: true, reason: '' };
+        },
+        { selector: pre.selector, aboveSelector: pre.aboveSelector }
+      );
+      if (!check.ok) {
+        throw new Error(`[V91 Precondition failed] ${entry.id}: ${pre.description} — ${check.reason}`);
+      }
     }
   }
   // V30: Wait for any visible <video> with a real src to decode and paint its first frame
