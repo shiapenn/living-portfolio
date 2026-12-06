@@ -31,23 +31,20 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     expect(navContent).toContain('href="/writing"');
     expect(navContent).toContain('href="/build"');
     expect(navContent).toContain('href="/book"');
-    expect(html).toContain('id="pub-timeline-trigger" href="/timeline"');
-    expect(html).toContain('id="pub-ask-trigger" href="/ask"');
+    expect(html).toContain('id="pub-timeline-trigger"');
+    expect(html).toContain('id="pub-ask-trigger"');
     expect(html).toContain('id="theme-toggle"');
 
     // Admin link must NOT appear in primary navigation for anonymous visitors
     expect(navContent).not.toContain('href="/admin"');
 
-    // 5 primary nav links + RSS icon link in nav-links
+    // 5 primary nav links in nav-links (V63: RSS and ThemeToggle live in footer)
     const anchorMatches = navContent.match(/<a [^>]+>/g) || [];
-    expect(anchorMatches.length).toBe(6);
+    expect(anchorMatches.length).toBe(5);
 
-    // 2. Secondary links are in the footer
-    expect(html).toContain('aria-label="Secondary navigation"');
-    expect(html).toContain('href="/about"');
-    expect(html).toContain('href="/now"');
-    expect(html).toContain('href="/uses"');
-    expect(html).toContain('href="/book"');
+    // 2. Footer has RSS, ThemeToggle, giant owner name, and permanent attribution (V62)
+    expect(html).toContain('class="pub-footer-monument"');
+    expect(html).toContain('class="pub-footer-attribution"');
     expect(html).toContain('href="/rss.xml"');
   });
 
@@ -76,15 +73,14 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     const buildHtml = await buildRes.text();
     expect(buildHtml).toContain('<a href="/build" aria-current="page">Build</a>');
 
-    // /timeline sets aria-current="page" on leading Timeline trigger
+    // /timeline and /ask redirect (301) to Home with panel query flags (V61)
     const timelineRes = await app.request('/timeline');
-    const timelineHtml = await timelineRes.text();
-    expect(timelineHtml).toContain('id="pub-timeline-trigger" href="/timeline" class="pub-icon-btn" aria-current="page"');
+    expect(timelineRes.status).toBe(301);
+    expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
-    // /ask sets aria-current="page" on trailing Ask trigger
     const askRes = await app.request('/ask');
-    const askHtml = await askRes.text();
-    expect(askHtml).toContain('id="pub-ask-trigger" href="/ask" class="pub-icon-btn" aria-current="page"');
+    expect(askRes.status).toBe(301);
+    expect(askRes.headers.get('location')).toBe('/?ask=1');
   });
 
   it('[UX-13] /build/:slug resolves venture overview and attached dev-logs without 404', async () => {
@@ -281,17 +277,13 @@ describe('WP-11.2 Conformance: Navigation Redesign & System States (20261020-UX-
     expect(workHtml).toContain('Reset all filters');
     expect(workHtml).toContain('href="/work"');
 
-    // 4. Custom 404 page for unknown routes
+    // 4. Custom 404 page for unknown routes (WP-19.1b K124)
     const notFoundRes = await app.request('/this-route-does-not-exist');
     expect(notFoundRes.status).toBe(404);
     const notFoundHtml = await notFoundRes.text();
-    expect(notFoundHtml).toContain('404');
-    expect(notFoundHtml).toContain('Page Not Found');
-    expect(notFoundHtml).toContain('Explore Work');
-    expect(notFoundHtml).toContain('Browse Writing');
-    expect(notFoundHtml).toContain('View Timeline');
-    expect(notFoundHtml).toContain('Ask Questions');
-    expect(notFoundHtml).toContain('name="q"');
+    expect(notFoundHtml).toContain('404 - Page not found');
+    expect(notFoundHtml).toContain('Book a conversation');
+    expect(notFoundHtml).toContain('Return to Home Page');
   });
 
   it('[UX-14 & CP-05] renders outcome-oriented CTAs across entry detail and home', async () => {

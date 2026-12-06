@@ -304,8 +304,8 @@ export async function renderEntryDetailPage(
 
           <div class="pub-section pub-mt-md">
             <h3 class="pub-m-0">Ask about this entry</h3>
-            <form action="/ask" method="GET">
-              <input type="hidden" name="scope" value="${escapeHtml(entry.slug)}" />
+            <form action="${escapeHtml(`${activeSection}/${entry.slug}`)}" method="GET">
+              <input type="hidden" name="ask" value="1" />
               ${asOfInfo && asOfInfo.valid ? `<input type="hidden" name="as_of" value="${escapeHtml(asOfInfo.raw)}" />` : ''}
               <input type="text" name="q" class="ask-input pub-btn-full pub-mb-md" placeholder="What would you like to know?" aria-label="Ask about this entry" required />
               <button type="submit" class="btn pub-btn-full">Ask</button>
@@ -316,5 +316,16 @@ export async function renderEntryDetailPage(
     </article>
   `;
 
-  return { status: 200, html: renderLayout(entry.title, activeSection, content), entry };
+  return {
+    status: 200,
+    html: renderLayout(entry.title, `${activeSection}/${entry.slug}`, content, {
+      askEntryContext: {
+        title: entry.title,
+        href: `${activeSection}/${entry.slug}`,
+        slug: entry.slug,
+        facets: confirmedFacets.map((f) => ({ key: f.key, value: String(f.value) })),
+      },
+    }),
+    entry,
+  };
 }

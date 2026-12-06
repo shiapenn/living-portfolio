@@ -3972,18 +3972,21 @@
     - "5.3"
     - "6.1"
   severity: P0
-  status: open
+  status: fixed
   owner: A
   links:
     issue: null
     pr: null
     plan: docs/plans/P004-ux-remediation-work-packages.md
-  regression_test: null
+  regression_test: tests/e2e/wp19-1b-public-frame.spec.ts
   history:
     - date: 2026-11-06
       status: open
       note: Raised by UX specification audit AUD-2026-11-06 (L015)
-  verified_by: null
+    - date: 2026-12-06
+      status: fixed
+      note: Fixed in WP-19.1b via shared resolveRevisionAsOf() across /api/v1/timeline and strata-timeline-rail.ts (K122)
+  verified_by: A204
 - id: 20261106-UX-45
   audit: AUD-2026-11-06
   title: 'Revision ordering in entry detail ties for revisions sharing valid_from, allowing older revision to win'

@@ -10,6 +10,7 @@
     "meta": { "sizeToken": "--lp-font-size-12", "lineHeightToken": "--lp-font-line-16", "weightToken": "--lp-font-weight-400", "familyToken": "--lp-font-family-ui" },
     "code": { "sizeToken": "--lp-font-size-13", "lineHeightToken": "--lp-font-line-20", "weightToken": "--lp-font-weight-400", "familyToken": "--lp-font-family-code" },
     "field-value": { "sizeToken": "--lp-font-size-16", "lineHeightToken": "--lp-font-line-24", "weightToken": "--lp-font-weight-400", "familyToken": "--lp-font-family-ui", "colorToken": "--lp-color-text-1" },
-    "field-placeholder": { "sizeToken": "--lp-font-size-16", "lineHeightToken": "--lp-font-line-24", "weightToken": "--lp-font-weight-400", "familyToken": "--lp-font-family-ui", "colorToken": "--lp-color-text-3" }
+    "field-placeholder": { "sizeToken": "--lp-font-size-16", "lineHeightToken": "--lp-font-line-24", "weightToken": "--lp-font-weight-400", "familyToken": "--lp-font-family-ui", "colorToken": "--lp-color-text-3" },
+    "footer-monument": { "sizeToken": "--pub-font-size-footer-monument", "lineHeightToken": "--pub-font-line-monument", "weightToken": "--pub-font-weight-600", "familyToken": "--pub-font-family-display", "colorToken": "--pub-color-text-primary" }
   }
 }

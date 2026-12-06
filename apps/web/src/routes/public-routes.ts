@@ -1,14 +1,14 @@
 import type { Hono } from 'hono';
 import { resolveSiteOrigin } from '@living-portfolio/core';
 import { runWithPublicSettings } from '../lib/owner-name.js';
+import { runWithPublicFrameContext } from '../lib/public-frame-context.js';
+import { buildStrataTimelineData } from '../components/strata-timeline.js';
 import {
   renderHomePage,
   renderWorkOrWritingPage,
   renderEntryDetailPage,
   renderBuildPage,
   renderBuildVenturePage,
-  renderTimelinePage,
-  renderAskPage,
   renderStaticPage,
   renderNotFoundPage,
   renderBookPage,
@@ -45,13 +45,59 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
       requestUrl: reqUrl,
     });
   };
-  // V86: Populate request-scoped public settings so renderLayout resolves owner display name on EVERY public route
-  app.use('*', async (_c, next) => {
+
+  const isPublicHtmlPath = (p: string): boolean => {
+    if (
+      p.startsWith('/admin') ||
+      p.startsWith('/api') ||
+      p.startsWith('/assets') ||
+      p === '/healthz' ||
+      p === '/robots.txt' ||
+      p === '/rss.xml' ||
+      p === '/sitemap.xml' ||
+      p === '/manifest.webmanifest' ||
+      p === '/ask' ||
+      p === '/timeline'
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  // V86 + WP-19.1b: Populate request-scoped public settings & frame context (strata timeline + as_of)
+  app.use('*', async (c, next) => {
     const settings = await loadSettings();
-    return runWithPublicSettings(settings, () => next());
+    const path = c.req.path;
+    const asOfParam = c.req.query('as_of') || undefined;
+    let strataTimelineData = undefined;
+    if (isPublicHtmlPath(path)) {
+      try {
+        strataTimelineData = await buildStrataTimelineData(client, asOfParam);
+      } catch {
+        // Ignore timeline load failure so public pages always render
+      }
+    }
+    return runWithPublicSettings(settings, () =>
+      runWithPublicFrameContext(
+        { asOfParam, currentPath: path, strataTimelineData },
+        () => next()
+      )
+    );
   });
 
-  // Public visitor booking & escalation status routes
+  // V61: Retired standalone /ask and /timeline routes redirect (301) to Home with panel open and query preserved
+  app.get('/ask', (c) => {
+    const q = c.req.query('q');
+    const target = q ? `/?ask=1&q=${encodeURIComponent(q)}` : '/?ask=1';
+    return c.redirect(target, 301);
+  });
+  app.get('/timeline', (c) => {
+    const asOf = c.req.query('as_of');
+    const target = asOf ? `/?timeline=1&as_of=${encodeURIComponent(asOf)}` : '/?timeline=1';
+    return c.redirect(target, 301);
+  });
+
+  // Public visitor booking & escalation status routes (/ask/status/:token stays 200)
   app.get('/book', (c) => c.html(renderBookPage(c.req.query('q'), c.req.query('facets'))));
   app.get('/ask/status/:token', async (c) => c.html(await renderAskStatusPage(client, c.req.param('token'))));
 
@@ -89,10 +135,6 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     const res = await renderBuildVenturePage(client, c.req.param('slug'));
     return c.html(res.html, res.status as any);
   });
-  app.get('/timeline', async (c) => c.html(await renderTimelinePage(client, c.req.query('as_of'))));
-  app.get('/ask', async (c) =>
-    c.html(await renderAskPage(client, c.req.query('q'), c.req.query('scope') || c.req.query('entry'), c.req.query('as_of')))
-  );
   app.get('/now', async (c) => c.html(renderStaticPage('now', undefined, await loadSettings())));
   app.get('/about', async (c) => c.html(renderStaticPage('about', undefined, await loadSettings())));
   app.get('/uses', async (c) => c.html(renderStaticPage('uses', undefined, await loadSettings())));
@@ -114,7 +156,7 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     return c.text(xml, 200, { 'Content-Type': 'application/rss+xml; charset=utf-8' });
   });
 
-  // Sitemap XML (§5.1, WP-18.13b V79 unified origin resolver)
+  // Sitemap XML (§5.1, V61: excludes retired /timeline and /ask routes)
   app.get('/sitemap.xml', async (c) => {
     const origin = await resolveOriginForReq(c.req.url, c.req.header('origin'));
     const res = await (typeof (client as any).entries?.list === 'function'
@@ -124,7 +166,7 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     const urls = entries
       .map((e: any) => `  <url><loc>${origin}/work/${e.slug}</loc></url>`)
       .join('\n');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n  <url><loc>${origin}/work</loc></url>\n  <url><loc>${origin}/writing</loc></url>\n  <url><loc>${origin}/build</loc></url>\n  <url><loc>${origin}/timeline</loc></url>\n  <url><loc>${origin}/ask</loc></url>\n${urls}\n</urlset>`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc></url>\n  <url><loc>${origin}/work</loc></url>\n  <url><loc>${origin}/writing</loc></url>\n  <url><loc>${origin}/build</loc></url>\n${urls}\n</urlset>`;
     return c.text(xml, 200, { 'Content-Type': 'application/xml; charset=utf-8' });
   });
 
@@ -137,9 +179,17 @@ export function registerPublicRoutes(app: Hono, { client, siteName, getSettings 
     return c.html(await renderHomePage(client, await loadSettings()));
   });
 
-  // 404 Not Found handler (V86: also runs inside public settings scope so header brand matches setting)
+  // 404 Not Found handler (V86: also runs inside public settings & frame scope)
   app.notFound(async (c) => {
     const settings = await loadSettings();
-    return runWithPublicSettings(settings, () => c.html(renderNotFoundPage('Page not found', c.req.path), 404));
+    let strataTimelineData = undefined;
+    try {
+      strataTimelineData = await buildStrataTimelineData(client, c.req.query('as_of'));
+    } catch {}
+    return runWithPublicSettings(settings, () =>
+      runWithPublicFrameContext({ currentPath: c.req.path, strataTimelineData }, () =>
+        c.html(renderNotFoundPage('Page not found', c.req.path), 404)
+      )
+    );
   });
 }

@@ -55,22 +55,22 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
   test('3. Strata timeline bands are semantic navigation links with high-contrast future indicators (20261020-UX-15)', async ({ page }) => {
     await page.goto('/timeline');
 
-    // All bands must be <a> elements with valid href
-    const bands = page.locator('a.strata-band');
+    // All bands must be <a> elements with valid href targeting current page with as_of
+    const bands = page.locator('main a.strata-band');
     const count = await bands.count();
     expect(count).toBeGreaterThan(0);
 
     for (let i = 0; i < count; i++) {
       const band = bands.nth(i);
       const href = await band.getAttribute('href');
-      expect(href).toMatch(/^\/timeline\?as_of=/);
+      expect(href).toMatch(/^\/\?as_of=/);
       // Must not be a button or have onclick
       expect(await band.getAttribute('onclick')).toBeNull();
     }
 
     // Scrub back in time to 2021-08-15
     await page.goto('/timeline?as_of=2021-08-15T00:00:00Z');
-    const dimmedBands = page.locator('a.strata-band[data-dimmed="true"]');
+    const dimmedBands = page.locator('main a.strata-band[data-dimmed="true"]');
     const dimmedCount = await dimmedBands.count();
     expect(dimmedCount).toBeGreaterThan(0);
 
@@ -93,7 +93,7 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     expect(themeToggleBox!.height).toBeGreaterThanOrEqual(44);
 
     await page.goto('/timeline');
-    const applyDateBox = await page.locator('button[type="submit"]:has-text("Apply Date")').boundingBox();
+    const applyDateBox = await page.locator('main button[type="submit"]:has-text("Apply Date")').boundingBox();
     expect(applyDateBox).not.toBeNull();
     expect(applyDateBox!.height).toBeGreaterThanOrEqual(44);
 

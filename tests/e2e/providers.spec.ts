@@ -3,16 +3,15 @@ import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec §10.8, §13.5, 20261021-AI-01)', () => {
   test.afterAll(async () => { await resetRuntimeSettings().catch(() => {}); });
-  test('1. Ask page displays query input and example question buttons', async ({ page }) => {
+  test('1. /ask redirects to Home with Ask panel open and query textarea visible', async ({ page }) => {
     await page.goto('/ask');
-    await expect(page.locator('h1')).toContainText('Ask about my work');
-    await expect(page.locator('#ask-q')).toBeVisible();
-    await expect(page.locator('button[type="submit"]')).toBeVisible();
-    await expect(page.locator('.example-q').first()).toBeVisible();
+    await expect(page).toHaveURL(/\/\?ask=1/);
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#pub-ask-panel-q')).toBeVisible();
+    await expect(page.locator('#pub-ask-panel-submit')).toBeVisible();
   });
 
   test('2. Live unconfigured Ask degrades to extractive mode with disclosure and citations', async ({ page }) => {
-    // Ensure automated answering is enabled and seed demo entries via authenticated session
     await ensureAdminLoggedIn(page);
     await page.evaluate(async () => {
       const csrf = sessionStorage.getItem('lp_csrf_token');
@@ -28,38 +27,19 @@ test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec 
       if (!res.ok) throw new Error('Failed to seed demo portfolio: ' + res.status);
     });
 
-    // Navigate to public /ask page
-    await page.goto('/ask');
-    await page.fill('#ask-q', 'What did you use to replace Redis distributed locks?');
-    await page.click('button[type="submit"]');
+    await page.goto('/?ask=1');
+    await page.fill('#pub-ask-panel-q', 'What did you use to replace Redis distributed locks?');
+    await page.click('#pub-ask-panel-submit');
 
-    // Wait for response to render in #ask-live-region
-    const results = page.locator('#ask-live-region');
-    await expect(results.locator('.chip')).toBeVisible({ timeout: 10000 });
-
-    // Verify extractive tier chip displays the Spec's fixed sentence
-    await expect(results.locator('.chip')).toContainText(
-      "Showing excerpts from the owner's records. Automated answers are paused for now."
+    const results = page.locator('#pub-ask-panel-live');
+    await expect(results).toContainText(
+      "Showing excerpts from the owner's records. Automated answers are paused for now.",
+      { timeout: 10000 }
     );
-
-    // Verify answer contains excerpts from the records
-    await expect(results.locator('.reading-column')).toContainText(
-      "Showing excerpts from the owner's records. Automated answers are paused for now."
-    );
-
-    // Verify provider disclosure line is rendered
-    const disclosure = results.locator('.provider-disclosure');
-    await expect(disclosure).toBeVisible();
-    await expect(disclosure).toContainText(
-      "Showing excerpts from the owner's records. Automated answers are paused for now."
-    );
-
-    // Verify citations list is present
     await expect(results.locator('ul li').first()).toBeVisible();
   });
 
   test('3. Synthesized answer displays provider disclosure line in the UI (Spec §13.5)', async ({ page }) => {
-    // Intercept /api/ask to simulate a synthesized Tier 1 response with provider disclosure
     await page.route('**/api/ask', async (route) => {
       await route.fulfill({
         status: 200,
@@ -85,28 +65,13 @@ test.describe('Ask Flow, Provider Disclosure & Extractive Degradation E2E (Spec 
       });
     });
 
-    await page.goto('/ask');
-    await page.fill('#ask-q', 'What database did you migrate to?');
-    await page.click('button[type="submit"]');
+    await page.goto('/?ask=1');
+    await page.fill('#pub-ask-panel-q', 'What database did you migrate to?');
+    await page.click('#pub-ask-panel-submit');
 
-    const results = page.locator('#ask-live-region');
-    await expect(results.locator('.chip')).toBeVisible({ timeout: 10000 });
-
-    // Verify Tier 1 status chip
-    await expect(results.locator('.chip')).toContainText("Automated answer from the owner's records");
-
-    // Verify reading column answer text
-    await expect(results.locator('.reading-column')).toContainText(
-      'We migrated our primary transactional database to PostgreSQL 16 with pgvector.'
-    );
-
-    // Verify provider disclosure line specifically names the provider
-    const disclosure = results.locator('.provider-disclosure');
-    await expect(disclosure).toBeVisible();
-    await expect(disclosure).toContainText('Groq Cloud (llama-3.3-70b-versatile)');
-
-    // Verify cited passage link
-    await expect(results.locator('li strong')).toContainText('[1]');
-    await expect(results.locator('li a')).toHaveAttribute('href', '/work/migrating-to-postgres');
+    const results = page.locator('#pub-ask-panel-live');
+    await expect(results).toContainText('Automated answer synthesized with Groq Cloud', { timeout: 10000 });
+    await expect(results).toContainText('We migrated our primary transactional database to PostgreSQL 16 with pgvector.');
+    await expect(results.locator('ul li').first()).toContainText('Migrating to Postgres');
   });
 });

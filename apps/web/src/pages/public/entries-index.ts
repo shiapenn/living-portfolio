@@ -107,7 +107,7 @@ export async function renderWorkOrWritingPage(
         <div class="pub-row">
           ${filterOutcome ? `<a href="/work${asOfPrefixQuery}" class="btn btn-secondary">Reset all filters</a>` : ''}
           ${asOfInfo && asOfInfo.valid ? `<a href="/${mode}" class="btn btn-secondary">Reset to present</a>` : ''}
-          <a href="/ask" class="btn">Ask</a>
+          <a href="/?ask=1" class="btn">Ask</a>
         </div>
       </div>
     `}

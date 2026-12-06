@@ -147,6 +147,8 @@
       "size-heading-sm": "clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem)",
       "size-heading-md": "clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem)",
       "size-display": "clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem)",
+      "size-footer-monument": "clamp(1.5rem, 4.8vw, 5.5rem)",
+      "line-monument": "1.02",
       "line-tight": "1.2",
       "line-ui": "1.45",
       "line-prose": "1.65",
@@ -232,8 +234,9 @@
     "space.stack-lg": "{primitive.space.8}",
     "size.layout-max": "1200px",
     "size.reading-measure": "68ch",
-    "size.rail-open": "280px",
-    "size.panel-open": "380px",
+    "size.rail-open": "320px",
+    "size.panel-open": "320px",
+    "size.rail-strip": "48px",
     "size.story-min": "640px",
     "size.icon-btn": "44px",
     "radius.card": "{primitive.radius.8}",
@@ -250,6 +253,9 @@
     "font.size-heading-sm": "{primitive.font.size-heading-sm}",
     "font.size-heading-md": "{primitive.font.size-heading-md}",
     "font.size-display": "{primitive.font.size-display}",
+    "font.size-footer-monument": "{primitive.font.size-footer-monument}",
+    "font.line-monument": "{primitive.font.line-monument}",
+    "font.weight-600": "{primitive.font.weight-600}",
     "font.line-tight": "{primitive.font.line-tight}",
     "font.line-ui": "{primitive.font.line-ui}",
     "font.line-prose": "{primitive.font.line-prose}",
@@ -283,6 +289,10 @@
       "font.family-prose": {
         "aliasOf": "font.family-display",
         "reason": "Reading body uses editorial serif stack matching display headings"
+      },
+      "size.panel-open": {
+        "aliasOf": "size.rail-open",
+        "reason": "V96 equal 320px width for Time rail and Conversation panel"
       }
     }
   },

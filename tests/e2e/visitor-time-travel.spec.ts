@@ -10,9 +10,9 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await expect(asOfInput).toBeVisible();
     await expect(asOfInput).toHaveValue(todayIso);
 
-    // Click Apply without changing date
-    await page.click('button:has-text("Apply")');
-    await expect(page).toHaveURL(new RegExp(`/timeline\\?as_of=${todayIso}`));
+    // Click Apply without changing date (Home strata form submits to /?as_of=...)
+    await page.locator('main button:has-text("Apply")').click();
+    await expect(page).toHaveURL(new RegExp(`\\/\\?as_of=${todayIso}`));
 
     // Entries are visible
     const entries = page.locator('.entry-row');
@@ -60,37 +60,36 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await page.keyboard.press('Enter');
 
     // Verify URL updated to selected band's as_of date
-    await expect(page).toHaveURL(/\/timeline\?as_of=/);
+    await expect(page).toHaveURL(/\/\?as_of=/);
     const activeBanner = page.locator('.as-of-banner[role="status"]');
     await expect(activeBanner).toBeVisible();
     await expect(activeBanner).toContainText('Viewing as of');
   });
 
-  test('3. Timeline shows informative empty state with reset link when all entries are filtered out', async ({ page }) => {
+  test('3. Work index shows informative empty state with reset link when all entries are filtered out by as_of', async ({ page }) => {
     // 2018 is before any entries were recorded
-    await page.goto('/timeline?as_of=2018-01-01');
+    await page.goto('/work?as_of=2018-01-01');
 
     const emptyState = page.locator('.empty-state');
     await expect(emptyState).toBeVisible();
-    await expect(emptyState).toContainText('No records active as of this date');
-    await expect(emptyState).toContainText('All published entries were recorded after this point in time');
+    await expect(emptyState).toContainText('No public entries were recorded on or before this as-of date');
 
     // Click Reset to present
     const resetLink = emptyState.locator('a:has-text("Reset to present")');
     await expect(resetLink).toBeVisible();
     await resetLink.click();
 
-    await expect(page).toHaveURL('/timeline');
+    await expect(page).toHaveURL('/work');
     const entries = page.locator('.entry-row');
     expect(await entries.count()).toBeGreaterThan(0);
   });
 
-  test('4. as_of context is carried across Timeline, Work, Entry detail, and Ask routes', async ({ page }) => {
+  test('4. as_of context is carried across Work, Entry detail, and Ask panel', async ({ page }) => {
     const historicalDate = '2022-06-01T00:00:00Z';
     const encodedDate = encodeURIComponent(historicalDate);
 
-    // 1. On /timeline with as_of, entry links carry ?as_of=
-    await page.goto(`/timeline?as_of=${encodedDate}`);
+    // 1. On /work with as_of, entry links carry ?as_of=
+    await page.goto(`/work?as_of=${encodedDate}`);
     const entryLink = page.locator('.entry-title-link[href*="/work/redis-distributed-locks-2021"]');
     await expect(entryLink).toBeVisible();
     const href = await entryLink.getAttribute('href');
@@ -105,28 +104,20 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await expect(stickyBanner).toBeVisible();
     await expect(stickyBanner).toContainText('Viewing as of 2022-06-01');
 
-    const askForm = page.locator('form[action="/ask"]');
+    const askForm = page.locator('aside.margin-rail form');
     await expect(askForm).toBeVisible();
     const asOfHidden = askForm.locator('input[name="as_of"]');
     await expect(asOfHidden).toHaveValue(historicalDate);
 
-    // 3. Submit scoped ask query from entry detail
+    // 3. Submit scoped ask query from entry detail -> opens Ask panel on entry page with as_of & q preserved
     await askForm.locator('input[name="q"]').fill('How did you coordinate webhooks?');
     await askForm.locator('button[type="submit"]').click();
 
-    // 4. Verify /ask carries scope and as_of
-    await expect(page).toHaveURL(/\/ask\?/);
+    await expect(page).toHaveURL(/\/work\/redis-distributed-locks-2021\?/);
     await expect(page).toHaveURL(new RegExp(`as_of=${encodedDate}`));
-    await expect(page).toHaveURL(/scope=redis-distributed-locks-2021/);
-
-    // Ask page displays active time-travel constraint banner and prefills facet-asof
-    const askBanner = page.locator('.as-of-banner');
-    await expect(askBanner).toBeVisible();
-    await expect(askBanner).toContainText('Time-travel query active:');
-    await expect(askBanner).toContainText('2022-06-01');
-
-    const facetAsOf = page.locator('#facet-asof');
-    await expect(facetAsOf).toBeVisible();
-    await expect(facetAsOf).toHaveValue('2022-06-01');
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#pub-ask-date-badge')).toContainText('As of 2022-06-01');
+    await expect(page.locator('#pub-ask-where-link')).toHaveAttribute('href', '/work/redis-distributed-locks-2021');
+    await expect(page.locator('#pub-ask-panel-q')).toHaveValue('How did you coordinate webhooks?');
   });
 });

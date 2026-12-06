@@ -5,9 +5,9 @@
 | Source | `packages/design-tokens/packs/public.json` |
 | Naming | `--pub-<category>-<role>[-<variant>]` |
 | Version | `1.0.0` |
-| Primitive | 95 |
+| Primitive | 97 |
 | Semantic (per theme) | 19 |
-| Component | 40 |
+| Component | 44 |
 
 ## Semantic Tokens (Theme-Switched)
 
@@ -49,8 +49,9 @@
 | `--pub-space-stack-lg` | `32px` |
 | `--pub-size-layout-max` | `1200px` |
 | `--pub-size-reading-measure` | `68ch` |
-| `--pub-size-rail-open` | `280px` |
-| `--pub-size-panel-open` | `380px` |
+| `--pub-size-rail-open` | `320px` |
+| `--pub-size-panel-open` | `320px` |
+| `--pub-size-rail-strip` | `48px` |
 | `--pub-size-story-min` | `640px` |
 | `--pub-size-icon-btn` | `44px` |
 | `--pub-radius-card` | `8px` |
@@ -67,6 +68,9 @@
 | `--pub-font-size-heading-sm` | `clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem)` |
 | `--pub-font-size-heading-md` | `clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem)` |
 | `--pub-font-size-display` | `clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem)` |
+| `--pub-font-size-footer-monument` | `clamp(1.5rem, 4.8vw, 5.5rem)` |
+| `--pub-font-line-monument` | `1.02` |
+| `--pub-font-weight-600` | `600` |
 | `--pub-font-line-tight` | `1.2` |
 | `--pub-font-line-ui` | `1.45` |
 | `--pub-font-line-prose` | `1.65` |
@@ -86,3 +90,4 @@
 | `space.page-margin-compact` | `space.page-gutter` | Compact viewport outer page margin (S3) |
 | `space.grid-gutter` | `space.card-pad` | Public 12/8/4-column grid gutter (S4) |
 | `font.family-prose` | `font.family-display` | Reading body uses editorial serif stack matching display headings |
+| `size.panel-open` | `size.rail-open` | V96 equal 320px width for Time rail and Conversation panel |

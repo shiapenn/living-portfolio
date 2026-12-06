@@ -876,7 +876,8 @@ describe('Living Portfolio API Integration Tests', () => {
       expect(await workRes.text()).toContain('>Work</h1>');
 
       const timelineRes = await bundledApp.request('/timeline');
-      expect(timelineRes.status).toBe(200);
+      expect(timelineRes.status).toBe(301);
+      expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
       // Root content negotiation
       const htmlRes = await bundledApp.request('/', {

@@ -24,7 +24,7 @@ describe('Staging Safeguards & DEPLOYMENT_CLASS Handling (OSR-19, Gate G3, Spec 
 
       const { app } = createWebApp({ client: createTestClient() });
 
-      const routesToTest = ['/home', '/work', '/writing', '/build', '/timeline', '/ask', '/admin', '/admin/setup', '/admin/login'];
+      const routesToTest = ['/home', '/work', '/writing', '/build', '/about', '/book', '/admin', '/admin/setup', '/admin/login'];
 
       for (const route of routesToTest) {
         const res = await app.request(route);

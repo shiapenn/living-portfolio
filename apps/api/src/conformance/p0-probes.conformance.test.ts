@@ -369,10 +369,12 @@ describe('AUD-2026-10-19 P0 Regression Probes (Bound to docs/audits/register.yml
       expect(await workRes.text()).toContain('>Work</h1>');
 
       const timelineRes = await bundledApp.request('/timeline');
-      expect(timelineRes.status).toBe(200);
+      expect(timelineRes.status).toBe(301);
+      expect(timelineRes.headers.get('location')).toBe('/?timeline=1');
 
       const askRes = await bundledApp.request('/ask');
-      expect(askRes.status).toBe(200);
+      expect(askRes.status).toBe(301);
+      expect(askRes.headers.get('location')).toBe('/?ask=1');
 
       const rootHtmlRes = await bundledApp.request('/', {
         headers: { Accept: 'text/html' },

@@ -111,6 +111,6 @@ test.describe.serial('WP-4.2: Visitor Escalation Loop and Booking System (202610
     await page.goto('/ask/status/non-existent-token-xyz');
     await expect(page.locator('h1')).toContainText('Receipt Status Not Found');
     await expect(page.locator('.reading-column')).toContainText('The token provided does not match any active escalation receipt');
-    await expect(page.locator('a.btn')).toHaveAttribute('href', '/ask');
+    await expect(page.locator('main a.btn')).toHaveAttribute('href', '/ask');
   });
 });

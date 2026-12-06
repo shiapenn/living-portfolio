@@ -11,8 +11,10 @@ import { escapeHtml, sanitizeHttpUrl } from "../lib/html.js";
 import { CSRF_CLEAR_SCRIPT } from "../lib/admin-api-client.js";
 import { resolveOwnerDisplayName } from "../lib/owner-name.js";
 import {
-  ICON_ASK,
-  ICON_CLOCK,
+  getCurrentPublicFrameContext,
+  type AskEntryContext,
+} from "../lib/public-frame-context.js";
+import {
   ICON_MENU,
   ICON_RSS,
   PUBLIC_SHELL_INTERACTION_SCRIPT,
@@ -27,6 +29,7 @@ export interface RenderLayoutOptions {
   headerSlot?: string;
   footerSlot?: string;
   clientScript?: string;
+  askEntryContext?: AskEntryContext;
 }
 
 export function renderLayout(
@@ -36,7 +39,7 @@ export function renderLayout(
   options?: RenderLayoutOptions
 ): string {
   const cfg = loadConfig();
-  // V50: Primary nav links (NOT tabs); Timeline & Ask leave the nav and become leading/trailing icon triggers
+  const frameCtx = getCurrentPublicFrameContext();
   const navItems = [
     { href: '/about', label: 'About' },
     { href: '/work', label: 'Work' },
@@ -53,6 +56,7 @@ export function renderLayout(
     .join('\n          ');
 
   const safeLogoUrl = sanitizeHttpUrl(cfg.PUBLIC_SITE_LOGO_URL);
+  // V62: Owner name comes from the resolver and cannot be removed by configuration
   const ownerName = resolveOwnerDisplayName(undefined, cfg.PUBLIC_OWNER_NAME);
   const brandHtml = safeLogoUrl
     ? `<img src="${escapeHtml(safeLogoUrl)}" alt="${escapeHtml(ownerName)}" width="24" height="24" class="pub-brand-logo" />${escapeHtml(ownerName)}`
@@ -101,46 +105,42 @@ ${options?.nonce ? `  <style${nonceAttr}>/* public-pack-csp-nonce */</style>\n` 
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   ${stagingBannerHtml}
-  <header class="site-header pub-header">
-${headerSlotHtml}    <nav class="site-nav pub-nav" aria-label="Primary navigation">
-      <div class="pub-header-leading">
-        <a id="pub-timeline-trigger" href="/timeline" class="pub-icon-btn"${activePath.startsWith('/timeline') ? ' aria-current="page"' : ''} aria-label="Open time rail" aria-expanded="false" aria-controls="pub-time-rail" title="Time rail">${ICON_CLOCK}</a>
-        <a href="/" class="site-brand"${activePath === '/' ? ' aria-current="page"' : ''}>${brandHtml}</a>
-      </div>
-      <div class="nav-links pub-nav-links">
-        ${navHtml}
-        <a href="/rss.xml" class="pub-icon-btn pub-rss-link" aria-label="RSS feed" title="RSS feed">${ICON_RSS}</a>
-        ${isAdmin ? `<button type="button" class="btn btn-secondary" id="btn-admin-logout">Sign out</button>` : ''}
-      </div>
-      <div class="pub-header-trailing">
-        <button type="button" id="pub-menu-btn" class="pub-icon-btn pub-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="pub-menu-sheet" title="Menu">${ICON_MENU}</button>
-        ${renderThemeToggle({ id: 'theme-toggle', className: 'pub-icon-btn' })}
-        <a id="pub-ask-trigger" href="/ask" class="pub-icon-btn"${activePath.startsWith('/ask') ? ' aria-current="page"' : ''} aria-label="Open conversation panel" aria-expanded="false" aria-controls="pub-ask-panel" title="Ask">${ICON_ASK}</a>
-      </div>
-    </nav>
-  </header>
   ${renderMenuSheetHtml(activePath)}
   <div class="pub-frame" id="pub-frame" data-timeline-open="false" data-ask-open="false">
-    ${renderTimeRailPanelHtml()}
+    ${renderTimeRailPanelHtml(frameCtx, activePath)}
     <div class="pub-frame-story">
+      <header class="site-header pub-header">
+${headerSlotHtml}        <nav class="site-nav pub-nav" aria-label="Primary navigation">
+          <div class="pub-header-leading">
+            <a href="/" class="site-brand"${activePath === '/' ? ' aria-current="page"' : ''}>${brandHtml}</a>
+          </div>
+          <div class="nav-links pub-nav-links">
+            ${navHtml}
+            ${isAdmin ? `<button type="button" class="btn btn-secondary" id="btn-admin-logout">Sign out</button>` : ''}
+          </div>
+          <div class="pub-header-trailing">
+            <button type="button" id="pub-menu-btn" class="pub-icon-btn pub-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="pub-menu-sheet" title="Menu">${ICON_MENU}</button>
+          </div>
+        </nav>
+      </header>
       <main class="site-main pub-main" id="main-content">
         ${safeMainContent}
       </main>
       <footer class="site-footer pub-footer">
-${footerSlotHtml}        <div class="pub-footer-row">
-          <nav aria-label="Secondary navigation" class="pub-footer-nav">
-            <a href="/about">About</a>
-            <a href="/now">Now</a>
-            <a href="/uses">Uses</a>
-            <a href="/book">Book</a>
-            <a href="/rss.xml">RSS</a>
-          </nav>
-          <div>${escapeHtml(cfg.PUBLIC_SITE_FOOTER_TEXT)}</div>
+${footerSlotHtml}        <div class="pub-footer-top">
+          <span class="pub-footer-copyright">© 2026 ${escapeHtml(ownerName)}</span>
+          <div class="pub-footer-utils">
+            <a href="/rss.xml" class="pub-icon-btn pub-rss-link" aria-label="RSS feed" title="RSS feed">${ICON_RSS}</a>
+            ${renderThemeToggle({ id: 'theme-toggle', className: 'pub-icon-btn' })}
+          </div>
         </div>
+        <p class="pub-footer-monument" data-c="Text" data-role="footer-monument">${escapeHtml(ownerName)}</p>
+        <hr class="pub-footer-divider" />
+        <p class="pub-footer-attribution">Built with <a href="https://github.com/shiapenn/living-portfolio" rel="noopener noreferrer">Living Portfolio</a>, an open-source knowledge portfolio runtime created by shiapenn · <a href="https://github.com/shiapenn/living-portfolio/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0</a></p>
         ${unofficialForkSlotHtml}
       </footer>
     </div>
-    ${renderAskPanelHtml(activePath)}
+    ${renderAskPanelHtml(activePath, frameCtx, options?.askEntryContext)}
     <div id="pub-panel-scrim" class="pub-panel-scrim" hidden></div>
   </div>
   <script${nonceAttr}>

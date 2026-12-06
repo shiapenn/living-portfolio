@@ -148,6 +148,13 @@ export const CONTRACT_TYPE_ROLES = {
     "weightToken": "--lp-font-weight-400",
     "familyToken": "--lp-font-family-ui",
     "colorToken": "--lp-color-text-3"
+  },
+  "footer-monument": {
+    "sizeToken": "--pub-font-size-footer-monument",
+    "lineHeightToken": "--pub-font-line-monument",
+    "weightToken": "--pub-font-weight-600",
+    "familyToken": "--pub-font-family-display",
+    "colorToken": "--pub-color-text-primary"
   }
 } as const;
 
