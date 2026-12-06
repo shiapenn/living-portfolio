@@ -8,13 +8,15 @@ import {
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
 import { escapeHtml } from "../../lib/html.js";
 import { resolveOwnerDisplayName } from "../../lib/owner-name.js";
+import { getCurrentPublicFrameContext } from "../../lib/public-frame-context.js";
 import { renderLayout } from "../../layouts/public-shell.js";
 import { renderStrataTimelineSection } from "../../components/strata-timeline.js";
 import { renderEntryRow } from "../../components/index.js";
 
 export async function renderHomePage(repo: WebDataClient, settings?: Record<string, unknown>): Promise<string> {
   repo = adaptDataSource(repo);
-  const { html: strataHtml } = await renderStrataTimelineSection(repo);
+  const frameCtx = getCurrentPublicFrameContext();
+  const { html: strataHtml } = await renderStrataTimelineSection(repo, frameCtx?.asOfParam, '/');
   const publicEntries = await repo.listEntries({ visibility: ['public'] });
   const acceptedRelations = await repo.listAcceptedRelations();
 

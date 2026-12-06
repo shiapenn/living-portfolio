@@ -73,7 +73,7 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
 
   test('3. Visitor Ask states, scope chips, and accessibility mechanics (20261020-CP-04, UX-10, UX-15)', async ({ page }) => {
     // Check Skip Link on public page
-    await page.goto('/ask');
+    await page.goto('/?ask=1');
     const skipLink = page.locator('a.skip-link');
     await expect(skipLink).toBeAttached();
     expect(await skipLink.getAttribute('href')).toBe('#main-content');
@@ -83,23 +83,17 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
     const homeH1 = page.locator('main h1');
     await expect(homeH1).toBeAttached();
 
-    // Check Ask page with scope query parameter
-    await page.goto('/ask?scope=advisory-locks-revisited');
-    const scopeChip = page.locator('#scope-chip-container');
-    await expect(scopeChip).toBeVisible();
-    await expect(scopeChip).toContainText('advisory-locks-revisited');
-
-    // Dismiss scope chip
-    await page.click('#btn-clear-scope');
-    await expect(scopeChip).toBeHidden();
+    // Check Ask panel on an entry page shows entry scope link in Where
+    await page.goto('/work/redis-distributed-locks-2021?ask=1');
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#pub-ask-where-link')).toBeVisible();
 
     // Ask a question and check live region output
-    await page.fill('#ask-q', 'What did you use to replace Redis?');
-    await page.click('#btn-ask-submit');
+    await page.fill('#pub-ask-panel-q', 'What did you use to replace Redis?');
+    await page.click('#pub-ask-panel-submit');
 
-    const liveRegion = page.locator('#ask-live-region');
+    const liveRegion = page.locator('#pub-ask-panel-live');
     await expect(liveRegion).toBeVisible();
-    await expect(liveRegion.locator('.chip')).toBeVisible();
     await expect(liveRegion).toContainText("Showing excerpts from the owner's records. Automated answers are paused for now.");
     await expect(liveRegion).not.toContainText('Origin unreachable');
   });

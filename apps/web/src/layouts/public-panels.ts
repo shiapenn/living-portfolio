@@ -303,9 +303,10 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
     });
   }
 
-  // Ask panel submit handler
+  // Ask panel submit handler (with double-submit lockout, provider disclosure, and citations)
   var askForm = document.getElementById('pub-ask-panel-form');
   var askInput = document.getElementById('pub-ask-panel-q');
+  var askSubmit = document.getElementById('pub-ask-panel-submit');
   var askStatus = document.getElementById('pub-ask-status');
   var askAnswerBody = document.getElementById('pub-ask-answer-body');
   if (askForm && askInput && askStatus && askAnswerBody) {
@@ -313,6 +314,7 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       e.preventDefault();
       var q = askInput.value.trim();
       if (!q) return;
+      if (askSubmit) askSubmit.setAttribute('disabled', 'disabled');
       askStatus.textContent = 'Searching records...';
       askAnswerBody.textContent = '';
       try {
@@ -325,8 +327,25 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
         });
         var data = await res.json().catch(function() { return {}; });
         if (res.ok) {
-          askStatus.textContent = data.status ? ('Status: ' + data.status) : 'Answered from published entries.';
-          askAnswerBody.textContent = data.answer || data.message || 'Answer ready.';
+          var disclosure = data.provider_disclosure || data.aiDisclosure || '';
+          askStatus.textContent = disclosure || (data.status ? ('Status: ' + data.status) : 'Answered from published entries.');
+          var p = document.createElement('p');
+          p.className = 'pub-m-0';
+          p.textContent = data.answer || data.message || 'Answer ready.';
+          askAnswerBody.appendChild(p);
+          if (Array.isArray(data.citations) && data.citations.length > 0) {
+            var ul = document.createElement('ul');
+            ul.className = 'pub-mt-sm';
+            data.citations.forEach(function(cit) {
+              var li = document.createElement('li');
+              var a = document.createElement('a');
+              a.setAttribute('href', '/work/' + encodeURIComponent(cit.slug || ''));
+              a.textContent = cit.title || cit.slug || 'Source';
+              li.appendChild(a);
+              ul.appendChild(li);
+            });
+            askAnswerBody.appendChild(ul);
+          }
         } else {
           askStatus.textContent = 'Could not answer right now.';
           askAnswerBody.textContent = data.message || 'Please try again.';
@@ -334,6 +353,8 @@ export const PUBLIC_SHELL_INTERACTION_SCRIPT = `
       } catch (_) {
         askStatus.textContent = 'Could not reach the answer service.';
         askAnswerBody.textContent = 'Please try again in a moment.';
+      } finally {
+        if (askSubmit) askSubmit.removeAttribute('disabled');
       }
     });
   }

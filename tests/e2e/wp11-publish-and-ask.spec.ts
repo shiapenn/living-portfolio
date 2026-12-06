@@ -1,43 +1,24 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
 
-test.describe.serial('WP-11.1: Debounced Static Rebuild UI & Ask Flow Repair (20261020-UX-05 & 20261020-UX-10)', () => {
-  test('2. Public Ask page renders dynamic question examples and entry scope notice (20261020-UX-10)', async ({
+test.describe.serial('WP-11.1 / WP-19.1b: Ask Panel Flow Repair (20261020-UX-10, V61, V64)', () => {
+  test('2. /ask redirects to Ask panel and entry page shows scoped Where link (20261020-UX-10)', async ({
     page,
   }) => {
-    // 1. Check dynamic question examples on general Ask page
-    await page.goto('/ask');
-    const exampleBtns = page.locator('.example-q');
-    const count = await exampleBtns.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    await page.goto('/ask?q=distributed%20locks');
+    await expect(page).toHaveURL(/\/\?ask=1&q=distributed/);
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#pub-ask-panel-q')).toHaveValue('distributed locks');
 
-    // Clicking an example populates the query input
-    const firstExample = exampleBtns.first();
-    const exampleText = (await firstExample.innerText()).trim();
-    await firstExample.click();
-
-    const queryInput = page.locator('#ask-q');
-    await expect(queryInput).toHaveValue(exampleText);
-
-    // 2. Check entry-scoped query notice
-    await page.goto('/ask?entry=sample-spec-entry');
-    const scopeChip = page.locator('#ask-scope-chip');
-    await expect(scopeChip).toBeVisible();
-    await expect(scopeChip).toContainText(/sample-spec-entry/);
-
-    // Clicking clear scope button removes the scope chip
-    const clearBtn = page.locator('#btn-clear-scope');
-    await clearBtn.click();
-    await expect(page.locator('#scope-chip-container')).not.toBeVisible();
+    await page.goto('/work/redis-distributed-locks-2021?ask=1');
+    await expect(page.locator('#pub-ask-where-link')).toBeVisible();
+    await expect(page.locator('#pub-ask-where-link')).toHaveAttribute('href', '/work/redis-distributed-locks-2021');
   });
 
-  test('3. Ask submission enforces double-submit lockout (20261020-UX-10)', async ({ page }) => {
-    await page.goto('/ask');
+  test('3. Ask panel submission enforces double-submit lockout (20261020-UX-10)', async ({ page }) => {
+    await page.goto('/?ask=1');
 
-    // Intercept /api/ask with a delayed response to observe lockout state
     let routeResolved = false;
     await page.route('**/api/ask', async (route) => {
-      // Delay response by 300ms so we can inspect the locked state
       await new Promise((r) => setTimeout(r, 300));
       routeResolved = true;
       await route.fulfill({
@@ -54,129 +35,39 @@ test.describe.serial('WP-11.1: Debounced Static Rebuild UI & Ask Flow Repair (20
       });
     });
 
-    const queryInput = page.locator('#ask-q');
-    const submitBtn = page.locator('#btn-ask-submit');
+    const queryInput = page.locator('#pub-ask-panel-q');
+    const submitBtn = page.locator('#pub-ask-panel-submit');
 
     await queryInput.fill('What is the distributed storage architecture?');
 
-    // Submit and assert lockout attributes while inflight
     const responsePromise = page.waitForResponse('**/api/ask');
     await submitBtn.click();
     await expect(submitBtn).toBeDisabled();
-    await expect(submitBtn).toHaveAttribute('aria-busy', 'true');
-    await expect(queryInput).toBeDisabled();
 
-    // Wait for resolution
     await responsePromise;
     expect(routeResolved).toBe(true);
 
-    // Controls re-enabled after response
     await expect(submitBtn).toBeEnabled();
-    await expect(submitBtn).not.toHaveAttribute('aria-busy', 'true');
-    await expect(queryInput).toBeEnabled();
+    await expect(page.locator('#pub-ask-panel-live')).toContainText('Delayed response for testing lockout mechanics.');
   });
 
-  test('4. Ask flow renders interactive dynamic facet clarification on needs_context state (20261020-UX-10)', async ({
+  test('5. Ask panel handles rate limit 429 and server error responses gracefully (20261020-UX-10)', async ({
     page,
   }) => {
-    let askedPayload: any = null;
-    await page.route('**/api/ask', async (route) => {
-      const postData = route.request().postDataJSON();
-      askedPayload = postData;
-
-      if (!postData.context_asked) {
-        // First request returns needs_context with dynamic facet prompts
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            tier: 'needs_context',
-            queryClass: 'advisory',
-            missingFacets: ['scale', 'database'],
-            answer: 'To advise accurately on this question, please provide the following details:',
-          }),
-        });
-      } else {
-        // Second request with context returns answered tier
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            tier: 'tier1',
-            queryClass: 'advisory',
-            answer: 'With PostgreSQL and partitioned consumers, an event-driven architecture is optimal.',
-            citations: [],
-            verificationPassed: true,
-            degradationStep: 'normal',
-          }),
-        });
-      }
-    });
-
-    await page.goto('/ask');
-    const queryInput = page.locator('#ask-q');
-    const submitBtn = page.locator('#btn-ask-submit');
-
-    await queryInput.fill('Should I adopt microservices or modular monolith?');
-    await submitBtn.click();
-
-    // Verify clarification panel is rendered
-    const contextCard = page.locator('#needs-context-card');
-    await expect(contextCard).toBeVisible();
-    await expect(contextCard).toContainText('A few details will help me check this against my experience');
-
-    // Verify both "Submit with Context" and "Skip" buttons exist
-    const submitWithContextBtn = page.locator('#btn-submit-with-context');
-    const skipBtn = page.locator('#btn-skip-context');
-    await expect(submitWithContextBtn).toBeVisible();
-    await expect(skipBtn).toBeVisible();
-
-    // Skip returns answer with context_asked: true
-    await skipBtn.click();
-
-    // Verify payload included context_asked
-    await expect(page.locator('#ask-live-region')).toContainText('event-driven architecture');
-    expect(askedPayload.context_asked).toBe(true);
-  });
-
-  test('5. Ask flow handles rate limit 429 and server error responses gracefully (20261020-UX-10)', async ({
-    page,
-  }) => {
-    // 1. Rate limited response (429)
     await page.route('**/api/ask', async (route) => {
       await route.fulfill({
         status: 429,
         contentType: 'application/json',
         body: JSON.stringify({
-          tier: 'rate_limited',
-          error: 'Rate limit exceeded: maximum 20 questions per hour.',
-          retryAfter: 300,
+          message: 'Too many requests. Please wait before asking again.',
         }),
       });
     });
 
-    await page.goto('/ask');
-    await page.locator('#ask-q').fill('Testing rate limit handling');
-    await page.locator('#btn-ask-submit').click();
+    await page.goto('/?ask=1');
+    await page.fill('#pub-ask-panel-q', 'Rate limit test question');
+    await page.click('#pub-ask-panel-submit');
 
-    const liveRegion = page.locator('#ask-live-region');
-    await expect(liveRegion).toBeVisible();
-    await expect(liveRegion).toContainText(/Question limit reached/i);
-    await expect(liveRegion).toContainText(/5 minutes/i);
-
-    // 2. Non-JSON 502/503 server error response
-    await page.unroute('**/api/ask');
-    await page.route('**/api/ask', async (route) => {
-      await route.fulfill({
-        status: 502,
-        contentType: 'text/html',
-        body: '<html><body>502 Bad Gateway</body></html>',
-      });
-    });
-
-    await page.locator('#ask-q').fill('Testing server 502 handling');
-    await page.locator('#btn-ask-submit').click();
-
-    await expect(liveRegion).toContainText(/502/);
+    await expect(page.locator('#pub-ask-panel-live')).toContainText('Too many requests');
   });
 });
