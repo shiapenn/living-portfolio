@@ -1281,3 +1281,6 @@ Registered in `WP-18.13p` (2026-12-02). Earlier dated audits (including `docs/au
 | **V79** | §5 / §14 Discovery & CORS | A single origin resolver (`setting > env > request origin`) governs `sitemap.xml`, RSS feeds, `robots.txt`, and CORS headers. | `WP-18.13b` |
 | **V80** | §5.1 / §12.6 Identity | Owner display name is stored as a runtime setting with `PUBLIC_OWNER_NAME` fallback and read through one shared function by the public header, About page, and Home `<h1>`. | `WP-18.13b` |
 | **V81, V82** | §18 Verification & Invariants | Hardens design-system verification checks and adds generic invariants `I10`–`I12` (followed by `I13` in `WP-19.1b`). | `WP-18.13c` |
+| **V87** | §18 Release Governance | L releases `WP-19.1c` (public panels, Home and footer redesign + admin fix-forward) and `WP-18.14a` (Unified Entries). | `WP-19.1c` |
+| **V99–V106** | §5.1, §12.6, §12.10 Public Frame | Redesigns Time rail as a vertical strata `<ol>`, Ask panel with pill scope control and real facet toggles, LIFO Esc + reading-position preservation + Time banner, clean 4-section Home, and fit-text footer signature. | `WP-19.1c` |
+| **V107** | §12.8 Time Rail Accessibility | Spec amendment: the strata `<ol>` (ordered-list element) is itself the text-equivalent list of the Time rail, so there is no separate list-view toggle. | `WP-19.1c` |

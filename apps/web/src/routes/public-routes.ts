@@ -2,7 +2,7 @@ import type { Hono } from 'hono';
 import { resolveSiteOrigin } from '@living-portfolio/core';
 import { runWithPublicSettings } from '../lib/owner-name.js';
 import { runWithPublicFrameContext } from '../lib/public-frame-context.js';
-import { buildStrataTimelineData } from '../components/strata-timeline.js';
+import { buildStrataTimelineData } from '../components/strata-timeline-rail.js';
 import {
   renderHomePage,
   renderWorkOrWritingPage,

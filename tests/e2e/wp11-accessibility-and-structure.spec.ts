@@ -52,37 +52,29 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     expect(await page.evaluate(() => localStorage.getItem('strata-theme'))).toBe('light');
   });
 
-  test('3. Strata timeline bands are semantic navigation links with high-contrast future indicators (20261020-UX-15)', async ({ page }) => {
+  test('3. Strata timeline nodes are semantic navigation links with high-contrast metadata (20261020-UX-15, V99)', async ({ page }) => {
     await page.goto('/timeline');
 
-    // All bands must be <a> elements with valid href targeting current page with as_of
-    const bands = page.locator('main a.strata-band');
-    const count = await bands.count();
+    // All strata nodes must be <a> elements with valid href targeting current page with as_of
+    const nodes = page.locator('#pub-time-rail a.pub-strata-link[data-asof]');
+    const count = await nodes.count();
     expect(count).toBeGreaterThan(0);
 
     for (let i = 0; i < count; i++) {
-      const band = bands.nth(i);
-      const href = await band.getAttribute('href');
+      const node = nodes.nth(i);
+      const href = await node.getAttribute('href');
       expect(href).toMatch(/^\/\?as_of=/);
-      // Must not be a button or have onclick
-      expect(await band.getAttribute('onclick')).toBeNull();
+      expect(await node.getAttribute('onclick')).toBeNull();
     }
 
     // Scrub back in time to 2021-08-15
     await page.goto('/timeline?as_of=2021-08-15T00:00:00Z');
-    const dimmedBands = page.locator('main a.strata-band[data-dimmed="true"]');
-    const dimmedCount = await dimmedBands.count();
-    expect(dimmedCount).toBeGreaterThan(0);
+    const dimmedItems = page.locator('#pub-time-rail [data-strata-node="entry"][data-dimmed="true"]');
+    expect(await dimmedItems.count()).toBeGreaterThan(0);
 
-    // Verify dimmed bands do not use low-contrast opacity:0.35 on text
-    const firstDimmed = dimmedBands.first();
-    const opacity = await firstDimmed.evaluate((el) => window.getComputedStyle(el).opacity);
-    expect(parseFloat(opacity)).toBeGreaterThanOrEqual(0.9); // Full opacity with background pattern
-
-    // Verify accessible future label
-    const futureLabel = firstDimmed.locator('.band-label-future');
-    await expect(futureLabel).toBeVisible();
-    await expect(futureLabel).toHaveText('(future)');
+    // Verify dimmed items do not use low-contrast opacity:0.35 on text
+    const opacity = await dimmedItems.first().evaluate((el) => window.getComputedStyle(el).opacity);
+    expect(parseFloat(opacity)).toBeGreaterThanOrEqual(0.9);
   });
 
   test('4. Interactive controls provide minimum 44px touch target heights (20261020-UX-15)', async ({ page }) => {
@@ -92,10 +84,10 @@ test.describe('WP-11.3: Accessibility Mechanics (UX-15) & Structured View Repair
     expect(themeToggleBox).not.toBeNull();
     expect(themeToggleBox!.height).toBeGreaterThanOrEqual(44);
 
-    await page.goto('/timeline');
-    const applyDateBox = await page.locator('main button[type="submit"]:has-text("Apply Date")').boundingBox();
-    expect(applyDateBox).not.toBeNull();
-    expect(applyDateBox!.height).toBeGreaterThanOrEqual(44);
+    await page.goto('/?ask=1');
+    const askSubmitBox = await page.locator('#pub-ask-panel-submit').boundingBox();
+    expect(askSubmitBox).not.toBeNull();
+    expect(askSubmitBox!.height).toBeGreaterThanOrEqual(44);
 
     await page.goto('/work/redis-distributed-locks-2021');
     const viewSwitchBox = await page.locator('a[data-action="view-switch"]').boundingBox();

@@ -6,7 +6,7 @@ import {
   renderThemeToggle,
   THEME_TOGGLE_CLIENT_SCRIPT,
 } from "@living-portfolio/ui-core";
-import { PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
+import { FOOTER_FIT_TEXT_SCRIPT, PUBLIC_CSS_FILENAME } from "@living-portfolio/ui-public";
 import { escapeHtml, sanitizeHttpUrl } from "../lib/html.js";
 import { CSRF_CLEAR_SCRIPT } from "../lib/admin-api-client.js";
 import { resolveOwnerDisplayName } from "../lib/owner-name.js";
@@ -20,6 +20,7 @@ import {
   PUBLIC_SHELL_INTERACTION_SCRIPT,
   renderAskPanelHtml,
   renderMenuSheetHtml,
+  renderTimeBannerHtml,
   renderTimeRailPanelHtml,
 } from "./public-panels.js";
 
@@ -76,6 +77,7 @@ export function renderLayout(
     ? `<div class="unofficial-fork-slot pub-fork-notice" data-slot="unofficial-fork-notice">${escapeHtml(cfg.PUBLIC_UNOFFICIAL_FORK_NOTICE)}</div>`
     : '';
 
+  const timeBannerHtml = renderTimeBannerHtml(frameCtx, activePath);
   const nonceAttr = options?.nonce ? ` nonce="${escapeHtml(options.nonce)}"` : '';
 
   let safeMainContent = mainContentHtml;
@@ -124,6 +126,7 @@ ${headerSlotHtml}        <nav class="site-nav pub-nav" aria-label="Primary navig
         </nav>
       </header>
       <main class="site-main pub-main" id="main-content">
+        ${timeBannerHtml}
         ${safeMainContent}
       </main>
       <footer class="site-footer pub-footer">
@@ -134,7 +137,7 @@ ${footerSlotHtml}        <div class="pub-footer-top">
             ${renderThemeToggle({ id: 'theme-toggle', className: 'pub-icon-btn' })}
           </div>
         </div>
-        <p class="pub-footer-monument" data-c="Text" data-role="footer-monument">${escapeHtml(ownerName)}</p>
+        <p class="pub-footer-monument" data-c="Text" data-role="footer-monument"><span class="pub-footer-monument-text">${escapeHtml(ownerName)}</span></p>
         <hr class="pub-footer-divider" />
         <p class="pub-footer-attribution">Built with <a href="https://github.com/shiapenn/living-portfolio" rel="noopener noreferrer">Living Portfolio</a>, an open-source knowledge portfolio runtime created by shiapenn · <a href="https://github.com/shiapenn/living-portfolio/blob/main/LICENSE" rel="noopener noreferrer">Apache-2.0</a></p>
         ${unofficialForkSlotHtml}
@@ -163,6 +166,7 @@ ${footerSlotHtml}        <div class="pub-footer-top">
 
       ${THEME_TOGGLE_CLIENT_SCRIPT}
       ${PUBLIC_SHELL_INTERACTION_SCRIPT}
+      ${FOOTER_FIT_TEXT_SCRIPT}
 
       document.addEventListener('click', function(ev) {
         const target = ev.target && ev.target.closest ? ev.target.closest('.pub-embed-load-btn') : null;

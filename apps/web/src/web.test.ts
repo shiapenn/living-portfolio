@@ -38,7 +38,8 @@ import {
   renderHomeWithSlots,
   renderTimelineWithSlots,
   renderLayout,
-  renderStrataTimelineSection,
+  buildStrataTimelineData,
+  renderVerticalStrataRailHtml,
   formatMonthYear,
   formatEntryDateLine,
   formatPlural,
@@ -54,9 +55,10 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
     repo = createTestClient();
   });
 
-  it('renders Home page with Strata Timeline, owner statement, and entries readable without JS (§1, §12.6)', async () => {
+  it('renders Home page with Time rail, owner statement, and entries readable without JS (§1, §12.6, V99, V102)', async () => {
     const html = await renderHomePage(repo);
-    expect(html).toContain('Strata timeline');
+    expect(html).toContain('Time rail');
+    expect(html).toContain('data-home-section="statement"');
     expect(html).toContain('Advisory Locks, Revisited: Dropping Redis for Postgres 15');
     expect(html).toContain('/assets/css/core.');
     expect(html).toContain('/assets/css/public.');
@@ -88,10 +90,12 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
 
   it('renders Time-Travel view excluding future and hindsight entries (§3.9, §6.1)', async () => {
     const html2022 = await renderTimelinePage(repo, '2022-06-01T00:00:00Z');
-    expect(html2022).toContain('Viewing as of 2022-06');
+    expect(html2022).toContain('June 2022');
     expect(html2022).toContain('Distributed Webhook Coordination with Redis Locks');
-    // 2026 hindsight retrospective about 2022 must be excluded when viewing as of 2022
-    expect(html2022).not.toContain('Why Our 2022 Microservice Split Was Premature');
+    // 2026 hindsight retrospective about 2022 must be excluded from filtered list when viewing as of 2022
+    expect(html2022).toContain('entry-list');
+    const listSection = html2022.slice(html2022.indexOf('entry-list'));
+    expect(listSection).not.toContain('Why Our 2022 Microservice Split Was Premature');
   });
 
   it('renders Work, Build Ventures, Ask, and Reference Admin Entries Editor (§5.1, §12.6, WP-15.4)', async () => {
@@ -287,10 +291,11 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       expect(invalid!.raw).toBe('garbage-date');
     });
 
-    it('defaults strata timeline date input to today and includes recent entries up to today', async () => {
+    it('defaults strata timeline to Today and includes recent entries up to today', async () => {
       const todayIso = new Date().toISOString().slice(0, 10);
       const htmlDefault = await renderTimelinePage(repo);
-      expect(htmlDefault).toContain(`value="${todayIso}"`);
+      expect(htmlDefault).toContain('Today');
+      expect(htmlDefault).not.toContain('type="date"');
 
       // Applying today's date should include recent entries up to today
       const htmlToday = await renderTimelinePage(repo, todayIso);
@@ -301,22 +306,21 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
 
     it('dynamically computes month-end dates and renders keyboard navigation listener', async () => {
       const html = await renderTimelinePage(repo);
-      // Keyboard script present
+      // Keyboard script present (V99: Up/Down/Home/End/Enter)
       expect(html).toContain("addEventListener('keydown'");
-      expect(html).toContain('ArrowRight');
-      expect(html).toContain('ArrowLeft');
-      expect(html).toContain('PageUp');
-      expect(html).toContain('PageDown');
+      expect(html).toContain('ArrowDown');
+      expect(html).toContain('ArrowUp');
+      expect(html).toContain('Home');
+      expect(html).toContain('End');
 
       // Month end dynamic check: 2024-03 has 31 days, not hardcoded 28
       expect(html).toContain('2024-03-31T23:59:59Z');
       expect(html).not.toContain('2024-03-28T23:59:59Z');
     });
 
-    it('gracefully handles invalid as_of parameter with alert banner instead of crashing', async () => {
+    it('gracefully handles invalid as_of parameter without crashing', async () => {
       const html = await renderTimelinePage(repo, 'invalid-date-string');
-      expect(html).toContain('Invalid as-of date ("invalid-date-string")');
-      expect(html).toContain('Showing records as of present');
+      expect(html).toContain('Today');
       // Public entries are still shown as of present
       expect(html).toContain('Advisory Locks, Revisited: Dropping Redis for Postgres 15');
     });
@@ -506,7 +510,7 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       const homeRes = await app.fetch(new Request('http://localhost/'));
       expect(homeRes.status).toBe(200);
       const homeHtml = await homeRes.text();
-      expect(homeHtml).toContain('Strata timeline');
+      expect(homeHtml).toContain('Time rail');
 
       const workRes = await app.fetch(new Request('http://localhost/work'));
       expect(workRes.status).toBe(200);
@@ -712,42 +716,27 @@ console.log(x);
     });
   });
 
-  describe('WP-12.1: Strata Timeline Visual Overhaul & Typography Craft (20261020-UI-05, UI-08, UI-09)', () => {
-    it('1. Overhauls Strata timeline into continuous time axis with empty month hairlines and profile glyphs (20261020-UI-05)', async () => {
-      const { html, visibleSlugs } = await renderStrataTimelineSection(repo);
+  describe('WP-12.1 / WP-19.1c: Vertical Strata <ol> & Typography Craft (V99, V107, UI-08, UI-09)', () => {
+    it('1. Renders vertical strata <ol> with section-shape markers, year gutter, and proportional gap labels (V99, V107)', async () => {
+      const data = await buildStrataTimelineData(repo);
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      // Continuous axis renders empty months as hairlines
-      expect(html).toContain('class="strata-band strata-band-empty"');
-      expect(html).toContain('class="band-empty-hairline"');
-      expect(html).toContain('data-count="0"');
-
-      // Profile glyphs and pattern data attributes on active bands
-      expect(html).toContain('data-profile="case-study"');
-      expect(html).toContain('data-profile="design-project"');
-      expect(html).toContain('class="band-glyphs"');
-      expect(html).toContain('■'); // Case study glyph
-      expect(html).toContain('▲'); // Design project glyph
-
-      // Legend promises and defines all three glyphs and venture notch
-      expect(html).toContain('■</span> Case study');
-      expect(html).toContain('◆</span> Decision record');
-      expect(html).toContain('▲</span> Design project');
-      expect(html).toContain('class="band-venture-notch"');
+      expect(html).toContain('<ol class="pub-strata-list"');
+      expect(html).toContain('data-strata-node="entry"');
+      expect(html).toContain('data-shape="circle"');
+      expect(html).toContain('pub-strata-gap');
+      expect(html).not.toContain('type="date"');
+      expect(html).not.toContain('No entries');
     });
 
-    it('2. Scales band heights non-linearly (square-root) and renders as-of cursor with slider semantics (20261020-UI-05)', async () => {
-      // Scrub to a historical date
-      const { html } = await renderStrataTimelineSection(repo, '2024-03-15T00:00:00Z');
+    it('2. Highlights viewing layer and shows Return to now when as_of is historical (V99)', async () => {
+      const data = await buildStrataTimelineData(repo, '2024-03-15T00:00:00Z');
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      // As-of slider cursor is rendered with handle
-      expect(html).toContain('id="strata-cursor"');
-      expect(html).toContain('role="slider"');
-      expect(html).toContain('aria-label="As of date cursor"');
-      expect(html).toContain('aria-valuetext="2024-03-15"');
-      expect(html).toContain('Viewing as of 2024-03');
-
-      // Band height uses tokenized tier attribute (no inline style=)
-      expect(html).toMatch(/data-band-tier="[1-5]"/);
+      expect(html).toContain('March 2024');
+      expect(html).toContain('id="pub-return-now"');
+      expect(html).toContain('data-viewing="true"');
+      expect(html).toContain('· Viewing');
     });
 
     it('3. Applies active role styling (.role-marker, .role-goal to .role-lesson) without inline border styles (20261020-UI-08)', async () => {

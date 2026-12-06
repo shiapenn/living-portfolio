@@ -280,9 +280,13 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     expect(longName40.length).toBe(40);
     for (const width of [320, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      const check = await page.evaluate((name) => {
+      await page.evaluate((name) => {
         const el = document.querySelector('.pub-footer-monument') as HTMLElement;
         el.textContent = name;
+      }, longName40);
+      await page.waitForTimeout(80);
+      const check = await page.evaluate(() => {
+        const el = document.querySelector('.pub-footer-monument') as HTMLElement;
         const fr = document.querySelector('footer.pub-footer')!.getBoundingClientRect();
         const mr = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
@@ -292,7 +296,7 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
           fitsWidth: mr.left >= fr.left - 1 && mr.right <= fr.right + 1,
           linesApprox: mr.height / lh,
         };
-      }, longName40);
+      });
       expect(check.overflow, `overflow at ${width}px`).toBeLessThanOrEqual(1);
       expect(check.fitsWidth, `monument containment at ${width}px`).toBe(true);
       expect(check.linesApprox, `2 lines max at ${width}px`).toBeLessThanOrEqual(2.3);
@@ -304,14 +308,14 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
     request,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/work?timeline=1', { waitUntil: 'load' });
+    await page.goto('/work?timeline=1&as_of=2024-03-31T23:59:59Z', { waitUntil: 'load' });
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
 
-    const firstHref = await page.locator('#pub-time-rail .pub-rail-strata-band').first().getAttribute('href');
+    const firstHref = await page.locator('#pub-time-rail .pub-strata-link[data-asof]').first().getAttribute('href');
     expect(firstHref).toBeTruthy();
     expect(firstHref).toMatch(/^\/work\?as_of=/);
     await expect(page.locator('#pub-return-now')).toHaveAttribute('href', '/work');
-    await expect(page.locator('#pub-time-rail-list-details summary')).toBeVisible();
+    await expect(page.locator('#pub-time-rail ol.pub-strata-list')).toBeVisible();
 
     // UX-44: API /api/v1/timeline?as_of=... resolves historical revision even when entry was later revised
     // Authenticate as admin to create an entry with rev1 (2022) and rev2 (2025), then verify timeline as_of=2023-06-01
@@ -336,28 +340,27 @@ test.describe('WP-19.1b Public Frame (V61-V64, V96, V97; K117-K125)', () => {
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
       const askCheck = await page.evaluate(() => {
         const panel = document.getElementById('pub-ask-panel')!;
-        const whenEl = panel.querySelector('[data-ask-slot="when"]')!;
-        const whereEl = panel.querySelector('[data-ask-slot="where"]')!;
-        const whereLink = panel.querySelector('#pub-ask-where-link') as HTMLAnchorElement | null;
+        const scopeEl = panel.querySelector('.pub-ask-scope')!;
+        const asOfEl = panel.querySelector('.pub-ask-asof-row')!;
         const textarea = panel.querySelector('textarea#pub-ask-panel-q')!;
         const answer = panel.querySelector('#pub-ask-panel-live')!;
         return {
-          whenTop: whenEl.getBoundingClientRect().top,
-          whereTop: whereEl.getBoundingClientRect().top,
+          scopeTop: scopeEl.getBoundingClientRect().top,
+          asOfTop: asOfEl.getBoundingClientRect().top,
           textareaTop: textarea.getBoundingClientRect().top,
           answerTop: answer.getBoundingClientRect().top,
-          whereHref: whereLink?.getAttribute('href') || '',
+          scopeSlug: panel.getAttribute('data-scope-slug') || '',
           panelBg: getComputedStyle(panel).backgroundColor,
           answerBg: getComputedStyle(answer).backgroundColor,
-          hasStatus: Boolean(panel.querySelector('#pub-ask-status')?.textContent?.trim()),
+          hasAnswerBody: Boolean(panel.querySelector('#pub-ask-answer-body')?.textContent?.trim()),
         };
       });
-      expect(askCheck.whenTop).toBeLessThan(askCheck.whereTop);
-      expect(askCheck.whereTop).toBeLessThan(askCheck.textareaTop);
+      expect(askCheck.scopeTop).toBeLessThan(askCheck.asOfTop);
+      expect(askCheck.asOfTop).toBeLessThan(askCheck.textareaTop);
       expect(askCheck.textareaTop).toBeLessThan(askCheck.answerTop);
-      expect(askCheck.whereHref).toContain('/work/redis-distributed-locks-2021');
+      expect(askCheck.scopeSlug).toBe('redis-distributed-locks-2021');
       expect(askCheck.answerBg, `distinct answer surface in ${theme}`).not.toBe(askCheck.panelBg);
-      expect(askCheck.hasStatus).toBe(true);
+      expect(askCheck.hasAnswerBody).toBe(true);
     }
   });
 

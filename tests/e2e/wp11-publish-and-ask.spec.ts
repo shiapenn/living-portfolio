@@ -10,8 +10,9 @@ test.describe.serial('WP-11.1 / WP-19.1b: Ask Panel Flow Repair (20261020-UX-10,
     await expect(page.locator('#pub-ask-panel-q')).toHaveValue('distributed locks');
 
     await page.goto('/work/redis-distributed-locks-2021?ask=1');
-    await expect(page.locator('#pub-ask-where-link')).toBeVisible();
-    await expect(page.locator('#pub-ask-where-link')).toHaveAttribute('href', '/work/redis-distributed-locks-2021');
+    await expect(page.locator('#pub-ask-scope-entry')).toBeVisible();
+    await expect(page.locator('#pub-ask-scope-entry')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-scope-slug', 'redis-distributed-locks-2021');
   });
 
   test('3. Ask panel submission enforces double-submit lockout (20261020-UX-10)', async ({ page }) => {
@@ -42,12 +43,12 @@ test.describe.serial('WP-11.1 / WP-19.1b: Ask Panel Flow Repair (20261020-UX-10,
 
     const responsePromise = page.waitForResponse('**/api/ask');
     await submitBtn.click();
-    await expect(submitBtn).toBeDisabled();
+    await expect(submitBtn).toHaveAttribute('aria-busy', 'true');
 
     await responsePromise;
     expect(routeResolved).toBe(true);
 
-    await expect(submitBtn).toBeEnabled();
+    await expect(submitBtn).not.toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('#pub-ask-panel-live')).toContainText('Delayed response for testing lockout mechanics.');
   });
 

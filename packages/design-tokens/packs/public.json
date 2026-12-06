@@ -141,7 +141,7 @@
       "family-prose": "'Literata', 'Literata Fallback', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif",
       "family-ui": "'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, sans-serif",
       "family-mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-      "size-caption": "clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem)",
+      "size-caption": "clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem)",
       "size-body": "clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem)",
       "size-lead": "clamp(1.0625rem, 1rem + 0.35vw, 1.25rem)",
       "size-heading-sm": "clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem)",
@@ -229,6 +229,7 @@
     "space.atmosphere": "{primitive.space.16}",
     "space.card-pad": "{primitive.space.6}",
     "space.grid-gutter": "{primitive.space.6}",
+    "space.stack-xs": "{primitive.space.1}",
     "space.stack-sm": "{primitive.space.2}",
     "space.stack-md": "{primitive.space.4}",
     "space.stack-lg": "{primitive.space.8}",
@@ -239,9 +240,12 @@
     "size.rail-strip": "48px",
     "size.story-min": "640px",
     "size.icon-btn": "44px",
+    "size.strata-year-gutter": "44px",
     "radius.card": "{primitive.radius.8}",
+    "radius.panel-card": "{primitive.radius.12}",
     "radius.pill": "{primitive.radius.full}",
     "border.hairline": "{primitive.border.1}",
+    "border.indicator": "{primitive.border.2}",
     "border.accent": "{primitive.border.4}",
     "font.family-display": "{primitive.font.family-display}",
     "font.family-prose": "{primitive.font.family-prose}",
@@ -293,6 +297,10 @@
       "size.panel-open": {
         "aliasOf": "size.rail-open",
         "reason": "V96 equal 320px width for Time rail and Conversation panel"
+      },
+      "size.strata-year-gutter": {
+        "aliasOf": "size.icon-btn",
+        "reason": "V99 44px left year gutter in the vertical strata Time rail"
       }
     }
   },

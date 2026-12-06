@@ -17,7 +17,7 @@ describe('WP-15.1: Mechanical Monolith Split of apps/web/src/renderer.ts', () =>
       'apps/web/src/lib/data-source.ts',
       'apps/web/src/lib/html.ts',
       'apps/web/src/layouts/public-shell.ts',
-      'apps/web/src/components/strata-timeline.ts',
+      'apps/web/src/components/strata-timeline-rail.ts',
       'apps/web/src/pages/public/home.ts',
       'apps/web/src/pages/public/entry.ts',
       'apps/web/src/pages/public/entries-index.ts',

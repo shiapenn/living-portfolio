@@ -59,7 +59,9 @@ WP-19.0 (V34 / V36) replaces piecemeal per-WP checks with six generic invariants
 | `K75`–`K82` (Postgres settings, encrypted provider keys, CSRF hydration, origin resolver, owner name) | WP-18.13b | `wp18-13b-foundations.conformance.test.ts` | Delivered in WP-18.13b (`A200`) |
 | `K83`–`K89` (Reverse-order isolation canary, `[RAW-CSRF]`, owner-name all public routes, backlog script, flaky gate, real Postgres restart & session-cookie journeys, production `SECRETS_MASTER_KEY` & `"Key invalid"`) | WP-18.13c | `wp18-13c-hygiene.conformance.test.ts`, `wp18-13c-journeys.spec.ts`, `I10`–`I11` | Delivered in WP-18.13c (hygiene & ratchets) |
 | `K90`–`K100` (Choice `:has(:checked)`, spec defaults, Toast V65/V88, text-button hit-box V66, z-ladder V72/`I12`, media error below field, empty-state CTA, stacked status `I13`, Decorative scroll at 320x568, harness dark!=light & 0 duplicates & `view=article`) | WP-18.13d | `wp18-13d-design-carryover.spec.ts`, `I12`–`I13` | Planned: WP-18.13d design-system carry-over |
-| `K101`+ (Setup/Import journeys, Public frame V61–V64/V71/UX-44, Unified Entries, Pages/Site, Editor, Public pages) | WP-18.13e..WP-19.2 | *planned (`WP-18.13e`..`WP-19.2`)* | Planned: reserved for post-18.13d slices through Gate `GFE` |
+| `K101`–`K125` | WP-18.13e / WP-19.1b | `wp18-13e-*.spec.ts`, `wp19-1b-public-frame.spec.ts` | Delivered in WP-18.13e (`A203`) & WP-19.1b (`A204`) |
+| `K126`–`K137` | WP-19.1c | `wp19-1c-admin-fix.spec.ts`, `wp19-1c-public-redesign.spec.ts`, `I1`/`I2`/`I7`/`I7b`/`I12` | Delivered in WP-19.1c (public panels, Home, footer redesign + admin fix-forward) |
+| `K138`+ | WP-18.14a..WP-19.2 | *planned (`WP-18.14a`..`WP-19.2`)* | Planned: Unified Entries, Pages/Site, Editor, Public pages through Gate `GFE` |
 
 ## Public Intake Allowlist (`docs/design/contract/public-intake-allowlist.json`)
 

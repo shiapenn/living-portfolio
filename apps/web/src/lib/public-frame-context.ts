@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { StrataTimelineData } from '../components/strata-timeline.js';
+import type { StrataTimelineData } from '../components/strata-timeline-rail.js';
 
 export interface AskEntryContext {
   title: string;

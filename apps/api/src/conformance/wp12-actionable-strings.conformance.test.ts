@@ -179,7 +179,7 @@ describe('WP-12.2 Conformance: Actionable Errors & String Architecture (20261020
 
       const html = await renderTimelinePage(repo as any, '2024-03-15T00:00:00Z');
       expect(html).toContain('1 entry as of March 2024');
-      expect(html).toContain('Back to today');
+      expect(html).toContain('Return to now');
     });
 
     it('8. RenderBuildPage uses proper pluralization for Dev log counts', async () => {
