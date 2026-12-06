@@ -1429,12 +1429,15 @@ export async function navigateToManifestEntry(
     await page.click('#lp-provider-test-save');
     await page.locator('#setup-provider-status.lp-status-line-ok').waitFor({ state: 'visible', timeout: 5000 });
   } else if (entry.action === 'setup-step-6-preview-editorial') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(0).click();
   } else if (entry.action === 'setup-step-6-preview-monospace') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(1).click();
   } else if (entry.action === 'setup-step-6-preview-sans') {
+    await page.route('**/api/settings/theme', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await page.locator('#wizard-step-6:not(.lp-is-hidden)').waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#wizard-step-6 .lp-choice').nth(2).click();
   } else if (entry.action === 'entries-import-button') {
