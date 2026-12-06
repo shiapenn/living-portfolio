@@ -29,6 +29,11 @@ export function renderAdminSetupPage(): string {
         <form id="admin-setup-form" class="lp-stack lp-gap-group">
           <div class="lp-stack lp-gap-related">
             <div data-c="Field" data-rel="field" class="lp-field">
+              <label for="setup-owner-name" class="lp-field-label">${WIZARD_STRINGS.step1.fields.ownerName.label}</label>
+              <input data-c="Field" id="setup-owner-name" type="text" class="lp-input" placeholder="${WIZARD_STRINGS.step1.fields.ownerName.placeholder}" />
+              <div class="lp-help-text">${WIZARD_STRINGS.step1.fields.ownerName.help}</div>
+            </div>
+            <div data-c="Field" data-rel="field" class="lp-field">
               <label for="setup-username" class="lp-field-label">${WIZARD_STRINGS.step1.fields.username.label}</label>
               <input data-c="Field" id="setup-username" type="text" class="lp-input" required />
               <div class="lp-help-text">${WIZARD_STRINGS.step1.fields.username.help}</div>
@@ -151,13 +156,27 @@ export function renderAdminSetupPage(): string {
           <p id="step3-keys-notice" class="lp-page-description" data-rel="description">Without an external provider, Ask shows direct quotes from your entries. You can add one later in Settings &gt; Providers.</p>
         </div>
 
-        <div id="setup-provider-flow-root">
-          ${renderProviderFlow({ step: 1, selectedProvider: '', hideStepper: true, hidePrimaryWhenLocal: true }).replaceAll('lp-btn-primary', 'lp-btn-secondary')}
+        <div id="setup-provider-flow-root" class="lp-stack lp-gap-group">
+          ${renderProviderFlow({ step: 1, selectedProvider: '', hideStepper: true, hidePrimaryWhenLocal: true })}
+          <div id="setup-provider-details" class="lp-stack lp-gap-related lp-is-hidden" hidden>
+            <div id="setup-provider-model-root"></div>
+            <div id="setup-provider-key-field" data-c="Field" data-rel="field" class="lp-field">
+              <label for="lp-provider-key" class="lp-field-label">API key</label>
+              <input data-c="Field" id="lp-provider-key" name="apiKey" type="password" class="lp-input" placeholder="Paste key" autocomplete="off" />
+              <div class="lp-help-text">Stored encrypted, never shown again.</div>
+              <p id="lp-provider-key-error" class="lp-field-error lp-is-hidden" role="alert" hidden></p>
+            </div>
+            <div class="lp-action-bar lp-action-bar-item" data-c="ActionBar" data-level="item">
+              ${renderButton({ id: 'lp-provider-test-save', label: 'Test and save', variant: 'secondary', type: 'button' })}
+            </div>
+          </div>
         </div>
         ${renderStatusLine({ id: 'setup-provider-status' })}
         <div class="lp-sr-only" aria-hidden="true">
           ${PROVIDERS_CATALOG.map((p) => `<span id="status-${p.id}">${p.id === 'local' ? 'Configured' : 'Not configured'}</span>`).join('')}
         </div>
+
+        <p id="setup-provider-warning" class="lp-help-text lp-is-hidden" hidden>Provider is not connected yet. You can continue now and connect later in Settings &gt; Providers.</p>
 
         ${renderActionBar({
           pageLevel: true,
@@ -187,12 +206,6 @@ export function renderAdminSetupPage(): string {
           <input data-c="Field" type="text" id="setup-notification-target" class="lp-input" placeholder="${WIZARD_STRINGS.step4.target.placeholder}" />
           <div class="lp-help-text">${WIZARD_STRINGS.step4.target.help}</div>
         </div>
-
-        <div class="lp-stack-sm">
-          ${renderButton({ label: WIZARD_STRINGS.step4.testButton, id: 'btn-setup-test-alert', variant: 'secondary', disabled: true, title: WIZARD_STRINGS.step4.testDisabledReason })}
-          ${renderText({ id: 'setup-alert-disabled-reason', variant: 'caption', tag: 'div', className: 'lp-help-text', text: WIZARD_STRINGS.step4.testDisabledReason })}
-          <div id="setup-alert-result" class="lp-is-hidden" role="alert"></div>
-        </div>
         </div>
 
         ${renderActionBar({
@@ -210,14 +223,6 @@ export function renderAdminSetupPage(): string {
         </div>
 
         <div class="lp-stack lp-gap-related">
-        ${renderField({
-          kind: 'select',
-          id: 'setup-backup-dest',
-          name: 'backupDest',
-          label: WIZARD_STRINGS.step5.destination.label,
-          options: WIZARD_STRINGS.step5.destination.options.map(opt => ({ value: opt.value, label: opt.label })),
-        })}
-
         <div data-c="Field" data-rel="field" class="lp-field">
           <label for="setup-backup-dir" class="lp-field-label">${WIZARD_STRINGS.step5.folder.label}</label>
           <input data-c="Field" type="text" id="setup-backup-dir" class="lp-input" value="./data/backups" placeholder="${WIZARD_STRINGS.step5.folder.placeholder}" />
@@ -262,16 +267,10 @@ export function renderAdminSetupPage(): string {
           })),
         })}
 
-        <div class="lp-stack-sm">
-          ${renderSectionHeader({ title: WIZARD_STRINGS.step6.workedExample.title, headingTag: 'h3' })}
-          ${renderText({
-            variant: 'prose',
-            html: `<p class="lp-page-description">${WIZARD_STRINGS.step6.workedExample.lead}</p>
-              <ul class="lp-inline-list lp-page-description">
-                ${WIZARD_STRINGS.step6.workedExample.claims.map(c => `<li><strong>${c.label}:</strong> ${c.text}</li>`).join('')}
-              </ul>
-              <p class="lp-page-description">"${WIZARD_STRINGS.step6.workedExample.closing}"</p>`,
-          })}
+        <div id="setup-theme-preview" class="lp-wizard-panel lp-theme-preview lp-stack lp-gap-tight" data-theme-preview="editorial-classic">
+          <span class="lp-caption">${WIZARD_STRINGS.step6.previewSample.eyebrow}</span>
+          <h3 class="lp-theme-preview-heading">${WIZARD_STRINGS.step6.previewSample.heading}</h3>
+          <p class="lp-theme-preview-body">${WIZARD_STRINGS.step6.previewSample.body}</p>
         </div>
 
         ${renderText({ variant: 'caption', className: 'lp-help-text', text: WIZARD_STRINGS.step6.deployNotice })}
@@ -279,7 +278,6 @@ export function renderAdminSetupPage(): string {
         ${renderActionBar({
           level: 'page',
           primary: { id: 'btn-setup-finish-login', href: '/admin', label: WIZARD_STRINGS.step6.finishButton, variant: 'primary' },
-          secondary: { id: 'btn-setup-launch-import', href: '/admin/import', label: WIZARD_STRINGS.step6.importButton, variant: 'secondary' },
         })}
       </div>
     </div>

@@ -41,8 +41,7 @@ export const SETUP_SCRIPT_PART_1 = `
               });
             } else if (stepNum === 5) {
               const dirEl = document.getElementById('setup-backup-dir');
-              const destEl = document.getElementById('setup-backup-dest');
-              const destination = (dirEl && dirEl.value && dirEl.value.trim()) || (destEl && destEl.value) || './data/backups';
+              const destination = (dirEl && dirEl.value && dirEl.value.trim()) || './data/backups';
               const agePublicKey = (document.getElementById('setup-age-key') || {}).value || '';
               await apiClient('/api/settings/backups', {
                 method: 'PATCH',
@@ -80,6 +79,11 @@ export const SETUP_SCRIPT_PART_1 = `
             const res = await apiClient('/api/settings');
             if (!res.ok) return;
             const data = await res.json();
+            const ownerVal = data.ownerDisplayName || (data.site && data.site.ownerDisplayName) || '';
+            if (ownerVal) {
+              const ownerInput = document.getElementById('setup-owner-name');
+              if (ownerInput) ownerInput.value = ownerVal;
+            }
             if (data.hosting) {
               const preset = data.hosting.preset || data.preset;
               if (preset) {
@@ -106,8 +110,6 @@ export const SETUP_SCRIPT_PART_1 = `
               if (data.backups.destination) {
                 const dirInput = document.getElementById('setup-backup-dir');
                 if (dirInput) dirInput.value = data.backups.destination;
-                const destSelect = document.getElementById('setup-backup-dest');
-                if (destSelect) destSelect.value = data.backups.destination;
               }
               if (data.backups.agePublicKey) {
                 const ageInput = document.getElementById('setup-age-key');
@@ -119,6 +121,8 @@ export const SETUP_SCRIPT_PART_1 = `
               if (tr) {
                 tr.checked = true;
               }
+              const previewEl = document.getElementById('setup-theme-preview');
+              if (previewEl) previewEl.setAttribute('data-theme-preview', data.themePreset);
             }
           } catch (_) {}
         }
@@ -164,28 +168,29 @@ export const SETUP_SCRIPT_PART_1 = `
 
         document.querySelectorAll('input[name="theme-preset"]').forEach(function(radio) {
           radio.addEventListener('change', function() {
+            const previewEl = document.getElementById('setup-theme-preview');
+            if (previewEl && radio.value) {
+              previewEl.setAttribute('data-theme-preview', radio.value);
+            }
             saveStep(6);
           });
         });
 
         const finishLoginBtn = document.getElementById('btn-setup-finish-login');
         if (finishLoginBtn) {
-          finishLoginBtn.addEventListener('click', async function() {
+          finishLoginBtn.addEventListener('click', async function(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
             await saveStep(6);
-            await apiClient('/api/settings', {
-              method: 'PATCH',
-              body: JSON.stringify({ setupWizardCompleted: true })
-            });
-          });
-        }
-        const launchImportBtn = document.getElementById('btn-setup-launch-import');
-        if (launchImportBtn) {
-          launchImportBtn.addEventListener('click', async function() {
-            await saveStep(6);
-            await apiClient('/api/settings', {
-              method: 'PATCH',
-              body: JSON.stringify({ setupWizardCompleted: true })
-            });
+            try {
+              await apiClient('/api/settings', {
+                method: 'PATCH',
+                body: JSON.stringify({ setupWizardCompleted: true })
+              });
+            } catch (_) {}
+            try {
+              await apiClient('/api/publish/now', { method: 'POST' });
+            } catch (_) {}
+            window.location.assign('/admin');
           });
         }
 
@@ -200,10 +205,13 @@ export const SETUP_SCRIPT_PART_1 = `
         }
 
         let cachedSetupData = null;
+        let pendingOwnerName = '';
 
         form.addEventListener('submit', async function(e) {
           e.preventDefault();
           statusBox.classList.add('lp-is-hidden');
+          const ownerEl = document.getElementById('setup-owner-name');
+          pendingOwnerName = ownerEl ? ownerEl.value.trim() : '';
           const username = document.getElementById('setup-username').value;
           const password = document.getElementById('setup-password').value;
           const totpSecret = document.getElementById('setup-totp-secret').value || undefined;

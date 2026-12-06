@@ -23,6 +23,27 @@ export const IMPORT_SCRIPT = `
             banner.classList.add('lp-is-hidden');
           }
         }
+
+        function mapImportStatusError(status, data) {
+          if (status === 401) {
+            return 'Your session has expired. Sign in again.';
+          }
+          if (status === 403) {
+            const code = String((data && data.code) || '');
+            const errStr = String((data && (data.error || data.message)) || '').toLowerCase();
+            if (code === 'STAGING_IMPORT_DISABLED' || errStr.indexOf('staging') !== -1) {
+              return 'Import is disabled on staging.';
+            }
+            if (code === 'CSRF_INVALID' || errStr.indexOf('csrf') !== -1) {
+              return 'Reload and try again.';
+            }
+            return 'Reload and try again.';
+          }
+          if (data && data.message) return String(data.message);
+          if (data && data.error) return String(data.error);
+          return 'Could not import entries. Try again.';
+        }
+
         let currentStep = 'add';
         let documents = [];
         let triageItems = [];
@@ -39,46 +60,29 @@ export const IMPORT_SCRIPT = `
               stepperEl.classList.remove('lp-is-hidden');
               stepperEl.removeAttribute('hidden');
               const stepMeta = {
-                add: { n: 1, title: 'Add material', pct: '35' },
-                plan: { n: 2, title: 'Plan', pct: '65' },
-                triage: { n: 3, title: 'Review', pct: '100' },
-              }[step] || { n: 1, title: 'Add material', pct: '35' };
+                add: { n: 1, title: 'Add material', pct: '50' },
+                triage: { n: 2, title: 'Review', pct: '100' },
+              }[step] || { n: 1, title: 'Add material', pct: '50' };
               const labelEl = stepperEl.querySelector('.lp-stepper-label');
               if (labelEl) {
-                labelEl.textContent = 'Step ' + stepMeta.n + ' of 3 · ' + stepMeta.title;
+                labelEl.textContent = 'Step ' + stepMeta.n + ' of 2 · ' + stepMeta.title;
                 labelEl.className = 'lp-stepper-label lp-stepper-pct-' + stepMeta.pct;
               }
             }
           }
-          ['add', 'plan', 'triage', 'done'].forEach(function(s) {
+          ['add', 'triage', 'done'].forEach(function(s) {
             const panel = document.getElementById('import-step-' + s);
             if (panel) panel.classList.toggle('lp-is-hidden', s !== step);
           });
         }
 
-        const sampleBatch = [
-          '# Zero-Downtime Migration to Postgres Advisory Locks\\n\\nIn Q3 2024 we eliminated webhook race conditions by swapping Redis Redlock for Postgres 15 advisory locks. P99 latency dropped 42ms.',
-          '# Edge-Native Analytics with ClickHouse and WebAssembly\\n\\nBuilt an edge metrics pipeline streaming telemetry directly to ClickHouse via vector embeddings.',
-          '# Migrating Monolith to Event-Driven Core\\n\\nDecomposed the legacy order worker into decoupled event handlers using pg-boss.'
-        ].join('\\n\\n---\\n\\n');
-
-        const loadSampleBtn = document.getElementById('btn-load-sample');
-        if (loadSampleBtn) {
-          loadSampleBtn.addEventListener('click', function() {
-            const pasteArea = document.getElementById('import-paste-area');
-            if (pasteArea) pasteArea.value = sampleBatch;
-          });
-        }
-
-        // File upload handler wired in client/admin/import-page.ts
-
-        const generatePlanBtn = document.getElementById('btn-generate-plan');
-        if (generatePlanBtn) {
-          generatePlanBtn.addEventListener('click', async function() {
+        const reviewBtn = document.getElementById('btn-import-review');
+        if (reviewBtn) {
+          reviewBtn.addEventListener('click', function() {
             const pasteArea = document.getElementById('import-paste-area');
             const rawText = pasteArea ? pasteArea.value.trim() : '';
             if (!rawText) {
-              setBanner('Please paste or enter Markdown content first.');
+              setBanner('Please upload files or paste Markdown content first.');
               return;
             }
 
@@ -92,58 +96,28 @@ export const IMPORT_SCRIPT = `
               return { title: title, slug: slug, text: text, body_md: text };
             });
 
-            try {
-              const res = await apiClient('/api/import/plan', {
-                method: 'POST',
-                body: JSON.stringify({ documents: documents })
-              });
-              if (res.ok) {
-                const plan = await res.json();
-                const freeEl = document.getElementById('plan-free-est');
-                if (freeEl) freeEl.textContent = plan.freePlanEstimate || 'About 1 day within free limits';
-                const paidEl = document.getElementById('plan-paid-est');
-                if (paidEl) paidEl.textContent = plan.paidFastEstimate || 'Finish in minutes for ~$0.15';
+            triageItems = documents.map(function(d, idx) {
+              return {
+                id: 'doc-' + idx,
+                title: d.title,
+                slug: d.slug,
+                body_md: d.body_md,
+                profile: 'case-study',
+                valid_from: new Date().toISOString().slice(0, 10),
+                detailsExpanded: false,
+                status: 'pending'
+              };
+            });
 
-                const confidenceCycle = [0.95, 0.88, 0.72];
-                triageItems = documents.map(function(d, idx) {
-                  return {
-                    id: 'doc-' + idx,
-                    title: d.title,
-                    slug: d.slug,
-                    body_md: d.body_md,
-                    profile: 'case-study',
-                    valid_from: new Date().toISOString().slice(0, 10),
-                    confidence: confidenceCycle[idx % confidenceCycle.length],
-                    detailsExpanded: false,
-                    status: 'pending'
-                  };
-                });
-
-                setStep('plan');
-                setBanner('');
-              } else {
-                setBanner('Planner calculation failed.');
-              }
-            } catch (err) {
-              setBanner('Network error connecting to planner.');
-            }
+            selectedIndex = 0;
+            setBanner('');
+            renderTriageCards();
+            setStep('triage');
           });
         }
 
-        // V70: Choice visual state is driven solely by :has(:checked) — no .is-selected toggle needed
-
-        document.getElementById('btn-proceed-triage')?.addEventListener('click', function() {
-          selectedIndex = 0;
-          renderTriageCards();
-          setStep('triage');
-        });
-
         document.getElementById('btn-back-add')?.addEventListener('click', function() {
           setStep('add');
-        });
-
-        document.getElementById('btn-back-plan')?.addEventListener('click', function() {
-          setStep('plan');
         });
 
         document.getElementById('btn-import-another')?.addEventListener('click', function(e) {
@@ -166,15 +140,8 @@ export const IMPORT_SCRIPT = `
           const included = triageItems.filter(function(i) { return i.status === 'accepted'; }).length;
           const commitBtn = document.getElementById('btn-commit-batch');
           if (commitBtn) {
-            commitBtn.textContent = included > 0 ? 'Import ' + included + ' included' : 'Import included';
-          }
-          const highConfCount = triageItems.filter(function(i) { return Number(i.confidence || 0) >= 0.85 && i.status === 'pending'; }).length;
-          const bulkAcceptBtn = document.getElementById('btn-bulk-accept');
-          if (bulkAcceptBtn) {
-            const span = bulkAcceptBtn.querySelector('span') || bulkAcceptBtn;
-            span.textContent = highConfCount > 0
-              ? 'Include ' + lpPluralize(highConfCount, 'high-confidence item', 'high-confidence items')
-              : 'Include high-confidence items';
+            const span = commitBtn.querySelector('span') || commitBtn;
+            span.textContent = included > 0 ? 'Import ' + included + ' included' : 'Import included';
           }
         }
 
@@ -184,12 +151,6 @@ export const IMPORT_SCRIPT = `
           return lines.join(' ').replace(/^#+\\s+/g, '').replace(/(^|\\s)#+\\s+/g, '$1').replace(/!\\[([^\\]]*)\\]\\([^)]*\\)/g, '$1').replace(/\\[([^\\]]+)\\]\\([^)]*\\)/g, '$1').replace(/[*_\`~]+/g, '').replace(/^>\\s*/gm, '').replace(/\\s+/g, ' ').trim();
         }
 
-        function confidenceBand(conf) {
-          if (conf >= 0.85) return { label: 'High', tone: 'ok' };
-          if (conf >= 0.6) return { label: 'Medium', tone: 'neutral' };
-          return { label: 'Low', tone: 'warn' };
-        }
-
         function renderTriageCards() {
           const container = document.getElementById('triage-cards-container');
           if (!container) return;
@@ -197,15 +158,12 @@ export const IMPORT_SCRIPT = `
           container.innerHTML = triageItems.map(function(item, idx) {
             const isSelected = idx === selectedIndex;
             const statusClass = item.status === 'accepted' ? 'status-accepted' : (item.status === 'skipped' ? 'status-skipped' : '');
-            const conf = confidenceBand(Number(item.confidence || 0));
-            const statusLabel = item.status === 'accepted' ? 'Included' : (item.status === 'skipped' ? 'Left out' : conf.label);
-            const statusTone = item.status === 'accepted' ? 'ok' : (item.status === 'skipped' ? 'neutral' : conf.tone);
-            const pct = Math.round(Number(item.confidence || 0) * 100);
+            const statusLabel = item.status === 'accepted' ? 'Included' : (item.status === 'skipped' ? 'Left out' : undefined);
+            const statusTone = item.status === 'accepted' ? 'ok' : 'neutral';
             const excerpt = stripMarkdownExcerpt(item.body_md, item.title);
             const profileLabel = item.profile === 'decision-record' ? 'Decision record' : (item.profile === 'how-to' ? 'How-to' : 'Case study');
             const dateLabel = lpFormatAdminDate(item.valid_from) || 'Today';
             const metaFields = [
-              { text: pct + '% confidence' },
               { text: profileLabel },
               { text: dateLabel },
             ];
@@ -318,7 +276,7 @@ export const IMPORT_SCRIPT = `
 
         document.getElementById('btn-bulk-accept')?.addEventListener('click', function() {
           triageItems.forEach(function(item) {
-            if (item.confidence >= 0.8) item.status = 'accepted';
+            item.status = 'accepted';
           });
           renderTriageCards();
         });
@@ -362,20 +320,21 @@ export const IMPORT_SCRIPT = `
                   publishAsIs: false
                 })
               });
+              const data = await res.json().catch(function() { return {}; });
               if (res.ok) {
-                const data = await res.json();
                 const summaryEl = document.getElementById('import-done-summary');
                 if (summaryEl) {
                   const n = Number(data.importedCount || 0);
-                  summaryEl.textContent = 'Imported ' + lpPluralize(n, 'entry', 'entries') + ' as ' + (n === 1 ? 'a private draft.' : 'private drafts.');
+                  const textEl = summaryEl.querySelector('.lp-status-line-text') || summaryEl;
+                  textEl.textContent = 'Imported ' + lpPluralize(n, 'entry', 'entries') + ' as ' + (n === 1 ? 'a private draft.' : 'private drafts.');
                 }
                 setBanner('');
                 setStep('done');
               } else {
-                setBanner('Batch import failed (HTTP ' + res.status + ').');
+                setBanner(mapImportStatusError(res.status, data));
               }
             } catch (err) {
-              setBanner('Network error committing batch.');
+              setBanner('Could not reach the server. Try again.');
             }
           });
         }

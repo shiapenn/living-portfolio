@@ -182,7 +182,7 @@ Follow each wizard step sequentially:
    - Select your preferred typographic theme (Editorial Classic, Modern Monospace, or Minimalist Sans).
    - *Note on theme application:* The notice on this screen explains: *"Your choice is saved. It isn't applied to your public site yet. You'll be able to apply it in Theme."* (Live public site theming is activated in Theme settings in WP-17.8/WP-20.1).
    - Review the worked example case study structure.
-   - Click **Go to your dashboard →** to finalize setup and enter your admin workspace.
+   - Click **Let's get started** to finalize setup and enter your admin workspace.
 
 ---
 

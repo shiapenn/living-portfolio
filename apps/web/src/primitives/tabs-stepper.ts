@@ -93,7 +93,9 @@ export function renderStepper(props: StepperProps): string {
   const clampedStep = Math.max(1, Math.min(props.currentStep, props.totalSteps));
   const pct = Math.round((clampedStep / Math.max(1, props.totalSteps)) * 100);
 
-  return `<div${idAttr} data-c="Stepper" class="${escapeHtml(classes)}" role="progressbar" aria-valuenow="${clampedStep}" aria-valuemin="1" aria-valuemax="${props.totalSteps}" aria-label="Step ${clampedStep} of ${props.totalSteps}${props.stepTitle ? ` · ${escapeHtml(props.stepTitle)}` : ''}">
-  <div class="lp-stepper-label lp-stepper-pct-${Math.round(pct / 5) * 5}">Step ${clampedStep} of ${props.totalSteps}</div>
+  const labelText = `Step ${clampedStep} of ${props.totalSteps}${props.stepTitle ? ` · ${escapeHtml(props.stepTitle)}` : ''}`;
+
+  return `<div${idAttr} data-c="Stepper" class="${escapeHtml(classes)}" role="progressbar" aria-valuenow="${clampedStep}" aria-valuemin="1" aria-valuemax="${props.totalSteps}" aria-label="${labelText}">
+  <div class="lp-stepper-label lp-stepper-pct-${Math.round(pct / 5) * 5}">${labelText}</div>
 </div>`;
 }

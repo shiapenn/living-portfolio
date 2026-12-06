@@ -778,11 +778,9 @@ describe('WP-13.9 Conformance: Honest Wizard Controls in Default Install (UX-33,
     expect(step3Section).not.toContain('<span class="chip">');
   });
 
-  it('Step 4: Notifications test button is disabled with visible plain explanation and no HTTP wording', async () => {
+  it('Step 4: Notifications test button is removed (WP-18.13e) and direct API call avoids HTTP jargon', async () => {
     const html = renderAdminSetupPage();
-    expect(html).toContain('id="btn-setup-test-alert"');
-    expect(html).toMatch(/id="btn-setup-test-alert"[^>]*(disabled|aria-disabled="true")/);
-    expect(html).toContain("Test alerts aren't available in this version yet.");
+    expect(html).not.toContain('id="btn-setup-test-alert"');
 
     // Direct API call also avoids "Not Implemented" and technical jargon
     const { app } = createApp();

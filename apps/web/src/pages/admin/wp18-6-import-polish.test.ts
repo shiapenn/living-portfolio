@@ -15,21 +15,14 @@ describe('WP-18.6 Import stepper polish canaries', () => {
     else process.env.GEMINI_API_KEY = origGemini;
   });
 
-  it('[1-CONDITIONAL-PROVIDER-CARDS] hides paid cloud option when no external provider is configured and renders real Choice radio cards when configured', async () => {
-    delete process.env.OPENAI_API_KEY;
-    delete process.env.GEMINI_API_KEY;
-    const htmlLocalOnly = await renderAdminImportPage(stubRepo);
-    expect(htmlLocalOnly).not.toContain('id="plan-tier-paid"');
-    expect(htmlLocalOnly).not.toContain('Fast Cloud Acceleration');
-    expect(htmlLocalOnly).toContain('id="plan-local-summary"');
-
-    process.env.OPENAI_API_KEY = 'sk-test-synthetic-provider-configured';
-    const htmlWithProvider = await renderAdminImportPage(stubRepo);
-    expect(htmlWithProvider).toContain('data-c="Choice"');
-    expect(htmlWithProvider).toContain('type="radio"');
-    expect(htmlWithProvider).toContain('name="import_plan_tier"');
-    expect(htmlWithProvider).toContain('id="plan-tier-free"');
-    expect(htmlWithProvider).toContain('id="plan-tier-paid"');
+  it('[1-TWO-STEP-IMPORT] renders 2-step Add material -> Review flow with no plan step or synthetic load-sample', async () => {
+    const html = await renderAdminImportPage(stubRepo);
+    expect(html).toContain('Step 1 of 2 · Add material');
+    expect(html).toContain('id="btn-import-review"');
+    expect(html).toContain('id="import-files-hint"');
+    expect(html).not.toContain('id="import-step-plan"');
+    expect(html).not.toContain('id="plan-tier-paid"');
+    expect(html).not.toContain('id="btn-load-sample"');
   });
 
   it('[2-REVIEW-COUNTER-AND-PER-ITEM-ACTIONS] renders review progress counter and per-item Include / Leave out / Change type / Set date controls', async () => {

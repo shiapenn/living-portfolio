@@ -127,7 +127,7 @@ describe('Admin apiClient Conformance & Raw Fetch Prohibition (WP-1 Task 2, find
     expect(html).toContain('Security check failed (CSRF token invalid or missing)');
 
     // 500 Server error recovery message
-    expect(html).toContain('Server error (HTTP');
+    expect(html).toContain('Server error. Please try again.');
 
     // Network error message
     expect(html).toContain('Network error connecting to server');

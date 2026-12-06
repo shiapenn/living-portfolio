@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 import { WP17_MANIFEST, seedManifestFixtures, navigateToManifestEntry } from './wp17-manifest.js';
 import { PUBLIC_STATES } from './public-states-manifest.js';
 import {
@@ -19,6 +19,9 @@ const VIEWPORTS = [
 const PUBLIC_ALLOWLIST_IDS = new Set(CONTRACT_PUBLIC_ALLOWLIST.entries.map((e) => e.id));
 
 test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () => {
+  test.afterAll(async () => {
+    await resetRuntimeSettings();
+  });
   test('I1-I6 pass across 100% of WP17_MANIFEST admin states (320px + 1280px light)', async ({ page }) => {
     test.setTimeout(300_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });

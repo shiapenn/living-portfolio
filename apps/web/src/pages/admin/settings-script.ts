@@ -228,6 +228,21 @@ export const SETTINGS_SCRIPT = `
                   })
                 });
                 setBanner(res.ok ? 'Saved.' : 'Could not save visibility settings.', !res.ok);
+              } else if (moduleName === 'site') {
+                const nameEl = document.getElementById('setting-site-owner-name');
+                const addrEl = document.getElementById('setting-site-public-address');
+                const presetEl = document.querySelector('input[name="hosting-preset"]:checked');
+                const res = await apiClient('/api/settings', {
+                  method: 'PATCH',
+                  body: JSON.stringify({
+                    ownerDisplayName: nameEl ? nameEl.value.trim() : '',
+                    hosting: {
+                      preset: presetEl ? presetEl.value : 'hobbyist-docker',
+                      publicAddress: addrEl ? addrEl.value.trim() : '',
+                    },
+                  }),
+                });
+                setBanner(res.ok ? 'Saved.' : 'Could not save site settings.', !res.ok);
               } else if (moduleName === 'home') {
                 const stmtEl = document.getElementById('setting-home-statement');
                 const fcEl = document.getElementById('setting-home-featured-count');

@@ -22,11 +22,15 @@ export const notificationsModule: SettingsModuleManifest<NotificationsConfig> = 
   },
   schema: NotificationsConfigSchema,
   status: (cfg, ctx) => {
-    const url = (ctx?.settings?.notify_topic as string) || cfg.topicUrl;
+    const raw = ctx?.settings || {};
+    const notifObj = (raw.notifications && typeof raw.notifications === 'object' ? raw.notifications : {}) as Record<string, unknown>;
+    const url = String(raw.notify_topic || raw.notificationTarget || notifObj.target || notifObj.topic || cfg.topicUrl || '').trim();
     return url ? 'Configured' : 'Not set up';
   },
   render: (cfg, ctx) => {
-    const topicUrl = (ctx.settings?.notify_topic as string) || cfg.topicUrl;
+    const raw = ctx.settings || {};
+    const notifObj = (raw.notifications && typeof raw.notifications === 'object' ? raw.notifications : {}) as Record<string, unknown>;
+    const topicUrl = String(raw.notify_topic || raw.notificationTarget || notifObj.target || notifObj.topic || cfg.topicUrl || '');
 
     return `
       <form id="settings-module-form" data-settings-module="notifications" class="lp-stack lp-gap-section">

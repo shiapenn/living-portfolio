@@ -138,18 +138,19 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
     expect(adminHtml).toContain('State the goal, the decision and the outcome so visitors can follow your reasoning.');
   });
 
-  it('renders Import & Triage page with 3-step planner and J K A R D S keyboard controls (20261020-UX-07)', async () => {
+  it('renders Import page with 2-step flow and J K A R D S keyboard controls (20261020-UX-07, V77)', async () => {
     const importHtml = await renderAdminImportPage(repo);
-    expect(importHtml).toContain('Import &amp; Triage');
+    expect(importHtml).toContain('Import');
     expect(importHtml).toContain('id="import-stepper"');
-    expect(importHtml).toContain('Step 1 of 3 · Add material');
+    expect(importHtml).toContain('Step 1 of 2 · Add material');
     expect(importHtml).toContain('Markdown or text');
 
-    // Add & Plan controls (WP-18.6: paid cloud option only shown when external provider configured)
+    // Add controls (WP-18.13e V77: 2-step flow, no plan step, no load sample)
     expect(importHtml).toContain('id="import-paste-area"');
-    expect(importHtml).toContain('id="btn-generate-plan"');
-    expect(importHtml).toContain('id="plan-free-est"');
-    expect(importHtml).toContain('id="plan-local-summary"');
+    expect(importHtml).toContain('id="import-files-hint"');
+    expect(importHtml).toContain('id="btn-import-review"');
+    expect(importHtml).not.toContain('id="import-step-plan"');
+    expect(importHtml).not.toContain('id="btn-load-sample"');
 
     // Triage controls and keyboard legend
     expect(importHtml).toContain('triage-keys-legend');
@@ -163,8 +164,10 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
     expect(importHtml).not.toContain('id="btn-key-prev"');
     expect(importHtml).not.toContain('id="btn-key-next"');
     expect(importHtml).toContain('id="btn-bulk-accept"');
+    expect(importHtml).toContain('Include all');
     expect(importHtml).toContain('id="import-review-counter"');
     expect(importHtml).toContain('id="import-step-done"');
+    expect(importHtml).toContain('id="btn-import-view-entries"');
     expect(importHtml).toContain('id="btn-commit-batch"');
   });
 
@@ -447,29 +450,27 @@ describe('Strata Public Site & Admin Workspace Renderer (§5, §12, §18.1)', ()
       expect(html).toContain('Ollama');
       expect(html).toContain('Without an external provider, Ask shows direct quotes from your entries.');
 
-      // Step 4: Notifications & Alerts
+      // Step 4: Notifications & Alerts (V58: dead Test Delivery Notification control removed)
       expect(html).toContain('id="wizard-step-4"');
       expect(html).toContain('id="setup-notification-channel"');
       expect(html).toContain('id="setup-notification-target"');
-      expect(html).toContain('id="btn-setup-test-alert"');
-      expect(html).toContain('id="setup-alert-result"');
+      expect(html).not.toContain('id="btn-setup-test-alert"');
 
-      // Step 5: Encrypted Backup Destination
+      // Step 5: Encrypted Backup Destination (real controls only)
       expect(html).toContain('id="wizard-step-5"');
-      expect(html).toContain('id="setup-backup-dest"');
+      expect(html).toContain('id="setup-backup-dir"');
       expect(html).toContain('id="setup-age-key"');
       expect(html).toContain('id="btn-setup-test-drill"');
       expect(html).toContain('id="setup-drill-result"');
 
-      // Step 6: Theme Selection & First-Run Walkthrough
+      // Step 6: Theme Selection & Scoped Preview (single CTA)
       expect(html).toContain('id="wizard-step-6"');
       expect(html).toContain('Editorial Classic');
       expect(html).toContain('Modern Monospace');
       expect(html).toContain('Minimalist Sans');
-      expect(html).toContain('Worked Example: Case Study');
-      expect(html).toContain('Now try one of yours — create your first case study or launch the Import Planner');
+      expect(html).toContain('id="setup-theme-preview"');
       expect(html).toContain('id="btn-setup-finish-login"');
-      expect(html).toContain('id="btn-setup-launch-import"');
+      expect(html).not.toContain('id="btn-setup-launch-import"');
     });
 
     it('2. renderAdminLoginPage renders credentials form and handles 429 throttling message', () => {

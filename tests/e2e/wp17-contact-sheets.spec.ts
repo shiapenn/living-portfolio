@@ -11,8 +11,8 @@ import {
 } from './wp17-manifest.js';
 import { PUBLIC_STATES } from './public-states-manifest.js';
 
-const OUT_DIR = join(process.cwd(), 'test-results', 'wp18-13d-contact-sheets');
-const BEFORE_STAGING = '/tmp/wp18-13d-before-6c95123';
+const OUT_DIR = process.env.SHEETS_OUT_DIR || join(process.cwd(), 'test-results', 'wp18-13e-contact-sheets');
+const BEFORE_STAGING = process.env.SHEETS_BEFORE_DIR || '/tmp/wp18-13e-before-eccf875';
 
 type ShotSpec = { width: number; height: number; theme: 'light' | 'dark' };
 const SHOTS_FULL: ShotSpec[] = [
@@ -345,10 +345,32 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
       }
     }
 
+    // 3g. WP-18.13e 2x close-ups in both themes: progressive reveal (collapsed, expanded, error, connected), import file-errors stack, Settings > Site
+    const wp1813eCloseups: Array<{ id: string; stateId: string; selector: string; label: string; checks: string }> = [
+      { id: 'closeup-setup-step3-collapsed-2x', stateId: 'setup-step-3', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (collapsed)', checks: 'V93, K108' },
+      { id: 'closeup-setup-step3-expanded-2x', stateId: 'setup-step-3-provider-selected', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (expanded)', checks: 'V93, K108, K109' },
+      { id: 'closeup-setup-step3-error-2x', stateId: 'setup-step-3-key-error', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (inline key error)', checks: 'V93, K108' },
+      { id: 'closeup-setup-step3-connected-2x', stateId: 'setup-step-3-connected', selector: '#wizard-step-3', label: 'Setup Step 3 progressive reveal (connected)', checks: 'V93, K108' },
+      { id: 'closeup-import-file-errors-stack-2x', stateId: 'import-file-errors', selector: '.lp-field-file', label: 'Import file-errors vertical stack (hint above status above errors)', checks: 'V77, K112' },
+      { id: 'closeup-settings-site-2x', stateId: 'settings-site', selector: '#settings-module-form', label: 'Settings > Site form', checks: 'K107, K115' },
+    ];
+    for (const c of wp1813eCloseups) {
+      const mEntry = WP17_MANIFEST.find((e) => e.id === c.stateId);
+      if (!mEntry) continue;
+      for (const theme of ['light', 'dark'] as const) {
+        await navigateToManifestEntry(page2x, mEntry, fixtures, theme);
+        await prepCleanShot(page2x, theme);
+        const loc = page2x.locator(c.selector).first();
+        const file = `${c.id}-${theme}.png`;
+        await loc.screenshot({ path: join(OUT_DIR, file) });
+        indexRows.push({ file, state: `${c.label} (2x ${theme})`, assertion: c.label, checkIds: c.checks });
+      }
+    }
+
     await ctx2x.close();
 
     const idxLines = [
-      '# WP-18.13d Design-System Carry-Over Contact Sheets Index',
+      '# WP-18.13e Setup and Import Journeys Contact Sheets Index',
       '',
       '| File | State | Assertion | Check ID |',
       '| --- | --- | --- | --- |',

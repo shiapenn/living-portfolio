@@ -2,6 +2,24 @@ import { pluralize } from '@living-portfolio/ui-core/plural';
 import { mountTiptapEditor } from './tiptap-editor.js';
 import { fetchWithCsrf } from './api-request.js';
 
+function mapUploadError(status: number, data: Record<string, unknown>): string {
+  if (status === 401) {
+    return 'Your session has expired. Sign in again.';
+  }
+  if (status === 403) {
+    const code = String(data.code || '');
+    const errText = String(data.error || data.message || '').toLowerCase();
+    if (code === 'STAGING_IMPORT_DISABLED' || errText.includes('staging')) {
+      return 'Import is disabled on staging.';
+    }
+    if (code === 'CSRF_INVALID' || errText.includes('csrf')) {
+      return 'Reload and try again.';
+    }
+    return 'Reload and try again.';
+  }
+  return String(data.message || data.error || 'Could not parse uploaded files. Try again.');
+}
+
 function initImportFileUpload(): void {
   const fileInput = document.getElementById('import-files-input') as HTMLInputElement | null;
   const fileStatusEl = document.getElementById('import-files-status');
@@ -9,8 +27,21 @@ function initImportFileUpload(): void {
   const pasteArea = document.getElementById('import-paste-area') as HTMLTextAreaElement | null;
   const banner = document.getElementById('import-status-banner');
   if (!fileInput) return;
+  fileInput.setAttribute('data-import-ready', 'true');
 
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const setStatusLine = (text: string) => {
+    if (!fileStatusEl) return;
+    fileStatusEl.textContent = text;
+    if (text) {
+      fileStatusEl.hidden = false;
+      fileStatusEl.classList.remove('lp-is-hidden');
+    } else {
+      fileStatusEl.hidden = true;
+      fileStatusEl.classList.add('lp-is-hidden');
+    }
+  };
+
   const setFileErrors = (errs: Array<{ filename: string; error: string }>) => {
     const field = fileInput.closest('[data-c="Field"]');
     if (!fileErrorsEl) return;
@@ -53,7 +84,7 @@ function initImportFileUpload(): void {
   fileInput.addEventListener('change', async () => {
     const files = fileInput.files;
     if (!files || files.length === 0) return;
-    if (fileStatusEl) fileStatusEl.textContent = `Parsing ${pluralize(files.length, 'file')}...`;
+    setStatusLine(`Parsing ${pluralize(files.length, 'file')}...`);
     setBanner('');
     setFileErrors([]);
     try {
@@ -63,10 +94,12 @@ function initImportFileUpload(): void {
         method: 'POST',
         body: fd,
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) {
-        setFileErrors([{ filename: files[0]?.name || 'Upload', error: data.error || `File import failed (HTTP ${res.status}).` }]);
-        if (fileStatusEl) fileStatusEl.textContent = 'Upload failed';
+        const mapped = mapUploadError(res.status, data);
+        setBanner(mapped);
+        setStatusLine(`0 documents parsed, 1 error`);
+        setFileErrors([{ filename: files[0]?.name || 'Upload', error: mapped }]);
         return;
       }
       const parsedDocs: Array<{ body_md: string }> = Array.isArray(data.documents) ? data.documents : [];
@@ -75,14 +108,15 @@ function initImportFileUpload(): void {
         const joined = parsedDocs.map((d) => d.body_md).join('\n\n---\n\n');
         pasteArea.value = pasteArea.value.trim() ? `${pasteArea.value.trim()}\n\n---\n\n${joined}` : joined;
       }
-      if (fileStatusEl) {
-        fileStatusEl.textContent =
-          `${pluralize(parsedDocs.length, 'document')} parsed` + (errs.length ? `, ${pluralize(errs.length, 'error')}` : '');
-      }
+      setStatusLine(
+        `${pluralize(parsedDocs.length, 'document')} parsed` + (errs.length ? `, ${pluralize(errs.length, 'error')}` : '')
+      );
       setFileErrors(errs);
     } catch {
-      setFileErrors([{ filename: files[0]?.name || 'Upload', error: 'Network error uploading import files.' }]);
-      if (fileStatusEl) fileStatusEl.textContent = 'Upload failed';
+      const msg = 'Could not reach the server. Try again.';
+      setBanner(msg);
+      setStatusLine('0 documents parsed, 1 error');
+      setFileErrors([{ filename: files[0]?.name || 'Upload', error: msg }]);
     }
   });
 }

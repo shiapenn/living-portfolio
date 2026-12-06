@@ -72,6 +72,7 @@ export function mountBundledWeb(
         checklistDismissed: Boolean(runtimeState?.dashboardChecklistDismissed),
         pendingInboxCount,
         legacyRecoveryUsed: Boolean(session?.legacyRecoveryUsed),
+        publicAddress: runtimeState?.publicAddress ?? '',
       });
     };
     app.get('/admin', auth.requireAdminMiddleware(), async (c) => c.html(await renderTodayHandler(c)));
