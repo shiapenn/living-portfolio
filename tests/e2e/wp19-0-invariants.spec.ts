@@ -348,8 +348,9 @@ test.describe('WP-19.0 Generic Invariants (I1-I6, Admin + Public, V34/V36)', () 
             const contentLeft = mr.left + (parseFloat(mcs.paddingLeft) || 0);
             const contentRight = mr.right - (parseFloat(mcs.paddingRight) || 0);
 
-            // I1: heading -> next stacked vertical sibling gap
+            // I1: heading -> next stacked vertical sibling gap (skip screen-reader-only headings)
             for (const h of Array.from(main.querySelectorAll<HTMLElement>('h1, h2'))) {
+              if (h.classList.contains('visually-hidden') || h.classList.contains('lp-sr-only')) continue;
               const next = h.nextElementSibling as HTMLElement | null;
               if (!next) continue;
               const hr = h.getBoundingClientRect();
