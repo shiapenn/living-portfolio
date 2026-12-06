@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { InMemoryPortfolioRepository } from '@living-portfolio/db';
 import { chunkMarkdown } from '@living-portfolio/core';
 import {
-  renderStrataTimelineSection,
+  buildStrataTimelineData,
+  renderVerticalStrataRailHtml,
   renderEntryDetailPage,
   renderHomePage,
   renderTimelinePage,
@@ -130,73 +131,55 @@ Always use transaction-scoped locks with pooling.`;
     );
   });
 
-  describe('20261020-UI-05: Strata Timeline Visual Overhaul (Continuous Axis, Glyphs, Non-Linear Scale, Cursor)', () => {
-    it('1. Axis is continuous time: empty months are rendered as hairlines so gaps are visible', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any);
+  describe('20261020-UI-05 / WP-19.1c: Vertical Strata <ol> (Time Rhythm, Section Shapes, Viewing Layer, Keyboard)', () => {
+    it('1. Vertical rhythm encodes time gaps with >=6-month dashed spine labels', async () => {
+      const data = await buildStrataTimelineData(repo as any);
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      // Between 2021-08 and 2024-03, months like 2021-09, 2022-01, 2023-05 must be present
       expect(html).toContain('data-ym="2021-08"');
-      expect(html).toContain('data-ym="2021-09"');
-      expect(html).toContain('data-ym="2022-01"');
       expect(html).toContain('data-ym="2024-03"');
       expect(html).toContain('data-ym="2025-07"');
-
-      // Empty months render hairline and data-count="0"
-      expect(html).toContain('class="strata-band strata-band-empty"');
-      expect(html).toContain('class="band-empty-hairline"');
-      expect(html).toContain('data-count="0"');
-      expect(html).toContain('aria-label="2021-09: No entries');
+      expect(html).toContain('pub-strata-gap');
+      expect(html).toContain('data-gap-months=');
     });
 
-    it('2. Profile is encoded by visual texture attributes and glyphs (■ ◆ ▲)', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any);
+    it('2. Section is encoded by marker shapes (circle, diamond, square) and meta text', async () => {
+      const data = await buildStrataTimelineData(repo as any);
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      // Glyphs and pattern attributes
-      expect(html).toContain('data-profile="case-study"');
-      expect(html).toContain('data-profile="decision-record"');
-      expect(html).toContain('data-profile="design-project"');
-
-      expect(html).toContain('class="band-glyphs"');
-      expect(html).toContain('■'); // Case study
-      expect(html).toContain('◆'); // Decision record
-      expect(html).toContain('▲'); // Design project
-
-      // Legend defines glyphs and venture notch
-      expect(html).toContain('■</span> Case study');
-      expect(html).toContain('◆</span> Decision record');
-      expect(html).toContain('▲</span> Design project');
-      expect(html).toContain('class="band-venture-notch"');
+      expect(html).toContain('data-section="work"');
+      expect(html).toContain('data-shape="circle"');
+      expect(html).toContain('data-section="writing"');
+      expect(html).toContain('data-shape="diamond"');
+      expect(html).toContain('data-section="build"');
+      expect(html).toContain('data-shape="square"');
     });
 
-    it('3. Band heights follow square-root scaling between min and max tokens', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any);
+    it('3. Spacing tiers use tokenized classes with zero inline style attributes', async () => {
+      const data = await buildStrataTimelineData(repo as any);
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      // Active months use data-band-tier="2".."5" (no inline style=)
-      expect(html).toMatch(/data-band-tier="[2-5]"/);
-      // Empty months have fixed touch-accessible height via data-band-tier="1"
-      expect(html).toContain('data-band-tier="1"');
+      expect(html).toMatch(/pub-strata-gap-(16|24|32|40|48|64|80|96|112|120)/);
+      expect(html).not.toContain('style="');
     });
 
-    it('4. As-of cursor renders slider semantics and labeled handle', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any, '2024-03-15T00:00:00Z');
+    it('4. Historical as_of highlights the viewing layer and shows Return to now', async () => {
+      const data = await buildStrataTimelineData(repo as any, '2024-03-15T00:00:00Z');
+      const html = renderVerticalStrataRailHtml(data, '/');
 
-      expect(html).toContain('id="strata-cursor"');
-      expect(html).toContain('class="as-of-cursor"');
-      expect(html).toContain('role="slider"');
-      expect(html).toContain('aria-label="As of date cursor"');
-      expect(html).toContain('aria-valuetext="2024-03-15"');
-      expect(html).toContain('Viewing as of 2024-03');
+      expect(html).toContain('March 2024');
+      expect(html).toContain('id="pub-return-now"');
+      expect(html).toContain('data-viewing="true"');
+      expect(html).toContain('· Viewing');
     });
 
-    it('5. Keyboard navigation script supports Left/Right by month and PageUp/PageDown by year', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any);
+    it('5. Keyboard navigation in Time rail supports ArrowUp/ArrowDown/Home/End/Enter', async () => {
+      const html = await renderTimelinePage(repo as any);
 
-      expect(html).toContain("e.key === 'ArrowRight'");
-      expect(html).toContain("e.key === 'ArrowLeft'");
-      expect(html).toContain("e.key === 'PageUp'");
-      expect(html).toContain("idx - 12"); // 12 months = 1 year
-      expect(html).toContain("e.key === 'PageDown'");
-      expect(html).toContain("idx + 12");
+      expect(html).toContain("e.key === 'ArrowDown'");
+      expect(html).toContain("e.key === 'ArrowUp'");
+      expect(html).toContain("e.key === 'Home'");
+      expect(html).toContain("e.key === 'End'");
       expect(html).toContain("e.key === 'Enter'");
     });
   });

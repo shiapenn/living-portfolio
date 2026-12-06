@@ -17,7 +17,7 @@ export { renderAdminShell, type AdminShellOptions } from "./layouts/admin-shell.
 export { renderAdminSectionPage } from "./pages/admin/section-page.js";
 export { renderAdminDashboardPage, type DashboardOptions } from "./pages/admin/dashboard.js";
 export { renderAdminEntriesListPage, type EntriesListOptions } from "./pages/admin/entries/list.js";
-export { renderStrataTimelineSection } from "./components/strata-timeline.js";
+export { buildStrataTimelineData, renderVerticalStrataRailHtml } from "./components/strata-timeline-rail.js";
 export { renderHomePage } from "./pages/public/home.js";
 export { renderEntryDetailPage } from "./pages/public/entry.js";
 export { renderWorkOrWritingPage } from "./pages/public/entries-index.js";

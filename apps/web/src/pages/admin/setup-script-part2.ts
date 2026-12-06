@@ -239,14 +239,27 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
 
           const setStatusLine = function(msg, tone) {
             if (!providerStatus) return;
-            const textEl = providerStatus.querySelector('.lp-status-line-text') || providerStatus;
-            textEl.textContent = msg || '';
-            providerStatus.className = 'lp-status-line ' + (tone ? 'lp-status-line-' + tone : 'lp-status-line-info');
+            const resolvedTone = tone || 'info';
+            const iconMap = {
+              info: 'info',
+              ok: 'check-circle',
+              warn: 'alert-triangle',
+              danger: 'alert-circle',
+            };
+            const iconName = iconMap[resolvedTone] || 'info';
+            providerStatus.className = 'lp-status-line lp-status-line-' + resolvedTone;
+            providerStatus.setAttribute('role', resolvedTone === 'danger' ? 'alert' : 'status');
+            providerStatus.setAttribute('aria-live', resolvedTone === 'danger' ? 'assertive' : 'polite');
             if (msg) {
               providerStatus.removeAttribute('data-empty');
               providerStatus.hidden = false;
+              providerStatus.innerHTML =
+                '<svg class="lp-icon lp-icon-16 lp-status-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#lp-icon-' + iconName + '"></use></svg>' +
+                '<span class="lp-status-line-body"><span data-purpose="feedback" class="lp-status-line-text">' + escHtml(msg) + '</span></span>';
             } else {
               providerStatus.setAttribute('data-empty', 'true');
+              providerStatus.hidden = true;
+              providerStatus.innerHTML = '<span class="lp-status-line-body"><span data-purpose="feedback" class="lp-status-line-text"></span></span>';
             }
           };
 
@@ -265,14 +278,14 @@ export const SETUP_SCRIPT_PART_2 = `              const qrBox = document.getElem
             }
             pfModel = models[0];
             modelRoot.innerHTML =
-              '<fieldset id="setup-provider-model-choice" data-c="Choice" data-rel="choice" class="lp-choice-group lp-choice-group-card">' +
-              '<legend class="lp-field-label">Model</legend>' +
+              '<fieldset id="setup-provider-model-choice" data-c="Choice" data-rel="choice" class="lp-choice-group lp-choice-variant-card lp-choice-mode-single" role="radiogroup" aria-label="Model">' +
+              '<legend class="lp-choice-legend">Model</legend>' +
               '<div class="lp-choice-list">' +
               models.map(function(m, idx) {
                 const cid = 'provider-model-opt-' + idx;
                 return '<label class="lp-choice lp-choice-card" for="' + cid + '">' +
                   '<input id="' + cid + '" class="lp-choice-input" type="radio" name="provider-model" value="' + escHtml(m) + '"' + (idx === 0 ? ' checked' : '') + ' />' +
-                  '<span class="lp-choice-body"><span class="lp-choice-title">' + escHtml(m) + '</span></span>' +
+                  '<span class="lp-choice-card-body"><span class="lp-choice-card-title-row"><span class="lp-choice-card-title" title="' + escHtml(m) + '">' + escHtml(m) + '</span><span class="lp-choice-radio-dot" aria-hidden="true"></span></span></span>' +
                   '</label>';
               }).join('') +
               '</div></fieldset>';

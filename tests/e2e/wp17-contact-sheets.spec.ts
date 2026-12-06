@@ -265,11 +265,16 @@ test.describe('WP-18.13d Manifest-Driven Contact Sheets Capture (Admin + Public 
       await textBtn.hover();
       await page2x.waitForTimeout(150);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-hover-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Import-review text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill on Leave out', checkIds: 'V66, K94, K105' });
-      await textBtn.focus();
+      indexRows.push({ file: `closeup-text-buttons-hover-2x-${theme}.png`, state: `Import-review text-button cluster hover (2x ${theme})`, assertion: 'V66 tonal hover fill on Leave out', checkIds: 'V66, K94, K105, K136' });
+      await page2x.mouse.move(0, 0);
+      await page2x.evaluate(() => {
+        const el = document.querySelector('#triage-card-0 [data-item-action="include"]') as HTMLElement | null;
+        if (el) el.focus();
+      });
+      await page2x.keyboard.press('Tab');
       await page2x.waitForTimeout(100);
       await cluster.screenshot({ path: join(OUT_DIR, `closeup-text-buttons-focus-2x-${theme}.png`) });
-      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Import-review text-button cluster focus (2x ${theme})`, assertion: 'V66 visible focus ring on Leave out', checkIds: 'V66, K94, K105' });
+      indexRows.push({ file: `closeup-text-buttons-focus-2x-${theme}.png`, state: `Import-review text-button cluster focus (2x ${theme})`, assertion: 'V66 visible keyboard focus-visible ring on Leave out', checkIds: 'V66, K94, K105, K136' });
     }
 
     // 3c. Choice radio & checkbox 2x close-ups (selected, unselected, hover, focus)

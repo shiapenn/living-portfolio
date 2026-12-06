@@ -128,3 +128,7 @@ export function renderStatusLine(props: StatusLineProps): string {
   <span class="lp-status-line-body"><span data-purpose="feedback" class="lp-status-line-text">${escapeHtml(message)}</span>${undoBtn}</span>
 </div>`;
 }
+
+export function renderPublicTimeBanner(dateLabel: string, returnHref: string): string {
+  return `<div id="pub-time-banner" class="pub-time-banner" role="status"><span class="pub-time-banner-text">Viewing as it was in ${escapeHtml(dateLabel)}</span><a id="pub-banner-return-now" href="${escapeHtml(returnHref)}" class="pub-text-btn">Return to now</a></div>`;
+}

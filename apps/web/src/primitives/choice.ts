@@ -77,13 +77,13 @@ export function renderChoiceGroup(props: ChoiceGroupProps): string {
     })
     .join('');
 
-  const legendHtml = props.legend ? `<div class="lp-choice-legend">${escapeHtml(props.legend)}</div>` : '';
+  const legendHtml = props.legend ? `<legend class="lp-choice-legend">${escapeHtml(props.legend)}</legend>` : '';
   const errorHtml = props.error ? `<div class="lp-field-error">${escapeHtml(props.error)}</div>` : '';
 
   const deselectAttr = props.deselectable ? ' data-deselectable="true"' : '';
-  return `<div${idAttr} data-c="Choice" class="${escapeHtml(classes)}"${roleAttr}${deselectAttr}${props.legend ? ` aria-label="${escapeHtml(props.legend)}"` : ''}>
+  return `<fieldset${idAttr} data-c="Choice" class="${escapeHtml(classes)}"${roleAttr}${deselectAttr}${props.legend ? ` aria-label="${escapeHtml(props.legend)}"` : ''}>
     ${legendHtml}
     <div class="lp-choice-list">${optionsHtml}</div>
     ${errorHtml}
-  </div>`;
+  </fieldset>`;
 }

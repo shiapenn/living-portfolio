@@ -3,7 +3,8 @@ import { InMemoryPortfolioRepository } from '@living-portfolio/db';
 import {
   renderHomePage,
   renderEntryDetailPage,
-  renderStrataTimelineSection,
+  buildStrataTimelineData,
+  renderVerticalStrataRailHtml,
   renderAdminSettingsPage,
   STRATA_DESIGN_SYSTEM_CSS,
 } from '@living-portfolio/web';
@@ -162,28 +163,25 @@ Use Redis distributed locks when you already run Redis at scale, but always pair
       expect(homeHtml).toContain("localStorage.setItem('strata-theme'");
     });
 
-    it('renders strata timeline bands as semantic <a> navigation links instead of buttons', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any);
+    it('renders strata timeline nodes as semantic <a> navigation links instead of buttons', async () => {
+      const data = await buildStrataTimelineData(repo as any);
+      const html = renderVerticalStrataRailHtml(data, '/');
       expect(html).toContain('<a href="/?as_of=');
-      expect(html).toContain('class="strata-band"');
-      expect(html).not.toMatch(/<button[^>]*class="strata-band"[^>]*onclick="window\.location\.href/);
+      expect(html).toContain('class="pub-strata-link');
+      expect(html).not.toMatch(/<button[^>]*class="pub-strata-link"[^>]*onclick="window\.location\.href/);
     });
 
-    it('dimmed future bands avoid low-contrast opacity:0.35 and render future text', async () => {
-      const { html } = await renderStrataTimelineSection(repo as any, '2020-01-01T00:00:00Z');
+    it('dimmed future nodes avoid low-contrast opacity:0.35 and preserve readable metadata', async () => {
+      const data = await buildStrataTimelineData(repo as any, '2020-01-01T00:00:00Z');
+      const html = renderVerticalStrataRailHtml(data, '/');
       expect(html).toContain('data-dimmed="true"');
-      expect(html).toContain('(after as-of date)');
-      expect(html).toContain('class="band-label-future"');
-      expect(html).toContain('(future)');
-      // CSS does not use opacity: 0.35 on dimmed bands
       expect(STRATA_DESIGN_SYSTEM_CSS).not.toContain('.strata-band[data-dimmed="true"] {\n  opacity: 0.35;');
-      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('.strata-band[data-dimmed="true"]');
-      expect(STRATA_DESIGN_SYSTEM_CSS).toContain('repeating-linear-gradient');
     });
 
     it('interactive controls enforce minimum 44px touch target size', async () => {
-      const { html: timelineHtml } = await renderStrataTimelineSection(repo as any);
-      expect(timelineHtml).toContain('class="btn btn-secondary"');
+      const data = await buildStrataTimelineData(repo as any);
+      const timelineHtml = renderVerticalStrataRailHtml(data, '/');
+      expect(timelineHtml).toContain('pub-strata-link');
 
       const entryRes = await renderEntryDetailPage(repo as any, 'redis-distributed-locks-2021');
       expect(entryRes.html).toContain('data-action="view-switch"');

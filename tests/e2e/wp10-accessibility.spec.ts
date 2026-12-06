@@ -17,12 +17,12 @@ test.describe('Accessibility & Frontend Quality Suite (Spec §18.1, 20261020-UX-
     const navs = page.locator('nav');
     expect(await navs.count()).toBeGreaterThanOrEqual(1);
 
-    // Verify Ask page
+    // Verify Ask panel opened via /ask redirect (V61, V100)
     await page.goto('/ask');
-    const askInput = page.locator('#query-input, input[type="text"]');
-    await expect(askInput.first()).toBeVisible();
-    // Input must be accessible with placeholder or label
-    const placeholder = await askInput.first().getAttribute('placeholder');
+    const askInput = page.locator('#pub-ask-panel-q');
+    await expect(askInput).toBeVisible();
+    // Textarea must be accessible with placeholder or label
+    const placeholder = await askInput.getAttribute('placeholder');
     expect(placeholder).toBeTruthy();
   });
 

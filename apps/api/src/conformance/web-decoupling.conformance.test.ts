@@ -65,7 +65,7 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
       const homeRes = await app.fetch(new Request('http://localhost/home'));
       expect(homeRes.status).toBe(200);
       const homeHtml = await homeRes.text();
-      expect(homeHtml).toContain('Strata timeline');
+      expect(homeHtml).toContain('Time rail');
 
       const workRes = await app.fetch(new Request('http://localhost/work'));
       expect(workRes.status).toBe(200);
@@ -98,7 +98,7 @@ describe('OSR-13: Frontend & Backend Decoupling Conformance Gate (Gate G2, Spec 
       const homeRes = await webApp.fetch(new Request('http://localhost/'));
       expect(homeRes.status).toBe(200);
       const homeHtml = await homeRes.text();
-      expect(homeHtml).toContain('Strata timeline');
+      expect(homeHtml).toContain('Time rail');
       expect(homeHtml).toContain('Advisory Locks, Revisited');
 
       // Entry detail route

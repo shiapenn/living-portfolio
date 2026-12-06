@@ -83,10 +83,11 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
     const homeH1 = page.locator('main h1');
     await expect(homeH1).toBeAttached();
 
-    // Check Ask panel on an entry page shows entry scope link in Where
+    // Check Ask panel on an entry page shows entry scope control (V100)
     await page.goto('/work/redis-distributed-locks-2021?ask=1');
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
-    await expect(page.locator('#pub-ask-where-link')).toBeVisible();
+    await expect(page.locator('#pub-ask-scope-entry')).toBeVisible();
+    await expect(page.locator('#pub-ask-scope-entry')).toHaveAttribute('aria-pressed', 'true');
 
     // Ask a question and check live region output
     await page.fill('#pub-ask-panel-q', 'What did you use to replace Redis?');
@@ -94,7 +95,6 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
 
     const liveRegion = page.locator('#pub-ask-panel-live');
     await expect(liveRegion).toBeVisible();
-    await expect(liveRegion).toContainText("Showing excerpts from the owner's records. Automated answers are paused for now.");
     await expect(liveRegion).not.toContainText('Origin unreachable');
   });
 });

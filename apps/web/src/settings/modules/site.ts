@@ -40,7 +40,15 @@ export const siteModule: SettingsModuleManifest<SiteConfig> = {
     const siteObj = (raw.site && typeof raw.site === 'object' ? raw.site : {}) as Record<string, unknown>;
     const ownerDisplayName = String(raw.ownerDisplayName ?? siteObj.ownerDisplayName ?? cfg.ownerDisplayName ?? '');
     const publicAddress = String(hosting.publicAddress ?? raw.publicAddress ?? cfg.publicAddress ?? '');
-    const hostingPreset = String(hosting.preset ?? raw.hostingPreset ?? cfg.hostingPreset ?? 'hobbyist-docker');
+    const rawPreset = String(hosting.preset ?? raw.hostingPreset ?? cfg.hostingPreset ?? 'hobbyist-docker');
+    const legacyPresetMap: Record<string, string> = {
+      'free-cloud': 'hobbyist-docker',
+      'hobbyist-vps': 'hobbyist-docker',
+      'local-only': 'private-local',
+    };
+    const validPresets = new Set<string>(WIZARD_STRINGS.step2.hostingPresets.map((p) => p.value));
+    const mappedPreset = legacyPresetMap[rawPreset] ?? rawPreset;
+    const hostingPreset = validPresets.has(mappedPreset) ? mappedPreset : 'hobbyist-docker';
 
     return `
       <form id="settings-module-form" data-settings-module="site" class="lp-stack lp-gap-section">

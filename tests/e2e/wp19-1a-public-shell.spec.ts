@@ -57,7 +57,7 @@ test.describe('WP-19.1a/b Public Shell, Shared ThemeToggle, Header & Panels', ()
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
     await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
     await expect.poll(async () => (await page.locator('.pub-frame-story').boundingBox())!.width).toBeLessThan(storyWidthClosed - 200);
-    await expect(page.locator('#pub-ask-where-link')).toBeVisible();
+    await expect(page.locator('#pub-ask-scope-entry')).toBeVisible();
 
     // At 1100px (1024-1279px tier), opening one collapses the other
     await page.setViewportSize({ width: 1100, height: 800 });

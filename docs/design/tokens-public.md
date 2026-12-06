@@ -7,7 +7,7 @@
 | Version | `1.0.0` |
 | Primitive | 97 |
 | Semantic (per theme) | 19 |
-| Component | 44 |
+| Component | 48 |
 
 ## Semantic Tokens (Theme-Switched)
 
@@ -44,6 +44,7 @@
 | `--pub-space-atmosphere` | `64px` |
 | `--pub-space-card-pad` | `24px` |
 | `--pub-space-grid-gutter` | `24px` |
+| `--pub-space-stack-xs` | `4px` |
 | `--pub-space-stack-sm` | `8px` |
 | `--pub-space-stack-md` | `16px` |
 | `--pub-space-stack-lg` | `32px` |
@@ -54,15 +55,18 @@
 | `--pub-size-rail-strip` | `48px` |
 | `--pub-size-story-min` | `640px` |
 | `--pub-size-icon-btn` | `44px` |
+| `--pub-size-strata-year-gutter` | `44px` |
 | `--pub-radius-card` | `8px` |
+| `--pub-radius-panel-card` | `12px` |
 | `--pub-radius-pill` | `999px` |
 | `--pub-border-hairline` | `1px` |
+| `--pub-border-indicator` | `2px` |
 | `--pub-border-accent` | `4px` |
 | `--pub-font-family-display` | `'Literata', 'Literata Fallback', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif` |
 | `--pub-font-family-prose` | `'Literata', 'Literata Fallback', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif` |
 | `--pub-font-family-ui` | `'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'PingFang SC', 'Noto Sans CJK SC', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, sans-serif` |
 | `--pub-font-family-mono` | `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` |
-| `--pub-font-size-caption` | `clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem)` |
+| `--pub-font-size-caption` | `clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem)` |
 | `--pub-font-size-body` | `clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem)` |
 | `--pub-font-size-lead` | `clamp(1.0625rem, 1rem + 0.35vw, 1.25rem)` |
 | `--pub-font-size-heading-sm` | `clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem)` |
@@ -91,3 +95,4 @@
 | `space.grid-gutter` | `space.card-pad` | Public 12/8/4-column grid gutter (S4) |
 | `font.family-prose` | `font.family-display` | Reading body uses editorial serif stack matching display headings |
 | `size.panel-open` | `size.rail-open` | V96 equal 320px width for Time rail and Conversation panel |
+| `size.strata-year-gutter` | `size.icon-btn` | V99 44px left year gutter in the vertical strata Time rail |

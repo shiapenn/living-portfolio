@@ -2425,5 +2425,13 @@
     "path": "docs/execution-reports/A204-wp-191b-public-frame-completion.md",
     "status": "active",
     "supersedes": null
+  },
+  {
+    "id": "L071",
+    "title": "Screen Brief — Public Panels, Home, and Footer (WP-19.1c)",
+    "class": "L",
+    "path": "docs/design/briefs/public-panels-home-footer.md",
+    "status": "active",
+    "supersedes": null
   }
 ]

@@ -1,7 +1,7 @@
 import { adaptDataSource, type WebDataClient } from "../../lib/data-source.js";
-import { escapeHtml, parseAsOfDate } from "../../lib/html.js";
+import { parseAsOfDate } from "../../lib/html.js";
 import { renderLayout } from "../../layouts/public-shell.js";
-import { renderStrataTimelineSection } from "../../components/strata-timeline.js";
+import { buildStrataTimelineData, renderVerticalStrataRailHtml } from "../../components/strata-timeline-rail.js";
 import { renderEntryRow } from "../../components/index.js";
 import { formatMonthYear, formatPlural } from "../../strings.js";
 
@@ -11,7 +11,9 @@ export async function renderTimelinePage(
 ): Promise<string> {
   repo = adaptDataSource(repo);
   const asOfInfo = parseAsOfDate(asOfParam);
-  const { html: strataHtml, visibleSlugs } = await renderStrataTimelineSection(repo, asOfParam);
+  const data = await buildStrataTimelineData(repo, asOfParam);
+  const visibleSlugs = data.visibleSlugs;
+  const strataHtml = renderVerticalStrataRailHtml(data, '/');
   const allPublic = await repo.listEntries({ visibility: ['public'] });
 
   const filtered = visibleSlugs ? allPublic.filter((e) => visibleSlugs.has(e.slug)) : allPublic;

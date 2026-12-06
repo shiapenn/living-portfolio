@@ -184,6 +184,45 @@
       "dont": "Never inject raw HTML into #ref-status-line or route field validation errors to a Toast.",
       "exampleStateId": "toast-stack",
       "useSites": ["/admin/entries/:id (No changes to save, Entry unlisted Undo, Image removed Undo, Media Inserted, Draft restored Discard)", "/admin/settings/* & /admin/media (Async action failures)"]
+    },
+    {
+      "id": "public-strata-list",
+      "component": "Panel",
+      "variant": "strata-list",
+      "purpose": "Vertical editorial strata <ol> inside the Time rail encoding time via proportional vertical spacing, 44px serif year gutter, section-shape markers, and 2px viewing indicator (V99, V107).",
+      "anatomy": "ol.pub-strata-list > li.pub-strata-node > a.pub-strata-link > span.pub-strata-year + span.pub-strata-spine(marker) + span.pub-strata-content(title + meta)",
+      "tokens": ["--pub-size-strata-year-gutter", "--pub-border-indicator", "--pub-space-stack-xs", "--pub-space-stack-md", "--pub-color-accent-primary", "--pub-color-accent-tint", "--pub-font-family-display", "--pub-font-size-caption"],
+      "relations": ["node spacing within [16px, 120px]; >=6-month gaps show dashed spine + 13px label", "title -> meta S1; year gutter flush with panel content edge", "semantic <ol> serves as the text-equivalent list (V107)"],
+      "do": "Encode section with both shape (circle/diamond/square) and meta text; keep links progressive-enhancement (?as_of=) on the current page.",
+      "dont": "Never reintroduce date inputs, Apply buttons, bordered rows, or a separate list-view toggle.",
+      "exampleStateId": "pub-timeline-panel-open",
+      "useSites": ["Public shell Time rail — index & Home pages", "Public shell Time rail — entry detail pages"]
+    },
+    {
+      "id": "public-time-banner",
+      "component": "Notice",
+      "variant": "time-banner",
+      "purpose": "Slim inline role=status notice at the top of Story when as_of != today, pairing active date text with a Return to now text button (V101).",
+      "anatomy": "div#pub-time-banner[role='status'].pub-time-banner > span.pub-time-banner-text + a#pub-banner-return-now.pub-text-btn",
+      "tokens": ["--pub-color-surface-paper", "--pub-color-border-rule", "--pub-color-accent-primary", "--pub-space-stack-sm", "--pub-space-stack-md", "--pub-radius-card", "--pub-font-size-caption"],
+      "relations": ["rendered iff as_of != today", "paired with accent dot on closed Time rail strip icon"],
+      "do": "Keep the banner slim and inline at the top of Story; remove it completely at today.",
+      "dont": "Never render the time banner when viewing today.",
+      "exampleStateId": "pub-time-banner",
+      "useSites": ["Public shell Story — Home and index pages with ?as_of=", "Public shell Story — entry detail pages with ?as_of="]
+    },
+    {
+      "id": "public-ask-controls",
+      "component": "Panel",
+      "variant": "ask-controls",
+      "purpose": "Pill segmented scope control (This entry | Everything), multi-select aria-pressed facet chips, and distinct surface serif answer card inside the Ask panel (V100).",
+      "anatomy": "div.pub-ask-scope(button[aria-pressed]) + div.pub-ask-facets(button.pub-facet-chip[aria-pressed]) + div.pub-ask-answer(body + Sources)",
+      "tokens": ["--pub-radius-pill", "--pub-radius-panel-card", "--pub-color-surface-canvas", "--pub-color-surface-elevated", "--pub-color-accent-primary", "--pub-color-accent-tint", "--pub-font-family-prose", "--pub-font-size-caption"],
+      "relations": ["scope control shown on entry pages only", "answer block surface differs from panel surface; all text >= 13px"],
+      "do": "Toggle facet chips via real buttons with aria-pressed and pass selected facets to /api/ask.",
+      "dont": "Never use uppercase micro-labels, text below 13px, or disabled attribute for busy submit state.",
+      "exampleStateId": "pub-ask-panel-open",
+      "useSites": ["Public shell Ask panel — entry detail pages (This entry | Everything)", "Public shell Ask panel — Home and index pages (Everything)"]
     }
   ]
 }

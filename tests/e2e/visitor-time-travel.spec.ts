@@ -1,69 +1,56 @@
 import { test, expect } from '@playwright/test';
 
 test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (20261020-UX-12 / P0-11)', () => {
-  test('1. Timeline defaults to today, excludes nothing on direct apply, and handles invalid dates gracefully', async ({ page }) => {
+  test('1. Timeline defaults to Today, renders vertical strata <ol>, and handles invalid dates gracefully', async ({ page }) => {
     await page.goto('/timeline');
 
-    // Input default value is today (YYYY-MM-DD)
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const asOfInput = page.locator('#as-of-input');
-    await expect(asOfInput).toBeVisible();
-    await expect(asOfInput).toHaveValue(todayIso);
-
-    // Click Apply without changing date (Home strata form submits to /?as_of=...)
-    await page.locator('main button:has-text("Apply")').click();
-    await expect(page).toHaveURL(new RegExp(`\\/\\?as_of=${todayIso}`));
+    // Redirects to Home with Time rail open showing Today (V61, V99)
+    await expect(page.locator('#pub-time-rail')).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
 
     // Entries are visible
     const entries = page.locator('.entry-row');
     const count = await entries.count();
     expect(count).toBeGreaterThan(0);
 
-    // Navigate with invalid date string (e.g., as_of=garbage-date)
+    // Navigate with invalid date string (e.g., as_of=garbage-date) without crashing
     await page.goto('/timeline?as_of=garbage-date');
-    const alertBanner = page.locator('.as-of-banner[role="alert"]');
-    await expect(alertBanner).toBeVisible();
-    await expect(alertBanner).toContainText('Invalid as-of date ("garbage-date")');
-    await expect(alertBanner).toContainText('Showing records as of present');
-
-    // Records are still rendered without crashing
+    await expect(page.locator('#pub-time-status-date')).toContainText('Today');
     const presentEntries = page.locator('.entry-row');
     expect(await presentEntries.count()).toBeGreaterThan(0);
   });
 
-  test('2. Strata bands compute dynamic month-end dates and support keyboard navigation (Arrow keys, Enter)', async ({ page }) => {
+  test('2. Strata nodes compute dynamic month-end dates and support keyboard navigation (Up/Down/Home/End/Enter)', async ({ page }) => {
     await page.goto('/timeline');
 
-    const bands = page.locator('.strata-band');
-    const bandCount = await bands.count();
-    expect(bandCount).toBeGreaterThan(1);
+    const nodes = page.locator('#pub-time-rail .pub-strata-link[data-asof]');
+    const nodeCount = await nodes.count();
+    expect(nodeCount).toBeGreaterThan(1);
 
     // Verify dynamic month-end calculation (no hardcoded day 28)
-    for (let i = 0; i < bandCount; i++) {
-      const asOfAttr = await bands.nth(i).getAttribute('data-asof');
+    for (let i = 0; i < nodeCount; i++) {
+      const asOfAttr = await nodes.nth(i).getAttribute('data-asof');
       expect(asOfAttr).not.toBeNull();
-      // Month-end format: YYYY-MM-DD... where DD is 28, 29, 30, or 31 based on month
-      const [ym, dayPart] = asOfAttr!.split('T')[0].split('-');
       const day = parseInt(asOfAttr!.split('T')[0].split('-')[2], 10);
       expect(day).toBeGreaterThanOrEqual(28);
       expect(day).toBeLessThanOrEqual(31);
     }
 
     // Keyboard navigation: focus first band, press ArrowRight to move focus
-    await bands.first().focus();
-    await expect(bands.first()).toBeFocused();
+    await nodes.first().focus();
+    await expect(nodes.first()).toBeFocused();
 
-    await page.keyboard.press('ArrowRight');
-    await expect(bands.nth(1)).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(nodes.nth(1)).toBeFocused();
 
-    // Press Enter to activate time travel for the focused band
+    // Press Enter to activate time travel for the focused node
     await page.keyboard.press('Enter');
 
-    // Verify URL updated to selected band's as_of date
+    // Verify URL updated to selected node's as_of date and Time banner is visible
     await expect(page).toHaveURL(/\/\?as_of=/);
-    const activeBanner = page.locator('.as-of-banner[role="status"]');
+    const activeBanner = page.locator('#pub-time-banner[role="status"]');
     await expect(activeBanner).toBeVisible();
-    await expect(activeBanner).toContainText('Viewing as of');
+    await expect(activeBanner).toContainText('Viewing as it was in');
   });
 
   test('3. Work index shows informative empty state with reset link when all entries are filtered out by as_of', async ({ page }) => {
@@ -116,8 +103,8 @@ test.describe.serial('WP-4.3: Time-Travel Correctness and Navigation Links (2026
     await expect(page).toHaveURL(/\/work\/redis-distributed-locks-2021\?/);
     await expect(page).toHaveURL(new RegExp(`as_of=${encodedDate}`));
     await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-open', 'true');
-    await expect(page.locator('#pub-ask-date-badge')).toContainText('As of 2022-06-01');
-    await expect(page.locator('#pub-ask-where-link')).toHaveAttribute('href', '/work/redis-distributed-locks-2021');
+    await expect(page.locator('#pub-ask-date-badge')).toContainText('June 2022');
+    await expect(page.locator('#pub-ask-panel')).toHaveAttribute('data-scope-slug', 'redis-distributed-locks-2021');
     await expect(page.locator('#pub-ask-panel-q')).toHaveValue('How did you coordinate webhooks?');
   });
 });
