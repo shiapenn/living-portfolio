@@ -14,7 +14,7 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 export const siteModule: SettingsModuleManifest<SiteConfig> = {
   id: 'site',
   title: 'Site',
-  summary: 'Owner name, public web address, and hosting',
+  summary: 'Owner name, address, and hosting',
   icon: 'sliders',
   order: 0,
   route: '/admin/settings/site',

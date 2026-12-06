@@ -28,21 +28,17 @@ test.describe.serial('WP-4.1: Structure Review Loop, Import Triage, and Visitor 
   test('2. Import Planner and J K A R D S triage keyboard workflow (20261020-UX-07)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.goto('/admin/import');
-    await expect(page.locator('h1')).toContainText('Import & Triage');
+    await expect(page.locator('h1')).toContainText('Import');
 
-    // Step 1: Add Material
+    // Step 1: Add Material (2-step flow, V77)
     await expect(page.locator('#import-step-add')).toBeVisible();
-    await page.click('#btn-load-sample');
-    const pasteVal = await page.inputValue('#import-paste-area');
-    expect(pasteVal).toContain('Zero-Downtime Migration');
+    await page.fill(
+      '#import-paste-area',
+      '# Zero-Downtime Migration\n\nEliminated lock contention.\n\n---\n\n# Edge Analytics\n\nStreaming telemetry.\n\n---\n\n# Event-Driven Core\n\nDecoupled handlers.'
+    );
 
-    // Generate Plan -> Step 2
-    await page.click('#btn-generate-plan');
-    await expect(page.locator('#import-step-plan')).toBeVisible();
-    await expect(page.locator('#plan-free-est')).toContainText('within free limits');
-
-    // Proceed to Triage -> Step 3
-    await page.click('#btn-proceed-triage');
+    // Proceed to Review -> Step 2
+    await page.click('#btn-import-review');
     await expect(page.locator('#import-step-triage')).toBeVisible();
 
     // Keyboard legend present at regular width

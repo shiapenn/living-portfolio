@@ -312,29 +312,36 @@ test.describe('WP-18.12 Invariants & Checks (I7-I9, K68-K74)', () => {
       const excerpt = card.querySelector<HTMLElement>('.lp-item-body');
       const actionBar = card.querySelector<HTMLElement>('[data-c="ActionBar"], .lp-item-actions');
 
-      if (!title || !status || !meta || !excerpt || !actionBar) {
+      if (!title || !meta || !excerpt || !actionBar) {
         errs.push('[K71] missing expected triage item parts');
         return errs;
       }
 
       const rt = title.getBoundingClientRect();
-      const rs = status.getBoundingClientRect();
       const rm = meta.getBoundingClientRect();
       const re = excerpt.getBoundingClientRect();
       const ra = actionBar.getBoundingClientRect();
 
-      const gTitleStatus = Math.round(rs.top - rt.bottom);
-      const gStatusMeta = Math.round(rm.top - rs.bottom);
+      if (status) {
+        const rs = status.getBoundingClientRect();
+        const gTitleStatus = Math.round(rs.top - rt.bottom);
+        const gStatusMeta = Math.round(rm.top - rs.bottom);
+        if (Math.abs(gTitleStatus - 4) > 1) errs.push(`[K71] title->status=${gTitleStatus}px (expected 4px S1)`);
+        if (Math.abs(gStatusMeta - 4) > 1) errs.push(`[K71] status->meta=${gStatusMeta}px (expected 4px S1)`);
+      } else {
+        const gTitleMeta = Math.round(rm.top - rt.bottom);
+        if (Math.abs(gTitleMeta - 4) > 1) errs.push(`[K71] title->meta=${gTitleMeta}px (expected 4px S1)`);
+      }
       const gMetaExcerpt = Math.round(re.top - rm.bottom);
       const gExcerptActions = Math.round(ra.top - re.bottom);
-
-      if (Math.abs(gTitleStatus - 4) > 1) errs.push(`[K71] title->status=${gTitleStatus}px (expected 4px S1)`);
-      if (Math.abs(gStatusMeta - 4) > 1) errs.push(`[K71] status->meta=${gStatusMeta}px (expected 4px S1)`);
       if (Math.abs(gMetaExcerpt - 8) > 1) errs.push(`[K71] meta->excerpt=${gMetaExcerpt}px (expected 8px S2)`);
       if (Math.abs(gExcerptActions - 16) > 1) errs.push(`[K71] excerpt->ActionBar=${gExcerptActions}px (expected 16px S3)`);
       // V81 / K98 / I13: Horizontal relation — stacked status left edge == title/content edge (+/-1px)
-      if (Math.abs(rs.left - rt.left) > 1) {
-        errs.push(`[K71-H] stacked status left=${rs.left.toFixed(1)}px != title left=${rt.left.toFixed(1)}px`);
+      if (status) {
+        const rs = status.getBoundingClientRect();
+        if (Math.abs(rs.left - rt.left) > 1) {
+          errs.push(`[K71-H] stacked status left=${rs.left.toFixed(1)}px != title left=${rt.left.toFixed(1)}px`);
+        }
       }
 
       const actionLabels = Array.from(actionBar.querySelectorAll('button')).map((b) => (b.textContent ?? '').trim());

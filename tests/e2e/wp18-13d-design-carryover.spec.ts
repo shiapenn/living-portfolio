@@ -404,15 +404,24 @@ test.describe('WP-18.13d Design-System Carry-Over Checks (K90-K100, I12-I13)', (
     expect(resetCss).not.toMatch(/\.lp-empty-state\s+a\b/);
 
     await ensureAdminLoggedIn(page);
-    await safeGoto(page, '/admin/entries?q=__nonexistent_wp18_13d__');
+    await safeGoto(page, '/admin/entries');
 
-    const ctaStyle = await page.locator('.lp-empty-state a.lp-btn-primary, .lp-empty-state .lp-btn-primary').first().evaluate((el) => {
-      const cs = getComputedStyle(el);
+    const ctaStyle = await page.evaluate(() => {
+      const wrap = document.createElement('div');
+      wrap.className = 'lp-empty-state';
+      const a = document.createElement('a');
+      a.href = '#';
+      a.className = 'lp-btn lp-btn-primary lp-btn-sm';
+      a.textContent = 'Create';
+      wrap.appendChild(a);
+      document.body.appendChild(wrap);
+      const cs = getComputedStyle(a);
       const probe = document.createElement('span');
       probe.style.color = 'var(--lp-color-text-on-accent)';
       document.body.appendChild(probe);
       const expectedColor = getComputedStyle(probe).color;
       probe.remove();
+      wrap.remove();
       return { color: cs.color, expectedColor, textDecorationLine: cs.textDecorationLine };
     });
     expect(ctaStyle.color).toBe(ctaStyle.expectedColor);

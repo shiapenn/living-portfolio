@@ -267,7 +267,7 @@ export function renderAdminSetupPage(): string {
           })),
         })}
 
-        <div id="setup-theme-preview" class="lp-wizard-panel lp-theme-preview lp-stack lp-gap-tight" data-theme-preview="editorial-classic">
+        <div id="setup-theme-preview" data-c="Text" class="lp-wizard-panel lp-theme-preview lp-stack lp-gap-tight" data-theme-preview="editorial-classic">
           <span class="lp-caption">${WIZARD_STRINGS.step6.previewSample.eyebrow}</span>
           <h3 class="lp-theme-preview-heading">${WIZARD_STRINGS.step6.previewSample.heading}</h3>
           <p class="lp-theme-preview-body">${WIZARD_STRINGS.step6.previewSample.body}</p>

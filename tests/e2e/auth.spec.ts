@@ -213,15 +213,13 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     };
     await sharedPage.route('**/api/settings', routeHandler);
     try {
-      // Configure an external provider (OpenAI Compatible) -> Model -> Key -> Test and save
+      // Configure an external provider (OpenAI Compatible) on single page (V93 progressive reveal)
       await step3Flow.locator('label.lp-choice:has(input[value="openai"])').click();
-      await step3Flow.locator('#lp-provider-next').click();
-      await expect(step3Flow.locator('#lp-provider-model')).toBeVisible();
-      await step3Flow.locator('#lp-provider-next').click();
+      await expect(step3Flow.locator('#setup-provider-model-choice')).toBeVisible();
       await expect(step3Flow.locator('#lp-provider-key')).toBeVisible();
       await step3Flow.locator('#lp-provider-key').fill('sk-test-setup-key-123456');
       await step3Flow.locator('#lp-provider-test-save').click();
-      await expect(sharedPage.locator('#setup-provider-status')).toContainText('OpenAI Compatible');
+      await expect(sharedPage.locator('#setup-provider-status')).toContainText('Connected');
     } finally {
       await sharedPage.unroute('**/api/settings', routeHandler);
       await new Promise<void>((resolve) => stubServer.close(() => resolve()));
@@ -246,23 +244,15 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     await expect(sharedPage.locator('#wizard-step-4')).toBeVisible();
   });
 
-  test('4. First-run setup wizard: Step 4 Notifications test disabled with visible reason (UX-33)', async () => {
+  test('4. First-run setup wizard: Step 4 Notifications dead test control removed (WP-18.13e, UX-33)', async () => {
     await expect(sharedPage.locator('#wizard-step-chip')).toContainText('Step 4 of 6');
     await expect(sharedPage.locator('#wizard-step-4')).toBeVisible();
 
-    // Test Delivery Notification is disabled with visible reason
-    const testAlertBtn = sharedPage.locator('#btn-setup-test-alert');
-    await expect(testAlertBtn).toBeDisabled();
-    const reasonEl = sharedPage.locator('#setup-alert-disabled-reason');
-    await expect(reasonEl).toBeVisible();
-    await expect(reasonEl).toContainText("Test alerts aren't available in this version yet.");
+    // Permanently disabled Test Delivery Notification control removed in WP-18.13e
+    await expect(sharedPage.locator('#btn-setup-test-alert')).toHaveCount(0);
 
-    // Typing into topic or selecting channel keeps the button disabled and never shows 501 / Not Implemented
     await sharedPage.selectOption('#setup-notification-channel', 'email');
     await sharedPage.fill('#setup-notification-target', 'owner-alerts@example.org');
-    await expect(testAlertBtn).toBeDisabled();
-    await expect(reasonEl).toBeVisible();
-    await expect(reasonEl).toContainText("Test alerts aren't available in this version yet.");
 
     await sharedPage.click('#wizard-step-4 button[data-target="5"]');
     await expect(sharedPage.locator('#wizard-step-5')).toBeVisible();
@@ -272,10 +262,8 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     await expect(sharedPage.locator('#wizard-step-chip')).toContainText('Step 5 of 6');
     await expect(sharedPage.locator('#wizard-step-5')).toBeVisible();
 
-    // Backup destination options: shows Local Storage (./data/backups) and never /var/backups
-    const destSelect = sharedPage.locator('#setup-backup-dest');
-    await expect(destSelect).toContainText('./data/backups');
-    await expect(destSelect).not.toContainText('/var/backups');
+    // Real controls only (fake destination selector removed in WP-18.13e)
+    await expect(sharedPage.locator('#setup-backup-dest')).toHaveCount(0);
 
     const backupDirInput = sharedPage.locator('#setup-backup-dir');
     await expect(backupDirInput).toHaveAttribute('placeholder', './data/backups');
@@ -317,7 +305,7 @@ test.describe.serial('WP-1 Task 1: Admin Setup & Authentication E2E Harness', ()
     // Single primary button
     await expect(sharedPage.locator('#wizard-step-6 .lp-btn-primary')).toHaveCount(1);
     await expect(sharedPage.locator('#btn-setup-finish-login')).toHaveClass(/lp-btn-primary/);
-    await expect(sharedPage.locator('#btn-setup-launch-import')).toHaveClass(/lp-btn-secondary/);
+    await expect(sharedPage.locator('#btn-setup-launch-import')).toHaveCount(0);
   });
 
   test('7. First-run setup wizard: No wizard step shows an enabled control whose only result is an error', async () => {
