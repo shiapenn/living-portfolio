@@ -10,56 +10,6 @@ export async function seedDemoPortfolio(repo: IPortfolioRepository): Promise<voi
   const existing = await repo.listEntries({ visibility: ['public', 'unlisted', 'private'] });
   if (existing.length > 0) return;
 
-  // 1. Build entries (unified entries with profile 'build' & build_meta — WP-18.14a)
-  await repo.createEntry(
-    {
-      slug: 'strata-engine',
-      title: 'Strata Engine',
-      profile: 'build',
-      view: 'article',
-      visibility: 'public',
-      build_meta: {
-        status: 'live',
-        description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
-        primaryCta: { label: 'Open live demo', url: 'https://strata.example.com/demo' },
-        secondaryCta: { label: 'Read source', url: 'https://github.com/example/strata-engine' },
-      },
-      current_revision_id: null,
-    },
-    {
-      body_md: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
-      body_hash: 'sha256-build-strata-engine',
-      written_at: '2023-02-01T00:00:00Z',
-      valid_from: '2023-02-01T00:00:00Z',
-      temporal_level: 'exact',
-      is_hindsight: false,
-    }
-  );
-
-  await repo.createEntry(
-    {
-      slug: 'pg-pulse',
-      title: 'pg-pulse',
-      profile: 'build',
-      view: 'article',
-      visibility: 'public',
-      build_meta: {
-        status: 'maintained',
-        description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
-        primaryCta: { label: 'View repository', url: 'https://github.com/example/pg-pulse' },
-      },
-      current_revision_id: null,
-    },
-    {
-      body_md: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
-      body_hash: 'sha256-build-pg-pulse',
-      written_at: '2021-06-15T00:00:00Z',
-      valid_from: '2021-06-15T00:00:00Z',
-      temporal_level: 'exact',
-      is_hindsight: false,
-    }
-  );
-
   // 2. Entry 1 (2021): Earlier approach using Redis locks (will be superseded by 2024 entry -> triggers Later-Thinking Banner §10.7)
   const entry2021Body = `## The goal
 We needed distributed job coordination across 16 worker nodes processing billing webhooks without double-charging customers.
@@ -415,6 +365,57 @@ Visualizing knowledge over time works best when spatial position strictly means 
     }
   );
   await repo.saveSpans(chunkMarkdown(revPrivate.id, `Confidential internal notes under client NDA: project codename Aurora uses custom FPGA acceleration.`));
+
+  // 7b. Build entries (unified entries with profile 'build' & build_meta — WP-18.14a)
+  // Seeded after primary case-study entries so existing entry[0] ordering stays stable.
+  await repo.createEntry(
+    {
+      slug: 'strata-engine',
+      title: 'Strata Engine',
+      profile: 'build',
+      view: 'article',
+      visibility: 'public',
+      build_meta: {
+        status: 'live',
+        description: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
+        primaryCta: { label: 'Open live demo', url: 'https://strata.example.com/demo' },
+        secondaryCta: { label: 'Read source', url: 'https://github.com/example/strata-engine' },
+      },
+      current_revision_id: null,
+    },
+    {
+      body_md: 'Time-aware knowledge graph and static-first portfolio runtime for engineers and designers.',
+      body_hash: 'sha256-build-strata-engine',
+      written_at: '2023-02-01T00:00:00Z',
+      valid_from: '2023-02-01T00:00:00Z',
+      temporal_level: 'exact',
+      is_hindsight: false,
+    }
+  );
+
+  await repo.createEntry(
+    {
+      slug: 'pg-pulse',
+      title: 'pg-pulse',
+      profile: 'build',
+      view: 'article',
+      visibility: 'public',
+      build_meta: {
+        status: 'maintained',
+        description: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
+        primaryCta: { label: 'View repository', url: 'https://github.com/example/pg-pulse' },
+      },
+      current_revision_id: null,
+    },
+    {
+      body_md: 'Zero-dependency PostgreSQL lock contention profiler and queue health monitor.',
+      body_hash: 'sha256-build-pg-pulse',
+      written_at: '2021-06-15T00:00:00Z',
+      valid_from: '2021-06-15T00:00:00Z',
+      temporal_level: 'exact',
+      is_hindsight: false,
+    }
+  );
 
   // 8. Seed Escalations in Inbox (§6.2)
   await repo.saveEscalation({

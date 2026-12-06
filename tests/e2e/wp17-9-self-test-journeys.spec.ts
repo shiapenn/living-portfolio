@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ensureAdminLoggedIn } from './helpers.js';
+import { ensureAdminLoggedIn, resetRuntimeSettings } from './helpers.js';
 
 /**
  * WP-17.9 / WP-17.10 Self-Test User Journeys J1–J8 (first-day owner persona, mouse + keyboard, 1280px & 320px).
@@ -15,6 +15,9 @@ import { ensureAdminLoggedIn } from './helpers.js';
  * J8: Add a venture, confirm, decline, and cancel bookings (Confirmed / Declined / Cancelled)
  */
 test.describe.serial('WP-17.9 / WP-17.10 Self-Test User Journeys (J1–J8)', () => {
+  test.afterAll(async () => {
+    await resetRuntimeSettings();
+  });
   test('J1: Pause answering, drift warning, set invalid threshold, restore recommended (1280px mouse + 320px keyboard)', async ({ page }) => {
     await ensureAdminLoggedIn(page);
     await page.setViewportSize({ width: 1280, height: 800 });

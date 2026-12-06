@@ -54,7 +54,14 @@ BEGIN
         CASE WHEN v_row.status = 'sunset' THEN 'unlisted' ELSE 'public' END,
         jsonb_strip_nulls(jsonb_build_object(
           'status', v_row.status,
-          'description', NULLIF(v_desc, '')
+          'description', NULLIF(v_desc, ''),
+          'primaryCta', CASE
+            WHEN v_row.links IS NOT NULL AND jsonb_typeof(v_row.links) = 'object' AND COALESCE(v_row.links->>'live', '') ~ '^https?://'
+              THEN jsonb_build_object('label', 'Live site', 'url', v_row.links->>'live')
+            WHEN v_row.links IS NOT NULL AND jsonb_typeof(v_row.links) = 'object' AND COALESCE(v_row.links->>'repo', '') ~ '^https?://'
+              THEN jsonb_build_object('label', 'Repository', 'url', v_row.links->>'repo')
+            ELSE NULL
+          END
         )),
         COALESCE(v_row.started_at, now())
       )
@@ -106,11 +113,16 @@ BEGIN
     WHERE table_schema = 'public' AND table_name = 'entries' AND column_name = 'build_meta'
   ) THEN
     FOR e_row IN SELECT id, title, build_meta, created_at FROM entries WHERE profile = 'build' LOOP
-      INSERT INTO ventures (id, name, status, started_at, facets)
+      INSERT INTO ventures (id, name, status, links, started_at, facets)
       VALUES (
         e_row.id,
         e_row.title,
         COALESCE(e_row.build_meta->>'status', 'live'),
+        CASE
+          WHEN e_row.build_meta->'primaryCta'->>'url' IS NOT NULL
+            THEN jsonb_build_object('live', e_row.build_meta->'primaryCta'->>'url')
+          ELSE NULL
+        END,
         e_row.created_at,
         CASE
           WHEN e_row.build_meta ? 'description' THEN jsonb_build_object('description', e_row.build_meta->>'description')

@@ -258,12 +258,12 @@ describe.skipIf(!isDatabaseConfigured)(
       // Roll back 0007 to recreate ventures table
       await pool.query(m0007!.downSql!);
 
-      // Seed a legacy venture row
+      // Seed a legacy venture row (matches 0001_init ventures schema: name, status, links, facets)
       const legacyName = `Legacy Venture ${Date.now()}`;
       const legacyDesc = 'Preserved venture description across unified entries migration.';
       await pool.query(
-        `INSERT INTO ventures (name, description, status, links) VALUES ($1, $2, $3, $4::jsonb)`,
-        [legacyName, legacyDesc, 'live', JSON.stringify({ live: 'https://legacy.example.com' })]
+        `INSERT INTO ventures (name, status, links, facets) VALUES ($1, $2, $3::jsonb, $4::jsonb)`,
+        [legacyName, 'live', JSON.stringify({ live: 'https://legacy.example.com' }), JSON.stringify({ description: legacyDesc })]
       );
 
       // Apply 0007 up migration twice (idempotent)
@@ -283,10 +283,11 @@ describe.skipIf(!isDatabaseConfigured)(
 
       // Verify down -> up round-trip preserves data
       await pool.query(m0007!.downSql!);
-      const restored = await pool.query(`SELECT name, description, status FROM ventures WHERE name = $1`, [legacyName]);
+      const restored = await pool.query(`SELECT name, status, links, facets FROM ventures WHERE name = $1`, [legacyName]);
       expect(restored.rows.length).toBe(1);
-      expect(restored.rows[0].description).toBe(legacyDesc);
+      expect(restored.rows[0].facets?.description).toBe(legacyDesc);
       expect(restored.rows[0].status).toBe('live');
+      expect(restored.rows[0].links?.live).toBe('https://legacy.example.com');
 
       await pool.query(m0007!.sql);
       const reMigrated = await pool.query(`SELECT id, title FROM entries WHERE title = $1`, [legacyName]);

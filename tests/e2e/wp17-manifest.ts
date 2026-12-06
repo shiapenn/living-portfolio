@@ -12,7 +12,6 @@ export type ManifestStateAction =
   | 'contradictions-found'
   | 'entries-filtered-public'
   | 'entries-filter-build'
-  | 'entries-type-dropdown'
   | 'entries-paged-middle'
   | 'entries-paged-last'
   | 'editor-media-idle'
@@ -151,16 +150,6 @@ export const WP17_MANIFEST: ManifestEntry[] = [
     assertion: 'Unified Entries filtered to Build type via ?type=build (WP-18.14a K138/K141)',
     checkIds: ['K138', 'K141', 'K142'],
     action: 'entries-filter-build',
-    markerSelector: '#entries-filter-type',
-  },
-  {
-    id: 'entries-type-dropdown',
-    route: '/admin/entries',
-    archetype: 'list',
-    stateLabel: 'Entries list (Type dropdown)',
-    assertion: 'Entries Type filter focused showing Work, Writing, Build from vocabulary.json (WP-18.14a K142)',
-    checkIds: ['K142'],
-    action: 'entries-type-dropdown',
     markerSelector: '#entries-filter-type',
   },
   {
@@ -1492,10 +1481,6 @@ export async function navigateToManifestEntry(
     await page.locator('#entries-filter-type').waitFor({ state: 'visible', timeout: 5000 });
     await page.selectOption('#entries-filter-type', 'build');
     await page.waitForTimeout(300);
-  } else if (entry.action === 'entries-type-dropdown') {
-    const typeSelect = page.locator('#entries-filter-type');
-    await typeSelect.waitFor({ state: 'visible', timeout: 5000 });
-    await typeSelect.focus();
   } else if (entry.action === 'editor-drawer-launcher') {
     const drawerBtn = page.locator('#ref-sidebar-toggle').first();
     await drawerBtn.waitFor({ state: 'visible', timeout: 5000 });

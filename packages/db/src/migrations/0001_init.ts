@@ -225,7 +225,15 @@ CREATE TABLE IF NOT EXISTS scoped_constraints (
 -- Indexes for performance and query patterns
 CREATE INDEX IF NOT EXISTS idx_entries_slug ON entries(slug);
 CREATE INDEX IF NOT EXISTS idx_entries_visibility ON entries(visibility);
-CREATE INDEX IF NOT EXISTS idx_entries_venture ON entries(venture_id);
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'entries' AND column_name = 'venture_id'
+  ) THEN
+    CREATE INDEX IF NOT EXISTS idx_entries_venture ON entries(venture_id);
+  END IF;
+END $$;
 CREATE INDEX IF NOT EXISTS idx_entry_revisions_entry_id ON entry_revisions(entry_id);
 CREATE INDEX IF NOT EXISTS idx_spans_revision_id ON spans(revision_id);
 CREATE INDEX IF NOT EXISTS idx_annotations_span_id ON annotations(span_id);
